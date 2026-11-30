@@ -428,6 +428,11 @@ export const useUserForm = (userId?: string) => {
           departmentId: form.departmentId || undefined,
           subareaId: form.subareaId || undefined,
         });
+        // La contraseña va por su propio endpoint (hash + cambio obligatorio al entrar);
+        // vacía = conservar la actual.
+        if (canManageAccess && form.password) {
+          await usersApi.changePassword(id!, form.password);
+        }
       } else {
         const created = await usersApi.create({
           username: form.username,
