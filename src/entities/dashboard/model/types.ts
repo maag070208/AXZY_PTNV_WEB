@@ -111,6 +111,8 @@ export interface OvertimeWeekWidget {
   approvedExtraMin: number;
   pendingExtraMin: number;
   rejectedExtraMin: number;
+  /** Total de personas con horas extra por aprobar (no solo las de `topPending`). */
+  pendingPeople: number;
   topPending: Array<{ userId: string; name: string; departmentName: string | null; pendingExtraMin: number }>;
 }
 

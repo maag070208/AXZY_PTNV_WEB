@@ -37,7 +37,7 @@ export default function HrPendingToday({ attendance, overtime, records, onAttend
   const absences = attendance?.counts.NOT_ARRIVED;
   const lates = attendance?.counts.LATE;
   const pendingExtra = overtime?.pendingExtraMin ?? null;
-  const pendingPeople = overtime?.topPending.length ?? 0;
+  const pendingPeople = overtime?.pendingPeople ?? 0;
   const incomplete = records?.summary.missingRequired;
 
   return (

@@ -13,6 +13,11 @@
     "FORTNIGHT": "Fortnightly",
     "MONTH": "Monthly"
   },
+  "periodNouns": {
+    "WEEK": "week",
+    "FORTNIGHT": "fortnight",
+    "MONTH": "month"
+  },
   "dayColumn": {
     "WEEK": "Week",
     "FORTNIGHT": "Fortnight",
@@ -112,6 +117,8 @@
     "incident": "Incident",
     "outings": "Outings",
     "away": "Time away",
+    "outingsPeriod": "Outings ({{period}})",
+    "awayPeriod": "Time away ({{period}})",
     "incompleteSequence": "Incomplete sequence",
     "sequence": "Sequence"
   },

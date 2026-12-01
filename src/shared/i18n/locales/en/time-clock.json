@@ -141,9 +141,9 @@
     "title": "Time clock employees",
     "description": "Match each time clock number to its system user. The clock prefixes the area to the number (070562 = payroll 562), so the link is confirmed here.",
     "kpis": {
-      "total": "In the clock",
-      "linkedCount": "Linked",
-      "withoutLink": "Not linked",
+      "total": "Numbers on the clock",
+      "linkedCount": "Linked numbers",
+      "withoutLink": "Not linked numbers",
       "registrationSuggestions": "Safe suggestions",
       "hintTotal": "Numbers seen in their punches",
       "hintLinked": "{{percent}}% of the clock's numbers",
@@ -655,26 +655,29 @@
     "cards": "Cards",
     "punchesToday": "Check-ins today",
     "lastSync": "Last sync",
+    "lastSyncError": "Sync error detail: {{error}}",
     "todayByHour": "Today's check-ins by hour",
     "connection": {
       "ONLINE": "Online",
       "NO_RESPONSE": "No response",
       "PAUSED_CREDENTIALS": "Credentials rejected",
-      "NOT_READ": "Not read"
+      "NOT_READ": "Not read",
+      "STALE": "Not syncing"
     },
     "alerts": {
       "linkNow": "View and link",
       "NO_RESPONSE": "The clock does not respond",
       "CREDENTIALS": "The clock rejected the credentials",
+      "STALE_SYNC": "Syncing has stopped",
       "SUSPICIOUS_ROSTER": "Suspicious roster review: no removals were created",
       "PENDING_REMOVALS": "Removals waiting for a reason",
       "REAPPEARED": "People who reappeared after a removal",
-      "UNLINKED": "Clock people not linked",
+      "UNLINKED": "Clock numbers not linked",
       "SYNC_ERROR": "The last sync failed"
     },
     "kpi": {
       "online": "Clocks online",
-      "onlineHint": "responding now",
+      "onlineHint": "responding and up to date",
       "people": "People",
       "peopleHint": "enrolled on the clocks",
       "punches": "Check-ins today",

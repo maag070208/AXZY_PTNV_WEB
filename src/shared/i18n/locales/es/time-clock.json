@@ -141,9 +141,9 @@
     "title": "Empleados del reloj",
     "description": "Relaciona cada número del reloj con su usuario del sistema. El reloj antepone el área al número (070562 = nómina 562), por eso el vínculo se confirma aquí.",
     "kpis": {
-      "total": "En el reloj",
-      "linkedCount": "Vinculados",
-      "withoutLink": "Sin vincular",
+      "total": "Números en el reloj",
+      "linkedCount": "Números vinculados",
+      "withoutLink": "Números sin vincular",
       "registrationSuggestions": "Sugerencias seguras",
       "hintTotal": "Números vistos en sus checadas",
       "hintLinked": "{{percent}}% de los números del reloj",
@@ -159,7 +159,7 @@
       "clear": "Limpiar filtros"
     },
     "statuses": {
-      "LINKED": "Vinculados",
+      "LINKED": "Vinculado",
       "UNLINKED": "Sin vincular",
       "SUGGESTED": "Con sugerencia"
     },
@@ -655,26 +655,29 @@
     "cards": "Tarjetas",
     "punchesToday": "Checadas hoy",
     "lastSync": "Última sincronización",
+    "lastSyncError": "Detalle del error de sincronización: {{error}}",
     "todayByHour": "Checadas de hoy por hora",
     "connection": {
       "ONLINE": "En línea",
       "NO_RESPONSE": "Sin respuesta",
       "PAUSED_CREDENTIALS": "Credenciales rechazadas",
-      "NOT_READ": "Sin lectura"
+      "NOT_READ": "Sin lectura",
+      "STALE": "Sin sincronizar"
     },
     "alerts": {
       "linkNow": "Ver y vincular",
       "NO_RESPONSE": "El reloj no responde",
       "CREDENTIALS": "El reloj rechazó las credenciales",
+      "STALE_SYNC": "La sincronización está detenida",
       "SUSPICIOUS_ROSTER": "Revisión sospechosa del padrón: no se generaron bajas",
       "PENDING_REMOVALS": "Bajas pendientes de motivo",
       "REAPPEARED": "Personas que reaparecieron después de una baja",
-      "UNLINKED": "Personas del reloj sin vincular",
+      "UNLINKED": "Números del reloj sin vincular",
       "SYNC_ERROR": "La última sincronización falló"
     },
     "kpi": {
       "online": "Relojes en línea",
-      "onlineHint": "contestan ahora",
+      "onlineHint": "contestan y sincronizan al día",
       "people": "Personas",
       "peopleHint": "dadas de alta en los relojes",
       "punches": "Checadas hoy",

@@ -40,6 +40,7 @@ export default function HrWeeklyClose({ fx, onOpenAttendance, onOpenOvertime, on
   const overtimeDone = report ? report.summary.pendingExtraMin === 0 : false;
   const reviewDone = fx.allReviewed;
   const closeDone = fx.closed;
+  const closeDisabled = !reviewDone || !fx.canClose || fx.busy;
 
   const rows: Array<{
     key: string;
@@ -63,7 +64,7 @@ export default function HrWeeklyClose({ fx, onOpenAttendance, onOpenOvertime, on
       title: t("closing.steps.overtime"),
       detail: overtimeDone
         ? t("closing.captions.overtimeDone")
-        : t("closing.captions.overtimePending", { count: fx.overtime?.topPending.length ?? 0 }),
+        : t("closing.captions.overtimePending", { count: fx.overtime?.pendingPeople ?? 0 }),
       done: overtimeDone,
       action: "overtime",
     },
@@ -116,16 +117,20 @@ export default function HrWeeklyClose({ fx, onOpenAttendance, onOpenOvertime, on
                   <ITText as="span" className="!text-[11px] font-semibold">{t("closing.reopen")}</ITText>
                 </ITButton>
               ) : (
+                // Mientras no se pueda cerrar se ve gris: un botón deshabilitado
+                // no debe conservar el color de acción.
                 <ITButton
                   variant="filled"
-                  color="primary"
+                  color={closeDisabled ? "gray" : "primary"}
                   size="sm"
-                  disabled={!reviewDone || !fx.canClose || fx.busy}
+                  disabled={closeDisabled}
                   onClick={onRequestClose}
                 >
                   <ITFlex align="center" gap={1}>
-                    <ITText as="span" className="!text-[11px] font-bold !text-white">{t("closing.closeAction")}</ITText>
-                    <LuChevronRight size={12} className="text-white" />
+                    <ITText as="span" className={`!text-[11px] font-bold ${closeDisabled ? "" : "!text-white"}`}>
+                      {t("closing.closeAction")}
+                    </ITText>
+                    <LuChevronRight size={12} className={closeDisabled ? "text-slate-400" : "text-white"} />
                   </ITFlex>
                 </ITButton>
               )

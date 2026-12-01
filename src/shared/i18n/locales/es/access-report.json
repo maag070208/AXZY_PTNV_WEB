@@ -13,6 +13,11 @@
     "FORTNIGHT": "Quincenal",
     "MONTH": "Mensual"
   },
+  "periodNouns": {
+    "WEEK": "semana",
+    "FORTNIGHT": "quincena",
+    "MONTH": "mes"
+  },
   "dayColumn": {
     "WEEK": "Semana",
     "FORTNIGHT": "Quincena",
@@ -112,6 +117,8 @@
     "incident": "Incidencia",
     "outings": "Salidas",
     "away": "Tiempo fuera",
+    "outingsPeriod": "Salidas ({{period}})",
+    "awayPeriod": "Tiempo fuera ({{period}})",
     "incompleteSequence": "Secuencia incompleta",
     "sequence": "Secuencia"
   },

@@ -1,10 +1,11 @@
 /** Resumen de estado del reloj (`GET /time-clock/summary`). Solo lectura. */
 
-export type ClockConnection = "ONLINE" | "NO_RESPONSE" | "PAUSED_CREDENTIALS" | "NOT_READ";
+export type ClockConnection = "ONLINE" | "NO_RESPONSE" | "PAUSED_CREDENTIALS" | "NOT_READ" | "STALE";
 
 export type ClockAlertCode =
   | "NO_RESPONSE"
   | "CREDENTIALS"
+  | "STALE_SYNC"
   | "SUSPICIOUS_ROSTER"
   | "PENDING_REMOVALS"
   | "REAPPEARED"
@@ -25,6 +26,7 @@ export interface SummaryClock {
   lastReadAt: string | null;
   lastSyncAt: string | null;
   lastSyncOk: boolean | null;
+  lastSyncError: string | null;
   device: { deviceName: string | null; model: string | null; firmwareVersion: string | null } | null;
   counts: { people: number; cards: number } | null;
   punchesToday: number;

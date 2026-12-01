@@ -37,6 +37,8 @@ const CONNECTION_TONE: Record<SummaryClock["connection"], string> = {
   NO_RESPONSE: "bg-red-50 text-red-700 border-red-200",
   PAUSED_CREDENTIALS: "bg-red-50 text-red-700 border-red-200",
   NOT_READ: "bg-slate-100 text-slate-600 border-slate-200",
+  // Contesta, pero lleva un día sin sincronizar: sus checadas no llegan.
+  STALE: "bg-red-50 text-red-700 border-red-200",
 };
 
 const SEVERITY_TONE: Record<ClockAlert["severity"], string> = {
@@ -267,6 +269,12 @@ function DevicePanel({ clock, onOpenPerson }: { clock: SummaryClock; onOpenPerso
             <AlertLine key={a.code} alert={a} />
           ))}
         </ul>
+      )}
+
+      {clock.lastSyncOk === false && clock.lastSyncError && (
+        <p className="mb-4 rounded-xl bg-slate-50 px-3 py-2 text-[11px] text-slate-500">
+          {t("dashboard.lastSyncError", { error: clock.lastSyncError })}
+        </p>
       )}
 
       <div className="flex flex-col gap-2 border-t border-dashed border-slate-200 pt-4">

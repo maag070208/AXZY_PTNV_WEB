@@ -75,6 +75,9 @@ export default function AccessReportTab({ fx }: { fx: UseAccessReport }) {
   // Día "foco": el de hoy dentro del periodo (o el único día en la vista diaria).
   const focusIndex = !summary ? -1 : period === "DAY" ? 0 : days.indexOf(today ?? "");
   const focusIsToday = focusIndex >= 0 && days[focusIndex] === today;
+  // Salidas y tiempo fuera son del periodo completo, no del día foco: el
+  // encabezado lo dice para que no se lean como si fueran de hoy.
+  const periodNoun = multiDay ? tt(`periodNouns.${period}`) : "";
 
   const periodLabels = useMemo(
     () => ({
@@ -252,9 +255,9 @@ export default function AccessReportTab({ fx }: { fx: UseAccessReport }) {
       ? [
           {
             key: "outings",
-            label: t("columns.outings"),
+            label: multiDay ? tt("columns.outingsPeriod", { period: periodNoun }) : t("columns.outings"),
             type: "number" as const,
-            width: 80,
+            width: 110,
             sortable: false,
             render: (r: PeopleAttendanceRow) => (
               <ITText className="text-[12px] font-bold tabular-nums text-slate-700">{r.outingsCount ?? 0}</ITText>
@@ -262,9 +265,9 @@ export default function AccessReportTab({ fx }: { fx: UseAccessReport }) {
           },
           {
             key: "away",
-            label: t("columns.away"),
+            label: multiDay ? tt("columns.awayPeriod", { period: periodNoun }) : t("columns.away"),
             type: "string" as const,
-            width: 100,
+            width: 130,
             sortable: false,
             render: (r: PeopleAttendanceRow) => (
               <ITText className="text-[12px] tabular-nums text-slate-700">
