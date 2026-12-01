@@ -57,6 +57,7 @@ export const ticketsApi = {
     status: string;
     priority: string;
     categoryId: string | null;
+    problemId: string | null;
     assignedToId: string | null;
     departmentId: string | null;
   }>) => api.put<Ticket>(`/tickets/${id}`, data),

@@ -10,6 +10,7 @@ export interface TicketDraft {
   description: string;
   priority: string;
   categoryId: string;
+  problemId: string;
   departmentId: string;
   /** ADMIN: el ticket se levanta en nombre de esta persona. */
   onBehalfOfId: string;
@@ -24,6 +25,7 @@ export const useCreateTicket = () => {
     description: "",
     priority: "MEDIUM",
     categoryId: "",
+    problemId: "",
     departmentId: "",
     onBehalfOfId: "",
   });
@@ -82,6 +84,7 @@ export const useCreateTicket = () => {
           description: form.description.trim(),
           priority: form.priority,
           categoryId: form.categoryId || undefined,
+          problemId: form.problemId || undefined,
           departmentId: form.departmentId || undefined,
           onBehalfOfId: form.onBehalfOfId || undefined,
         })

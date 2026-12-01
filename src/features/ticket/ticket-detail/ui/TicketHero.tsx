@@ -58,6 +58,7 @@ export default function TicketHero({ fx, onEdit, canAssign }: Props) {
             <TicketChip tone={STATUS_TONE[ticket.status]} label={dyn(tt)(`statusLabels.${ticket.status}`)} />
             <TicketChip tone={PRIORITY_TONE[ticket.priority]} label={dyn(tt)(`priorityLabels.${ticket.priority}`)} />
             <TicketChip tone="primary" label={ticket.category?.name ?? "—"} />
+            {ticket.problem && <TicketChip label={ticket.problem.name} />}
             {ticket.deletedAt && <TicketChip label={tt("detail.deletedBadge")} />}
           </ITFlex>
 

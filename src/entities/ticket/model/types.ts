@@ -54,10 +54,19 @@ export interface TicketAttachment {
   url: string;
 }
 
+/** Falla del catálogo de una categoría. */
+export interface TicketProblem {
+  id: string;
+  name: string;
+  sortOrder?: number;
+}
+
 export interface TicketCategory {
   id: string;
   name: string;
   active: boolean;
+  /** Fallas activas de la categoría, en el orden del catálogo. */
+  problems?: TicketProblem[];
   createdAt?: string;
   updatedAt?: string;
 }
@@ -70,6 +79,8 @@ export interface Ticket {
   priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
   categoryId?: string | null;
   category?: TicketCategory | null;
+  problemId?: string | null;
+  problem?: { id: string; name: string } | null;
   createdById: string;
   createdBy: { id: string; name: string; username: string; jobTitle?: string };
   assignedToId?: string | null;
@@ -107,6 +118,7 @@ export interface TicketInput {
   description: string;
   priority?: string;
   categoryId?: string;
+  problemId?: string;
   departmentId?: string;
   assignedToId?: string;
   /** ADMIN: el ticket se levanta en nombre de esta persona. */

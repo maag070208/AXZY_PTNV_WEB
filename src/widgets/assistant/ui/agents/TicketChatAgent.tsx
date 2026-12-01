@@ -144,6 +144,15 @@ export default function TicketChatAgent({ onDone }: Props) {
           </ITFlex>
         );
       case "detail":
+        if (agent.problems.length > 0) {
+          return (
+            <ITFlex wrap="wrap" gap={1.5}>
+              {agent.problems.map((p) => (
+                <OptionChip key={p.id} emoji="🛠️" label={p.name} onClick={() => agent.pickProblem(p)} />
+              ))}
+            </ITFlex>
+          );
+        }
         return (
           <ITFlex wrap="wrap" gap={1.5}>
             {SYMPTOM_KEYS.map((key) => (

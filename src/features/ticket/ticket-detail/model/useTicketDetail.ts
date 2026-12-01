@@ -191,6 +191,25 @@ export const useTicketDetail = ({ id, download, onDeleted }: Props) => {
     }
   };
 
+  const handleProblemChange = async (newProblemId: string) => {
+    if (!ticket) return;
+    const action = await dispatch(
+      updateTicketThunk({ id: ticket.id, data: { problemId: newProblemId || null } })
+    );
+    if (updateTicketThunk.fulfilled.match(action)) {
+      refresh();
+      setToastType("success");
+      setToast(
+        tt("detail.problemChanged", {
+          problem:
+            categories
+              .find((c) => c.id === ticket.categoryId)
+              ?.problems?.find((p) => p.id === newProblemId)?.name ?? tt("detail.noProblem"),
+        })
+      );
+    }
+  };
+
   const handleDepartmentChange = async (newDepartmentId: string) => {
     if (!ticket) return;
     const action = await dispatch(
@@ -394,6 +413,7 @@ export const useTicketDetail = ({ id, download, onDeleted }: Props) => {
     handleDeleteTicket,
     handleStatusChange,
     handleCategoryChange,
+    handleProblemChange,
     handleDepartmentChange,
     handleResponsibleChange,
     createTask,

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { departmentsApi, type Department } from "@entities/department";
-import type { TicketCategory } from "@entities/ticket";
+import type { TicketCategory, TicketProblem } from "@entities/ticket";
 import { dyn } from "@shared/i18n/dyn";
 import { MAX_TITLE_LENGTH } from "./constants";
 import type { TicketDraft } from "./useCreateTicket";
@@ -52,7 +52,7 @@ interface Options {
 
 type Fields = Pick<
   TicketDraft,
-  "title" | "description" | "categoryId" | "departmentId" | "priority" | "onBehalfOfId"
+  "title" | "description" | "categoryId" | "problemId" | "departmentId" | "priority" | "onBehalfOfId"
 >;
 
 // Estado antes de responder un paso; sirve para regresar.
@@ -60,6 +60,7 @@ interface Snapshot {
   step: AgentStep;
   messages: AgentMessage[];
   categoryName: string;
+  problems: TicketProblem[];
   detail: string;
   departmentName: string;
   notes: string;
@@ -73,6 +74,7 @@ const DEFAULT_FIELDS: Fields = {
   title: "",
   description: "",
   categoryId: "",
+  problemId: "",
   departmentId: "",
   priority: "MEDIUM",
   onBehalfOfId: "",
@@ -98,6 +100,8 @@ export const useTicketAgent = ({
   const [typing, setTyping] = useState(false);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [categoryName, setCategoryName] = useState("");
+  // Fallas de la categoría elegida (si no tiene, se ofrecen los síntomas genéricos).
+  const [problems, setProblems] = useState<TicketProblem[]>([]);
   const [detail, setDetail] = useState("");
   const [departmentName, setDepartmentName] = useState("");
   const [notes, setNotes] = useState("");
@@ -148,6 +152,7 @@ export const useTicketAgent = ({
         step,
         messages,
         categoryName,
+        problems,
         detail,
         departmentName,
         notes,
@@ -181,6 +186,8 @@ export const useTicketAgent = ({
     sayUser(category.name);
     setCategoryName(category.name);
     setField("categoryId", category.id);
+    setField("problemId", "");
+    setProblems(category.problems ?? []);
     setField("title", category.name);
     setStep("detail");
     say(t("new.agent.askDetail"), 600);
@@ -192,6 +199,18 @@ export const useTicketAgent = ({
     setDetail(label);
     setField("title", buildTitle(categoryName, label));
     setField("description", composeDescription(label, notes));
+    setStep("where");
+    say(t("new.agent.askWhere"), 600);
+  };
+
+  // Falla del catálogo: el título se llena con su nombre.
+  const pickProblem = (problem: TicketProblem) => {
+    remember();
+    sayUser(problem.name);
+    setDetail(problem.name);
+    setField("problemId", problem.id);
+    setField("title", problem.name.slice(0, MAX_TITLE_LENGTH));
+    setField("description", composeDescription(problem.name, notes));
     setStep("where");
     say(t("new.agent.askWhere"), 600);
   };
@@ -286,6 +305,7 @@ export const useTicketAgent = ({
     setMessages(previous.messages);
     setStep(previous.step);
     setCategoryName(previous.categoryName);
+    setProblems(previous.problems);
     setDetail(previous.detail);
     setDepartmentName(previous.departmentName);
     setNotes(previous.notes);
@@ -302,6 +322,7 @@ export const useTicketAgent = ({
     setMessages([]);
     setStep("category");
     setCategoryName("");
+    setProblems([]);
     setDetail("");
     setDepartmentName("");
     setNotes("");
@@ -319,6 +340,7 @@ export const useTicketAgent = ({
     typing,
     departments,
     categoryName,
+    problems,
     detail,
     departmentName,
     notes,
@@ -330,6 +352,7 @@ export const useTicketAgent = ({
     completed: step === "done" ? steps.length : steps.indexOf(step),
     pickCategory,
     pickSymptom,
+    pickProblem,
     pickDepartment,
     skipDepartment,
     pickPriority,

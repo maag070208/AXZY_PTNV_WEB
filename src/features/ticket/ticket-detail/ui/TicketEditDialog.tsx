@@ -28,6 +28,8 @@ export default function TicketEditDialog({ fx, open, onClose }: Props) {
     label: dyn(tt)(`statusLabels.${value}`),
   }));
 
+  const problems = fx.categories.find((c) => c.id === ticket.categoryId)?.problems ?? [];
+
   return (
     <ITDialog isOpen={open} onClose={onClose}>
       <DialogHeader icon={<LuPencil size={20} />} title={tt("detail.editTitle")} subtitle={tt("detail.editHint")} />
@@ -52,6 +54,20 @@ export default function TicketEditDialog({ fx, open, onClose }: Props) {
               onChange={(e) => fx.handleCategoryChange(e.target.value)}
             />
           </ITGrid>
+          {problems.length > 0 && (
+            <ITGrid item xs={12} sm={6}>
+              <ITSelect
+                name="problem"
+                label={tt("detail.problem")}
+                options={[
+                  { value: "", label: tt("detail.noProblem") },
+                  ...problems.map((p) => ({ value: p.id, label: p.name })),
+                ]}
+                value={ticket.problemId ?? ""}
+                onChange={(e) => fx.handleProblemChange(e.target.value)}
+              />
+            </ITGrid>
+          )}
           <ITGrid item xs={12} sm={6}>
             <ITSelect
               name="department"
