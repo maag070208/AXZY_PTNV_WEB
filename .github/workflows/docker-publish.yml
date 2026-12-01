@@ -51,6 +51,8 @@ jobs:
           # Sin atestaciones: el manifiesto de provenance/SBOM alarga el export.
           provenance: false
           sbom: false
+          build-args: |
+            APP_COMMIT=${{ github.sha }}
           tags: |
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}

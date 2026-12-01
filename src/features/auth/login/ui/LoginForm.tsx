@@ -104,7 +104,9 @@ export default function LoginForm({
 
           <footer className="login-muted mt-8 flex items-center justify-between text-[11.5px]">
             <ITText as="span">{tt("login.footer")}</ITText>
-            <ITText as="span" className="font-medium">v{__APP_VERSION__}</ITText>
+            <ITText as="span" className="font-medium" title={__APP_BUILD_DATE__}>
+              v{__APP_VERSION__} · {__APP_COMMIT__} · {new Date(__APP_BUILD_DATE__).toLocaleString("es-MX", { dateStyle: "short", timeStyle: "short" })}
+            </ITText>
           </footer>
         </div>
       </section>

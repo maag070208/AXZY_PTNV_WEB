@@ -21,6 +21,9 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
 COPY . .
 ARG VITE_API_URL
 ENV VITE_API_URL=$VITE_API_URL
+# Commit que se muestra en el login para confirmar qué versión está desplegada.
+ARG APP_COMMIT
+ENV APP_COMMIT=$APP_COMMIT
 RUN pnpm run build:image
 
 
