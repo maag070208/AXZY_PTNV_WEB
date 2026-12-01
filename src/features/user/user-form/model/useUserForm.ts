@@ -326,7 +326,6 @@ export const useUserForm = (userId?: string) => {
           return i18n.t("users:form.validation.nameMax", { max: LIMITS.name.max });
         return null;
       case "email":
-        if (!isEdit && !trimmed) return i18n.t("users:form.validation.emailRequired");
         if (!trimmed) return null;
         if (trimmed.length > 254) return i18n.t("users:form.validation.emailMax", { max: 254 });
         return validateEmail(trimmed);

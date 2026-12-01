@@ -125,7 +125,7 @@ export default function UserFormPage() {
       label: tt("form.sectionPersonal"),
       description: tt("form.sectionPersonalHint"),
       icon: <LuIdCard size={15} />,
-      complete: !!f.name.trim() && !!f.paternalSurname.trim() && !!f.email.trim() && !!f.employeeNumber.trim() && !hasErrors,
+      complete: !!f.name.trim() && !!f.paternalSurname.trim() && !!f.employeeNumber.trim() && !hasErrors,
       content: <UserFormFields step="personal" {...fieldsProps} />,
     },
     ...(userForm.canManageAccess

@@ -61,7 +61,8 @@ export const usersApi = {
     middleName?: string;
     paternalSurname?: string;
     maternalSurname?: string;
-    role: UserRole;
+    /** Omitido sin `roles.manage`: la API fuerza EMPLOYEE. */
+    role?: UserRole;
     /** Roles adicionales (multi-rol). */
     roles?: UserRole[];
     jobTitle?: string;
