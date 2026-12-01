@@ -111,8 +111,10 @@ export interface WeeklyDepartmentRow {
 
 /**
  * Resumen por departamento del reporte semanal (la tabla principal de la
- * pre-nómina): personas, horas normales, horas extra y faltas, ordenado por
- * nombre. Los departamentos sin nombre caen en "—".
+ * pre-nómina): personas, horas normales, horas extra y faltas. Los
+ * departamentos salen en el orden en que aparecen en el reporte (el API ya
+ * ordena por `payrollOrder`, la posición en la lista de nómina), para que RH
+ * pueda compararlo renglón a renglón con esa lista. Sin nombre caen en "—".
  */
 export const buildDepartmentRows = (report: WeeklyAttendanceReport): WeeklyDepartmentRow[] => {
   const byDept = new Map<string, WeeklyDepartmentRow>();
@@ -136,7 +138,8 @@ export const buildDepartmentRows = (report: WeeklyAttendanceReport): WeeklyDepar
     agg.absences += row.totals.absences;
     byDept.set(key, agg);
   }
-  return [...byDept.values()].sort((a, b) => a.name.localeCompare(b.name, "es"));
+  // Map conserva el orden de inserción = orden de nómina del primer integrante.
+  return [...byDept.values()];
 };
 
 /**
