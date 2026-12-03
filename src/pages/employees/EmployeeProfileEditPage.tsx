@@ -16,7 +16,7 @@ import { LuCamera, LuIdCard, LuMapPin, LuPhone, LuUserRound } from "react-icons/
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useEmployeeDetail } from "@features/hr/employee-detail";
-import type { PersonalProfile, PersonalProfileUpdateInput } from "@entities/hr";
+import type { PayrollType, PersonalProfile, PersonalProfileUpdateInput } from "@entities/hr";
 import { departmentsApi, type Department } from "@entities/department";
 import { DatePickerPortal } from "@shared/ui/date-picker-portal";
 import { ProfileAvatar } from "@shared/ui/profile-avatar";
@@ -67,6 +67,7 @@ const formFromProfile = (p: PersonalProfile): FormState => ({
   jobTitle: p.jobTitle ?? "",
   departmentId: p.department?.id ?? "",
   subareaId: p.subarea?.id ?? "",
+  payrollType: p.payrollType ?? "SALARIES",
   paternalSurname: p.paternalSurname ?? "",
   maternalSurname: p.maternalSurname ?? "",
   email: p.email ?? "",
@@ -414,6 +415,18 @@ export default function EmployeeProfileEditPage() {
                 ]}
                 value={form.subareaId ?? ""}
                 onChange={(e) => setForm((f) => ({ ...f, subareaId: e.target.value }))}
+              />
+            </Cell>
+            <Cell>
+              <ITSelect
+                name="payrollType"
+                label={tt("detail.fields.payrollType")}
+                options={(["SALARIES", "WAGE_LIST", "EXTERNAL"] as const).map((v) => ({
+                  value: v,
+                  label: tt(`detail.payrollTypes.${v}`),
+                }))}
+                value={form.payrollType ?? "SALARIES"}
+                onChange={(e) => setForm((f) => ({ ...f, payrollType: e.target.value as PayrollType }))}
               />
             </Cell>
           </Row>

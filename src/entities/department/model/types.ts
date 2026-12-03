@@ -3,6 +3,8 @@ export interface Subarea {
   departmentId: string;
   name: string;
   active: boolean;
+  /** Orden en la pre-nómina (opcional). */
+  sortOrder?: number | null;
   department?: { id: string; name: string };
 }
 

@@ -148,6 +148,11 @@
       "medical": "Medical",
       "discounts": "Deductions"
     },
+    "payrollTypes": {
+      "SALARIES": "Salaries and wages",
+      "WAGE_LIST": "Wage list",
+      "EXTERNAL": "External (off payroll)"
+    },
     "fields": {
       "employeeType": "Employee Type",
       "employeeNo": "Employee Number",
@@ -160,6 +165,7 @@
       "hireDate": "Hire Date",
       "department": "Department",
       "subarea": "Subarea",
+      "payrollType": "Payroll type",
       "position": "Position",
       "company": "Company",
       "rfc": "RFC (Tax ID)",
@@ -237,6 +243,11 @@
     "deleteError": "Could not delete the document type",
     "required": "Required",
     "requiredYes": "Required",
+    "scopeTitle": "Applies only to",
+    "scopeHint": "Empty = applies to everyone. Pick departments and, optionally, sub-areas.",
+    "scopeAll": "All departments",
+    "scopeWholeDepartment": "Whole department",
+    "scopeColumn": "Applies to",
     "requiredNo": "Optional",
     "markRequired": "Mark as required",
     "markOptional": "Mark as optional"

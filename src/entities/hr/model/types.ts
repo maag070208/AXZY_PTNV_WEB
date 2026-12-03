@@ -30,6 +30,24 @@ export interface DocumentType {
   required: boolean;
   sortOrder: number;
   createdAt: string;
+  /** Alcance: vacío = aplica a todos; si no, solo a esos departamentos / sub áreas. */
+  scopes?: DocumentTypeScope[];
+}
+
+/** Tipo de nómina: Externo queda fuera de la pre-nómina. */
+export type PayrollType = "SALARIES" | "WAGE_LIST" | "EXTERNAL";
+
+export interface DocumentTypeScope {
+  id?: string;
+  departmentId: string;
+  departmentName?: string;
+  subareaId: string | null;
+  subareaName?: string | null;
+}
+
+export interface DocumentTypeScopeInput {
+  departmentId: string;
+  subareaId?: string | null;
 }
 
 export interface EmployeeDiscount {
@@ -61,6 +79,7 @@ export interface PersonalProfile {
   company?: string | null;
   department?: { id: string; name: string } | null;
   subarea?: { id: string; name: string } | null;
+  payrollType?: PayrollType;
 
   middleName?: string | null;
   paternalSurname?: string | null;
@@ -107,6 +126,7 @@ export interface PersonalProfileUpdateInput {
   jobTitle?: string | null;
   departmentId?: string | null;
   subareaId?: string | null;
+  payrollType?: PayrollType;
   paternalSurname?: string | null;
   maternalSurname?: string | null;
   email?: string | null;

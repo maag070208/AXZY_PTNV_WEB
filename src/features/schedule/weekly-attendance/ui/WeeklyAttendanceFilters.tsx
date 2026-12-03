@@ -100,8 +100,22 @@ export default function WeeklyAttendanceFilters({ fx }: { fx: UseWeeklyAttendanc
           variant="filled"
           color="success"
           size="sm"
-          onClick={fx.exportExcel}
+          onClick={fx.exportCsv}
           disabled={!fx.report || fx.report.rows.length === 0}
+        >
+          <ITFlex align="center" gap={1}>
+            <LuFileSpreadsheet size={13} className="text-slate-900" />
+            <ITText as="span" className="text-[11px] font-bold !text-slate-900">
+              {t("actionsBar.exportCsv")}
+            </ITText>
+          </ITFlex>
+        </ITButton>
+        <ITButton
+          variant="filled"
+          color="success"
+          size="sm"
+          onClick={fx.exportExcel}
+          disabled={fx.exporting || !fx.report || fx.report.rows.length === 0}
         >
           <ITFlex align="center" gap={1}>
             <LuFileSpreadsheet size={13} className="text-slate-900" />

@@ -75,7 +75,8 @@ export default function EmployeeDetailPage() {
 
   const profile = detail.profile;
   // Documentos del expediente: tipos con al menos un archivo, del total de tipos.
-  const docTypesDone = detail.documentTypes.filter((type) => detail.documents.some((d) => d.documentTypeId === type.id)).length;
+  const requiredTypes = detail.documentTypes.filter((type) => type.required);
+  const docTypesDone = requiredTypes.filter((type) => detail.documents.some((d) => d.documentTypeId === type.id)).length;
   const sections: TabBarItem<Section>[] = [
     { id: "activity", label: tt("detail.sections.activity"), icon: <LuActivity size={13} /> },
     { id: "documents", label: tt("detail.sections.documents"), icon: <LuFileText size={13} /> },
@@ -149,7 +150,7 @@ export default function EmployeeDetailPage() {
         <EmployeeHero
           profile={profile}
           onPhotoUpload={detail.uploadPhoto}
-          documents={{ done: docTypesDone, total: detail.documentTypes.length }}
+          documents={{ done: docTypesDone, total: requiredTypes.length }}
         />
 
         <TabBar items={sections} value={section} onChange={setSection} />

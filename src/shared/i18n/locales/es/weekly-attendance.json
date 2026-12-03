@@ -141,6 +141,7 @@
     "noteReady": "Todos los departamentos están revisados: ya puedes cerrar la semana.",
     "noteClosed": "Pre-nómina cerrada por {{name}} el {{date}}.",
     "exportPdf": "Exportar PDF",
+    "exportCsv": "Exportar CSV",
     "exportExcel": "Exportar Excel",
     "verify": "Verificar pre-nómina",
     "close": "Cerrar pre-nómina",

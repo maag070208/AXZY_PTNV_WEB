@@ -141,6 +141,7 @@
     "noteReady": "Every department is reviewed: you can close the week.",
     "noteClosed": "Payroll closed by {{name}} on {{date}}.",
     "exportPdf": "Export PDF",
+    "exportCsv": "Export CSV",
     "exportExcel": "Export Excel",
     "verify": "Review payroll",
     "close": "Close payroll",

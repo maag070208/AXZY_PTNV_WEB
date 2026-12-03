@@ -32,9 +32,10 @@ export default function EmployeeDocumentsCard({
     return map;
   }, [documents]);
 
-  const requiredCount = documentTypes.length;
-  const uploadedTypes = documentTypes.filter((t) => (byType.get(t.id)?.length ?? 0) > 0);
-  const uploadedCount = uploadedTypes.length;
+  // El progreso cuenta solo los obligatorios que aplican al empleado (la API ya filtra por alcance).
+  const requiredTypes = documentTypes.filter((t) => t.required);
+  const requiredCount = requiredTypes.length;
+  const uploadedCount = requiredTypes.filter((t) => (byType.get(t.id)?.length ?? 0) > 0).length;
   const pendingCount = Math.max(requiredCount - uploadedCount, 0);
   const percent = requiredCount > 0 ? Math.round((uploadedCount / requiredCount) * 100) : 0;
 

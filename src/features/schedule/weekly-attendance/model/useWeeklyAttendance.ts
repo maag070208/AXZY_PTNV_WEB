@@ -34,6 +34,15 @@ const shiftDays = (date: Date, days: number) => {
  * Estado del reporte semanal de asistencia: semana (cualquier día de ella;
  * el API la acomoda al primer día configurado), departamento y búsqueda.
  */
+/** Semana ISO del día (`YYYY-MM-DD`): el número de periodo de la pre-nómina. */
+const isoWeekOf = (key: string): number => {
+  const [y, m, d] = key.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  date.setUTCDate(date.getUTCDate() + 4 - (date.getUTCDay() || 7));
+  const yearStart = Date.UTC(date.getUTCFullYear(), 0, 1);
+  return Math.ceil(((date.getTime() - yearStart) / 86400000 + 1) / 7);
+};
+
 export const useWeeklyAttendance = ({ downloadPdf }: { downloadPdf: DownloadWeeklyAttendancePdf }) => {
   const { t } = useTranslation(["weekly-attendance", "common"]);
   const [weekDate, setWeekDate] = useState(() => new Date());
@@ -134,8 +143,8 @@ export const useWeeklyAttendance = ({ downloadPdf }: { downloadPdf: DownloadWeek
     }
   }, [report, mode, detailRows, tableParams, downloadPdf, departmentName, t]);
 
-  /** CSV de la tabla resumida (lo que en las pantallas se llama "Excel"). */
-  const exportExcel = useCallback(() => {
+  /** CSV de la tabla resumida. */
+  const exportCsv = useCallback(() => {
     if (!report || report.rows.length === 0) return;
     const header = [
       t("columns.employee"),
@@ -166,6 +175,30 @@ export const useWeeklyAttendance = ({ downloadPdf }: { downloadPdf: DownloadWeek
     URL.revokeObjectURL(url);
   }, [report, t]);
 
+  /** Excel de la pre-nómina en el formato que RH manda a México (lo arma la API). */
+  const exportExcel = useCallback(async () => {
+    setExporting(true);
+    try {
+      const blob = await scheduleApi.weeklyAttendanceExcel({
+        date,
+        ...(departmentId && { departmentId }),
+        ...(q && { q }),
+      });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `PRENOMINA_${isoWeekOf(date)}.xlsx`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("common:errors.report"));
+    } finally {
+      setExporting(false);
+    }
+  }, [date, departmentId, q, t]);
+
   return {
     t,
     weekDate,
@@ -193,6 +226,7 @@ export const useWeeklyAttendance = ({ downloadPdf }: { downloadPdf: DownloadWeek
     setError,
     exporting,
     exportPdf,
+    exportCsv,
     exportExcel,
   };
 };

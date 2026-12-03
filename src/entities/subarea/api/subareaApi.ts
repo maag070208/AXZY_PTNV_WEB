@@ -16,9 +16,9 @@ export const subareaApi = {
     return api.get<Subarea[]>(`/subareas${qs ? `?${qs}` : ""}`);
   },
   get: (id: string) => api.get<Subarea>(`/subareas/${id}`),
-  create: (data: { departmentId: string; name: string }) =>
+  create: (data: { departmentId: string; name: string; sortOrder?: number | null }) =>
     api.post<Subarea>(`/subareas`, data),
-  update: (id: string, data: { name?: string; active?: boolean }) =>
+  update: (id: string, data: { name?: string; active?: boolean; sortOrder?: number | null }) =>
     api.put<Subarea>(`/subareas/${id}`, data),
   remove: (id: string) => api.delete<{ soft: boolean; data: Subarea }>(`/subareas/${id}`),
 };

@@ -9,6 +9,7 @@
     "departmentPlaceholder": "Select a department",
     "colName": "AREA",
     "colDepartment": "DEPARTMENT",
+    "sortOrder": "Payroll pre-sheet order",
     "inactive": "inactive",
     "editName": "Edit name",
     "reactivate": "Reactivate",

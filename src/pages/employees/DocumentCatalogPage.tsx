@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ITAlert,
@@ -16,7 +16,8 @@ import { FaEdit, FaFileAlt, FaPlus, FaTrash, FaTrashRestore } from "react-icons/
 import { useTranslation } from "react-i18next";
 import { LangostinConfirm } from "@shared/ui/langostin-confirm";
 import { makeClientTableFetch } from "@shared/api/clientTable";
-import { personalApi, type DocumentType } from "@entities/hr";
+import { personalApi, type DocumentType, type DocumentTypeScopeInput } from "@entities/hr";
+import { departmentsApi, type Department } from "@entities/department";
 import { useGoBack } from "@shared/lib/useGoBack";
 
 export default function DocumentCatalogPage() {
@@ -29,6 +30,39 @@ export default function DocumentCatalogPage() {
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<DocumentType | null>(null);
+  const [departments, setDepartments] = useState<Department[]>([]);
+  // Alcance en edición: departamento marcado -> sub áreas elegidas (vacío = todo el departamento).
+  const [scopeMap, setScopeMap] = useState<Record<string, string[]>>({});
+
+  useEffect(() => {
+    departmentsApi.list().then(setDepartments).catch(() => setDepartments([]));
+  }, []);
+
+  const scopesFromMap = (): DocumentTypeScopeInput[] =>
+    Object.entries(scopeMap).flatMap<DocumentTypeScopeInput>(([departmentId, subareaIds]) =>
+      subareaIds.length === 0 ? [{ departmentId, subareaId: null }] : subareaIds.map((subareaId) => ({ departmentId, subareaId }))
+    );
+
+  const toggleDepartment = (departmentId: string) =>
+    setScopeMap((m) => {
+      const next = { ...m };
+      if (departmentId in next) delete next[departmentId];
+      else next[departmentId] = [];
+      return next;
+    });
+
+  const toggleSubarea = (departmentId: string, subareaId: string) =>
+    setScopeMap((m) => {
+      const current = m[departmentId] ?? [];
+      return { ...m, [departmentId]: current.includes(subareaId) ? current.filter((id) => id !== subareaId) : [...current, subareaId] };
+    });
+
+  /** Texto del alcance para la tabla. */
+  const scopeLabel = (type: DocumentType) => {
+    const scopes = type.scopes ?? [];
+    if (scopes.length === 0) return tt("catalog.scopeAll");
+    return scopes.map((s) => (s.subareaName ? `${s.departmentName} / ${s.subareaName}` : s.departmentName)).join(" · ");
+  };
 
   const fetchData = useMemo(
     () => makeClientTableFetch<DocumentType>(() => personalApi.documentTypes(true), {
@@ -41,12 +75,18 @@ export default function DocumentCatalogPage() {
   const openNew = () => {
     setEditing(null);
     setName("");
+    setScopeMap({});
     setShowForm((v) => !v);
   };
 
   const openEdit = (type: DocumentType) => {
     setEditing(type);
     setName(type.name);
+    const map: Record<string, string[]> = {};
+    for (const s of type.scopes ?? []) {
+      map[s.departmentId] = [...(map[s.departmentId] ?? []), ...(s.subareaId ? [s.subareaId] : [])];
+    }
+    setScopeMap(map);
     setShowForm(true);
   };
 
@@ -60,9 +100,9 @@ export default function DocumentCatalogPage() {
     setError(null);
     try {
       if (editing) {
-        await personalApi.updateDocumentType(editing.id, { name: name.trim() });
+        await personalApi.updateDocumentType(editing.id, { name: name.trim(), scopes: scopesFromMap() });
       } else {
-        await personalApi.createDocumentType(name.trim());
+        await personalApi.createDocumentType(name.trim(), scopesFromMap());
       }
       close();
       setReloadKey((k) => k + 1);
@@ -113,6 +153,14 @@ export default function DocumentCatalogPage() {
       filter: true,
       sortable: false,
       render: (type: DocumentType) => <ITText className="text-[11px] font-bold text-slate-800">{type.name}</ITText>,
+    },
+    {
+      type: "string",
+      key: "scopes",
+      label: tt("catalog.scopeColumn"),
+      width: 260,
+      sortable: false,
+      render: (type: DocumentType) => <ITText className="text-[11px] text-slate-600">{scopeLabel(type)}</ITText>,
     },
     {
       type: "catalog",
@@ -238,6 +286,39 @@ export default function DocumentCatalogPage() {
                 onKeyDown={(e) => e.key === "Enter" && save()}
                 autoFocus
               />
+            </ITGrid>
+            <ITGrid item xs={12}>
+              <ITText className="text-[11px] font-bold text-slate-700">{tt("catalog.scopeTitle")}</ITText>
+              <ITText className="text-[11px] text-slate-500">{tt("catalog.scopeHint")}</ITText>
+              <div className="mt-2 flex flex-col gap-2">
+                {departments.map((d) => {
+                  const selected = d.id in scopeMap;
+                  const subareas = d.subareas.filter((s) => s.active);
+                  return (
+                    <div key={d.id}>
+                      <label className="flex cursor-pointer items-center gap-2 text-[12px] font-semibold text-slate-700">
+                        <input type="checkbox" checked={selected} onChange={() => toggleDepartment(d.id)} />
+                        {d.name}
+                      </label>
+                      {selected && subareas.length > 0 && (
+                        <div className="ml-6 mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                          {subareas.map((s) => (
+                            <label key={s.id} className="flex cursor-pointer items-center gap-2 text-[11px] text-slate-600">
+                              <input
+                                type="checkbox"
+                                checked={scopeMap[d.id].includes(s.id)}
+                                onChange={() => toggleSubarea(d.id, s.id)}
+                              />
+                              {s.name}
+                            </label>
+                          ))}
+                          <ITText className="text-[11px] italic text-slate-400">{tt("catalog.scopeWholeDepartment")}</ITText>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </ITGrid>
             <ITGrid item xs={12} md={6}>
               <ITFlex align="end" gap={2} className="h-full">

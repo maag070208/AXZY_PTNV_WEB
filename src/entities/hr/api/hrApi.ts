@@ -10,6 +10,7 @@ import type {
   EmployeeDocument,
   EmployeeOverview,
   DocumentType,
+  DocumentTypeScopeInput,
   Gender,
   BloodType,
   DisciplinaryReport,
@@ -57,9 +58,15 @@ export const personalApi = {
 
   documentTypes: (includeInactive?: boolean) =>
     api.get<DocumentType[]>(`/hr/catalogs/document-types${includeInactive ? "?includeInactive=true" : ""}`),
-  createDocumentType: (name: string) =>
-    api.post<DocumentType>(`/hr/catalogs/document-types`, { name }),
-  updateDocumentType: (id: string, data: { name?: string; active?: boolean; required?: boolean }) =>
+  /** Tipos de documento que aplican a un empleado (según su departamento / sub área). */
+  employeeDocumentTypes: (id: string) =>
+    api.get<DocumentType[]>(`/hr/${id}/document-types`),
+  createDocumentType: (name: string, scopes?: DocumentTypeScopeInput[]) =>
+    api.post<DocumentType>(`/hr/catalogs/document-types`, { name, ...(scopes ? { scopes } : {}) }),
+  updateDocumentType: (
+    id: string,
+    data: { name?: string; active?: boolean; required?: boolean; scopes?: DocumentTypeScopeInput[] }
+  ) =>
     api.patch<DocumentType>(`/hr/catalogs/document-types/${id}`, data),
   removeDocumentType: (id: string) =>
     api.delete<{ soft: boolean; data: DocumentType }>(`/hr/catalogs/document-types/${id}`),

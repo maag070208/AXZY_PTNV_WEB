@@ -55,7 +55,7 @@ export const useEmployeeDetail = (id: string | undefined) => {
       const [p, docs, types, genders, bloods] = await Promise.all([
         personalApi.get(id),
         personalApi.documents(id),
-        personalApi.documentTypes(),
+        personalApi.employeeDocumentTypes(id),
         personalApi.genders(),
         personalApi.bloodTypes(),
       ]);

@@ -148,6 +148,11 @@
       "medical": "Médica",
       "discounts": "Descuentos"
     },
+    "payrollTypes": {
+      "SALARIES": "Sueldos y salarios",
+      "WAGE_LIST": "Lista de raya",
+      "EXTERNAL": "Externo (fuera de nómina)"
+    },
     "fields": {
       "employeeType": "Tipo de Empleado",
       "employeeNo": "Número de Empleado",
@@ -160,6 +165,7 @@
       "hireDate": "Fecha de Ingreso",
       "department": "Departamento",
       "subarea": "Subárea",
+      "payrollType": "Tipo de nómina",
       "position": "Puesto",
       "company": "Empresa",
       "rfc": "RFC",
@@ -237,6 +243,11 @@
     "deleteError": "No se pudo eliminar el tipo de documento",
     "required": "Obligatorio",
     "requiredYes": "Obligatorio",
+    "scopeTitle": "Aplica solo a",
+    "scopeHint": "Vacío = aplica a todos. Marca departamentos y, si quieres, sub áreas.",
+    "scopeAll": "Todos los departamentos",
+    "scopeWholeDepartment": "Toda el área",
+    "scopeColumn": "Aplica a",
     "requiredNo": "Opcional",
     "markRequired": "Marcar como obligatorio",
     "markOptional": "Marcar como opcional"

@@ -3,6 +3,12 @@ import type { ITDataTableFetchParams } from "@axzydev/axzy_ui_system";
 import { departmentsApi, type Department } from "@entities/department";
 import { subareaApi, type Subarea } from "@entities/subarea";
 
+/** Orden en pre-nómina: vacío = sin orden (null). */
+const parseSortOrder = (value: string): number | null => {
+  const n = Number.parseInt(value, 10);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+};
+
 export const useSubareasCrud = () => {
   const [departments, setDepartments] = useState<Department[]>([]);
   // Filtro de la tabla: incluye departamentos inactivos, que también tienen subáreas.
@@ -13,9 +19,11 @@ export const useSubareasCrud = () => {
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [newDepartmentId, setNewDepartmentId] = useState("");
+  const [newSortOrder, setNewSortOrder] = useState("");
 
   const [subareaToEdit, setSubareaToEdit] = useState<Subarea | null>(null);
   const [editName, setEditName] = useState("");
+  const [editSortOrder, setEditSortOrder] = useState("");
 
   const [subareaToDelete, setSubareaToDelete] = useState<Subarea | null>(null);
 
@@ -29,8 +37,9 @@ export const useSubareasCrud = () => {
   const handleCreate = async () => {
     if (!newName.trim() || !newDepartmentId) return;
     try {
-      await subareaApi.create({ departmentId: newDepartmentId, name: newName.trim() });
+      await subareaApi.create({ departmentId: newDepartmentId, name: newName.trim(), sortOrder: parseSortOrder(newSortOrder) });
       setNewName("");
+      setNewSortOrder("");
       setNewDepartmentId("");
       setCreateOpen(false);
       reload();
@@ -42,12 +51,13 @@ export const useSubareasCrud = () => {
   const openEdit = (s: Subarea) => {
     setSubareaToEdit(s);
     setEditName(s.name);
+    setEditSortOrder(s.sortOrder != null ? String(s.sortOrder) : "");
   };
 
   const handleUpdate = async () => {
     if (!subareaToEdit || !editName.trim()) return;
     try {
-      await subareaApi.update(subareaToEdit.id, { name: editName.trim() });
+      await subareaApi.update(subareaToEdit.id, { name: editName.trim(), sortOrder: parseSortOrder(editSortOrder) });
       setSubareaToEdit(null);
       setEditName("");
       reload();
@@ -102,6 +112,10 @@ export const useSubareasCrud = () => {
     setNewName,
     newDepartmentId,
     setNewDepartmentId,
+    newSortOrder,
+    setNewSortOrder,
+    editSortOrder,
+    setEditSortOrder,
     subareaToEdit,
     setSubareaToEdit,
     editName,

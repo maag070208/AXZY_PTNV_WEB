@@ -9,6 +9,7 @@ export const useDepartmentDetail = (id?: string, onDeleted?: () => void) => {
   const [subareaToDelete, setSubareaToDelete] = useState<Subarea | null>(null);
   const [subareaToEdit, setSubareaToEdit] = useState<Subarea | null>(null);
   const [editSubareaName, setEditSubareaName] = useState("");
+  const [editSubareaSortOrder, setEditSubareaSortOrder] = useState("");
   const [deptToDelete, setDeptToDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -39,12 +40,16 @@ export const useDepartmentDetail = (id?: string, onDeleted?: () => void) => {
   const openEditSubarea = (s: Subarea) => {
     setSubareaToEdit(s);
     setEditSubareaName(s.name);
+    setEditSubareaSortOrder(s.sortOrder != null ? String(s.sortOrder) : "");
   };
 
   const handleUpdateSubarea = async () => {
     if (!subareaToEdit || !editSubareaName.trim()) return;
     try {
-      await subareaApi.update(subareaToEdit.id, { name: editSubareaName.trim() });
+      await subareaApi.update(subareaToEdit.id, {
+        name: editSubareaName.trim(),
+        sortOrder: Number.isFinite(Number.parseInt(editSubareaSortOrder, 10)) && Number.parseInt(editSubareaSortOrder, 10) >= 0 ? Number.parseInt(editSubareaSortOrder, 10) : null,
+      });
       setSubareaToEdit(null);
       setEditSubareaName("");
       await load();
@@ -102,6 +107,8 @@ export const useDepartmentDetail = (id?: string, onDeleted?: () => void) => {
     setSubareaToEdit,
     editSubareaName,
     setEditSubareaName,
+    editSubareaSortOrder,
+    setEditSubareaSortOrder,
     deptToDelete,
     setDeptToDelete,
     handleAddSubarea,

@@ -54,6 +54,10 @@ export const scheduleApi = {
   weeklyAttendance: (query: WeeklyAttendanceQuery) =>
     api.post<WeeklyAttendanceReport>(`/schedules/weekly-attendance`, query),
 
+  /** Excel de la pre-nómina (formato RH → México), lo genera la API. */
+  weeklyAttendanceExcel: (query: WeeklyAttendanceQuery) =>
+    api.post<Blob>(`/schedules/weekly-attendance/excel`, query, { responseType: "blob", timeout: 60_000 }),
+
   /** Universo completo sin paginar, SOLO aprobado (para CSV/KPIs/PDF). */
   overtimeExport: (params: ITDataTableFetchParamsPost) =>
     tableQuery<OvertimeResponse>(`/schedules/overtime/export`, params),

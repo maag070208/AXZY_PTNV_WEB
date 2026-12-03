@@ -122,6 +122,13 @@ export default function DepartmentDetailPage() {
             onKeyDown={(e) => e.key === "Enter" && detail.handleUpdateSubarea()}
             autoFocus
           />
+          <ITInput
+            name="editSubareaSortOrder"
+            type="number"
+            label={tt("detail.sortOrder")}
+            value={detail.editSubareaSortOrder}
+            onChange={(e) => detail.setEditSubareaSortOrder(e.target.value)}
+          />
           <ITFlex justify="end" gap={2}>
             <ITButton variant="outlined" onClick={() => detail.setSubareaToEdit(null)}>
               {tt("common:actions.cancel")}

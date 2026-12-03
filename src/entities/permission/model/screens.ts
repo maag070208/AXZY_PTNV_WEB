@@ -107,6 +107,8 @@ export type NavLabelKey =
   | "nav.employees"
   | "nav.hrReports"
   | "nav.hrFormats"
+  | "nav.departments"
+  | "nav.subareas"
   | "nav.employeeRecords"
   | "nav.settings"
   | "nav.catalogs"
@@ -317,6 +319,8 @@ const ALL_SCREENS: readonly AppScreen[] = [
           { id: "employeeRecords", labelKey: "nav.employeeRecords", path: "/employees/records", requirement: { anyOf: ["hr.records"] }, actions: [] },
           { id: "hrReports", labelKey: "nav.hrReports", path: "/employees/disciplinary-reports", requirement: { anyOf: ["hr.records"] }, actions: ["hr.disciplinary_reports"] },
           { id: "hrFormats", labelKey: "nav.hrFormats", path: "/hr/formats", requirement: { anyOf: ["hr.records"] }, actions: ["hr.disciplinary_reports"] },
+          { id: "hrDepartments", labelKey: "nav.departments", path: "/departments", requirement: { anyOf: ["departments.manage"] }, actions: [] },
+          { id: "hrSubareas", labelKey: "nav.subareas", path: "/subareas", requirement: { anyOf: ["departments.manage"] }, actions: [] },
         ],
       },
       {

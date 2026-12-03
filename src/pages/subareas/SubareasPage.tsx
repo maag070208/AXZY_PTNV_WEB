@@ -92,6 +92,13 @@ export default function SubareasPage() {
             placeholder={tt("list.newPlaceholder")}
             onKeyDown={(e) => e.key === "Enter" && crud.handleCreate()}
           />
+          <ITInput
+            name="newSortOrder"
+            type="number"
+            label={tt("list.sortOrder")}
+            value={crud.newSortOrder}
+            onChange={(e) => crud.setNewSortOrder(e.target.value)}
+          />
           <ITFlex justify="end" gap={2}>
             <ITButton variant="outlined" onClick={() => crud.setCreateOpen(false)}>
               {tt("common:actions.cancel")}
@@ -125,6 +132,13 @@ export default function SubareasPage() {
             placeholder={tt("list.editPlaceholder")}
             onKeyDown={(e) => e.key === "Enter" && crud.handleUpdate()}
             autoFocus
+          />
+          <ITInput
+            name="editSortOrder"
+            type="number"
+            label={tt("list.sortOrder")}
+            value={crud.editSortOrder}
+            onChange={(e) => crud.setEditSortOrder(e.target.value)}
           />
           <ITFlex justify="end" gap={2}>
             <ITButton variant="outlined" onClick={() => crud.setSubareaToEdit(null)}>
