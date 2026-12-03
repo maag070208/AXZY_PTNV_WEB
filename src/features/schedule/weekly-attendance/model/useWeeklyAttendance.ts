@@ -6,6 +6,7 @@ import {
   hoursDecimal,
   scheduleApi,
   toDayKey,
+  type PrePayroll,
   type WeeklyAttendanceDetailRow,
   type WeeklyAttendanceMode,
   type WeeklyAttendancePdfPayload,
@@ -21,6 +22,9 @@ import { detailFields, summaryFields } from "./fields";
 
 /** Genera el PDF (lo inyecta la página desde el widget de reportes). */
 export type DownloadWeeklyAttendancePdf = (payload: WeeklyAttendancePdfPayload) => Promise<void>;
+
+/** Genera el PDF de la prenómina (lo inyecta la página desde el widget de reportes). */
+export type DownloadPrePayrollPdf = (data: PrePayroll) => Promise<void>;
 
 export type { WeeklyAttendanceMode } from "@entities/schedule";
 
@@ -43,7 +47,13 @@ const isoWeekOf = (key: string): number => {
   return Math.ceil(((date.getTime() - yearStart) / 86400000 + 1) / 7);
 };
 
-export const useWeeklyAttendance = ({ downloadPdf }: { downloadPdf: DownloadWeeklyAttendancePdf }) => {
+export const useWeeklyAttendance = ({
+  downloadPdf,
+  downloadPrePayrollPdf,
+}: {
+  downloadPdf: DownloadWeeklyAttendancePdf;
+  downloadPrePayrollPdf: DownloadPrePayrollPdf;
+}) => {
   const { t } = useTranslation(["weekly-attendance", "common"]);
   const [weekDate, setWeekDate] = useState(() => new Date());
   const [departmentId, setDepartmentId] = useState("");
@@ -176,6 +186,23 @@ export const useWeeklyAttendance = ({ downloadPdf }: { downloadPdf: DownloadWeek
   }, [report, t]);
 
   /** Excel de la pre-nómina en el formato que RH manda a México (lo arma la API). */
+  /** PDF de la prenómina: pide el JSON a la API (mismas reglas que el Excel) y lo dibuja. */
+  const exportPrePayrollPdf = useCallback(async () => {
+    setExporting(true);
+    try {
+      const data = await scheduleApi.weeklyAttendancePrePayroll({
+        date,
+        ...(departmentId && { departmentId }),
+        ...(q && { q }),
+      });
+      await downloadPrePayrollPdf(data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("common:errors.report"));
+    } finally {
+      setExporting(false);
+    }
+  }, [date, departmentId, q, downloadPrePayrollPdf, t]);
+
   const exportExcel = useCallback(async () => {
     setExporting(true);
     try {
@@ -228,6 +255,7 @@ export const useWeeklyAttendance = ({ downloadPdf }: { downloadPdf: DownloadWeek
     exportPdf,
     exportCsv,
     exportExcel,
+    exportPrePayrollPdf,
   };
 };
 

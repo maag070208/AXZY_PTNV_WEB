@@ -148,7 +148,8 @@
     "reopen": "Reopen week",
     "verifyAll": "Verify the whole payroll",
     "verifyByDepartment": "Verify by department",
-    "history": "History"
+    "history": "History",
+    "exportPrePayrollPdf": "Pre-payroll PDF"
   },
   "reviewDialog": {
     "title": "Review payroll",
@@ -207,6 +208,51 @@
       "extra": "{{hours}} h overtime",
       "approved": "{{hours}} h approved",
       "absences": "{{count}} absences"
+    }
+  },
+  "prePayrollPdf": {
+    "title": "Weekly pre-payroll · Period No. {{period}}",
+    "org": "Puerto Nuevo Hotel & Villas · Human Resources",
+    "rangeFrom": "From",
+    "rangeTo": "to",
+    "employeeSingular": "employee",
+    "employeePlural": "employees",
+    "kpi": {
+      "employees": "Employees",
+      "salaries": "Salaries and wages",
+      "wageList": "Wage list",
+      "absences": "Absences",
+      "restWorked": "Rest days worked",
+      "leave": "Vacation / sick days"
+    },
+    "columns": {
+      "name": "NAME",
+      "workedDays": "DAYS WORKED"
+    },
+    "keys": "Keys",
+    "summary": "Summary",
+    "totalEmployees": "TOTAL EMPLOYEES",
+    "signatures": {
+      "prepared": "Prepared by · Human Resources",
+      "reviewed": "Reviewed by · Accounting",
+      "approved": "Approved by · Management"
+    },
+    "generated": "Generated {{date}}",
+    "legend": {
+      "X": "Attendance",
+      "D": "Rest day",
+      "F": "Absence",
+      "V": "Vacation",
+      "I": "Sick leave",
+      "DT": "Rest day worked",
+      "FT": "Holiday worked",
+      "DF": "Holiday rest day",
+      "P": "Leave",
+      "PGS": "Paid leave",
+      "PSG": "Unpaid leave",
+      "DP": "Paternity days",
+      "S": "Suspended",
+      "B": "Terminated"
     }
   }
 }

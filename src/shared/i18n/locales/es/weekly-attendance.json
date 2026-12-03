@@ -148,7 +148,8 @@
     "reopen": "Reabrir semana",
     "verifyAll": "Verificar toda la pre-nómina",
     "verifyByDepartment": "Verificar por departamento",
-    "history": "Historial"
+    "history": "Historial",
+    "exportPrePayrollPdf": "PDF prenómina"
   },
   "reviewDialog": {
     "title": "Verificar pre-nómina",
@@ -207,6 +208,51 @@
       "extra": "{{hours}} h extra",
       "approved": "{{hours}} h aprobadas",
       "absences": "{{count}} faltas"
+    }
+  },
+  "prePayrollPdf": {
+    "title": "Prenómina semanal · Periodo No. {{period}}",
+    "org": "Puerto Nuevo Hotel & Villas · Recursos Humanos",
+    "rangeFrom": "Del",
+    "rangeTo": "al",
+    "employeeSingular": "empleado",
+    "employeePlural": "empleados",
+    "kpi": {
+      "employees": "Empleados",
+      "salaries": "Sueldos y salarios",
+      "wageList": "Lista de raya",
+      "absences": "Faltas",
+      "restWorked": "Descansos trabajados",
+      "leave": "Días vac. / incapacidad"
+    },
+    "columns": {
+      "name": "NOMBRE",
+      "workedDays": "DÍAS TRAB."
+    },
+    "keys": "Claves",
+    "summary": "Resumen",
+    "totalEmployees": "TOTAL EMPLEADOS",
+    "signatures": {
+      "prepared": "Elaboró · Recursos Humanos",
+      "reviewed": "Revisó · Contabilidad",
+      "approved": "Autorizó · Dirección"
+    },
+    "generated": "Generado {{date}}",
+    "legend": {
+      "X": "Asistencia",
+      "D": "Descanso",
+      "F": "Falta",
+      "V": "Vacaciones",
+      "I": "Incapacidad",
+      "DT": "Descanso trabajado",
+      "FT": "Festivo trabajado",
+      "DF": "Descanso festivo",
+      "P": "Permiso",
+      "PGS": "Permiso con goce",
+      "PSG": "Permiso sin goce",
+      "DP": "Días de paternidad",
+      "S": "Suspendido",
+      "B": "Baja"
     }
   }
 }

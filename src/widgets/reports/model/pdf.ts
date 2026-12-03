@@ -15,7 +15,7 @@ import type {
   AccessReportSummary,
 } from "@entities/access";
 import type { OvertimePdfPayload } from "@entities/overtime";
-import type { WeeklyAttendancePdfPayload } from "@entities/schedule";
+import type { PrePayroll, WeeklyAttendancePdfPayload } from "@entities/schedule";
 import type { ReportDoc } from "@shared/lib/reportDoc";
 import ReportPDF from "../ui/ReportPDF";
 import AssignedDevicesPdf from "../ui/AssignedDevicesPdf";
@@ -25,6 +25,7 @@ import AccessReportPDF from "../ui/AccessReportPDF";
 import OvertimePDF from "../ui/OvertimePDF";
 import WeeklyAttendancePdf from "../ui/WeeklyAttendancePdf";
 import HrReportPdf from "../ui/HrReportPdf";
+import PrePayrollPdf from "../ui/PrePayrollPdf";
 
 export const downloadReportPDF = async (
   rows: ReportRow[],
@@ -138,4 +139,11 @@ export const downloadHrReportPdf = async (doc: ReportDoc, fileNameBase: string):
   const generatedAt = new Date().toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
   const blob = await pdf(createElement(HrReportPdf, { doc, generatedAt }) as any).toBlob();
   saveAs(blob, `${fileNameBase}.pdf`);
+};
+
+/** Prenómina semanal (diseño de RH): grupos, claves por día, resumen y firmas. */
+export const downloadPrePayrollPdf = async (data: PrePayroll): Promise<void> => {
+  const generatedAt = new Date().toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" });
+  const blob = await pdf(createElement(PrePayrollPdf, { data, generatedAt }) as any).toBlob();
+  saveAs(blob, `PRENOMINA_${data.period}.pdf`);
 };

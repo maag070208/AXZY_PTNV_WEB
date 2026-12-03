@@ -3,7 +3,7 @@ import { FaMoneyCheckAlt } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useWeeklyAttendance, WeeklyAttendanceFilters, WeeklyAttendancePanel } from "@features/schedule";
-import { downloadWeeklyAttendancePdf } from "@widgets/reports";
+import { downloadPrePayrollPdf, downloadWeeklyAttendancePdf } from "@widgets/reports";
 import { useGoBack } from "@shared/lib/useGoBack";
 
 /**
@@ -16,7 +16,7 @@ export default function PayrollPage() {
   const { t } = useTranslation(["weekly-attendance", "common"]);
   const navigate = useNavigate();
   const goBack = useGoBack();
-  const fx = useWeeklyAttendance({ downloadPdf: downloadWeeklyAttendancePdf });
+  const fx = useWeeklyAttendance({ downloadPdf: downloadWeeklyAttendancePdf, downloadPrePayrollPdf });
 
   return (
     <AppPage className="m-0! p-0! px-8! min-w-full! pb-12!"

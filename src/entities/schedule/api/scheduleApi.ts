@@ -11,6 +11,7 @@ import type {
   RosterWeek,
   Schedule,
   ScheduleInput,
+  PrePayroll,
   WeeklyAttendanceQuery,
   WeeklyAttendanceReport,
 } from "../model/types";
@@ -57,6 +58,10 @@ export const scheduleApi = {
   /** Excel de la pre-nómina (formato RH → México), lo genera la API. */
   weeklyAttendanceExcel: (query: WeeklyAttendanceQuery) =>
     api.post<Blob>(`/schedules/weekly-attendance/excel`, query, { responseType: "blob", timeout: 60_000 }),
+
+  /** Pre-nómina en JSON (mismas reglas que el Excel) para el PDF. */
+  weeklyAttendancePrePayroll: (query: WeeklyAttendanceQuery) =>
+    api.post<PrePayroll>(`/schedules/weekly-attendance/pre-payroll`, query, { timeout: 60_000 }),
 
   /** Universo completo sin paginar, SOLO aprobado (para CSV/KPIs/PDF). */
   overtimeExport: (params: ITDataTableFetchParamsPost) =>

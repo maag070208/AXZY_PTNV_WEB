@@ -301,3 +301,30 @@ export interface RosterEntry {
   restDay?: boolean;
   clear?: boolean;
 }
+
+/** Pre-nómina semanal en forma neutra (`POST /schedules/weekly-attendance/pre-payroll`). */
+export interface PrePayroll {
+  period: number;
+  rangeLabel: string;
+  range: { from: string; to: string };
+  days: { date: string; weekday: number; dayOfMonth: number }[];
+  groups: PrePayrollGroup[];
+  totals: { salaries: number; wageList: number; total: number };
+  /** Conteo de celdas por clave (X, D, F, DT...). */
+  counts: Record<string, number>;
+}
+
+export interface PrePayrollGroup {
+  department: string;
+  subarea: string | null;
+  rows: PrePayrollRow[];
+}
+
+export interface PrePayrollRow {
+  index: number;
+  employeeNumber: string | null;
+  name: string;
+  /** Una clave por día; `null` = sin dato. */
+  codes: (string | null)[];
+  worked: number;
+}

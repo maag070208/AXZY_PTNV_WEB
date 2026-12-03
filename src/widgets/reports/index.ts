@@ -17,5 +17,6 @@ export {
   downloadTimeClockReportPdf,
   downloadOvertimePDF,
   downloadWeeklyAttendancePdf,
+  downloadPrePayrollPdf,
   downloadHrReportPdf,
 } from "./model/pdf";
