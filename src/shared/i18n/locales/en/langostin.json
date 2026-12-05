@@ -249,6 +249,10 @@
       "name": "Christmas",
       "hint": "Santa hat."
     },
+    "dj": {
+      "name": "DJ",
+      "hint": "Headphones and a Christmas turntable."
+    },
     "halloween": {
       "name": "Halloween",
       "hint": "Pumpkin skull."
@@ -257,6 +261,8 @@
   "help": {
     "name": "Langostín",
     "online": "Online",
+    "musicOn": "Open the Christmas player",
+    "musicOff": "Close the player",
     "restart": "Start over",
     "close": "Close help",
     "open": "Open Langostín help",
@@ -290,7 +296,27 @@
     "actOfferBubble": "A new disciplinary report? I can start it right here.",
     "agentSchedule": "Create schedule",
     "scheduleOfferBubble": "A new schedule? I can put it together right here.",
-    "agentScheduleEdit": "Edit schedule"
+    "agentScheduleEdit": "Edit schedule",
+    "music": {
+      "nowPlaying": "Now playing",
+      "paused": "Paused",
+      "play": "Play",
+      "pause": "Pause",
+      "prev": "Previous song",
+      "next": "Next song",
+      "mute": "Mute",
+      "unmute": "Unmute",
+      "volume": "Volume",
+      "playlist": "Carols",
+      "songs": {
+        "jingleBells": "Jingle Bells",
+        "weWish": "We Wish You a Merry Christmas",
+        "joy": "Joy to the World",
+        "deckHalls": "Deck the Halls",
+        "adeste": "O Come, All Ye Faithful",
+        "silentNight": "Silent Night"
+      }
+    }
   },
   "season": {
     "halloween": {

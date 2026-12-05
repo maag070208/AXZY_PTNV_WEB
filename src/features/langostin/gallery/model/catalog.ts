@@ -14,7 +14,7 @@ export const ANIM_GROUPS: readonly AnimGroup[] = [
   { id: "states", anims: ["loading", "empty", "sleep", "offline", "lock", "404"] },
   { id: "work", anims: ["assigned", "fixing", "urgent", "resolved", "upload"] },
   { id: "fun", anims: ["love", "thanks", "dance", "birthday", "coffee", "eat", "key", "bell"] },
-  { id: "season", anims: ["beach", "christmas", "halloween"] },
+  { id: "season", anims: ["beach", "christmas", "dj", "halloween"] },
 ];
 
 /** Un escenario con la animación que mejor le queda (según el README de escenas). */

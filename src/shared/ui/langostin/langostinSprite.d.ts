@@ -33,6 +33,7 @@ export type LangostinAnim =
   | "eat"
   | "beach"
   | "christmas"
+  | "dj"
   | "halloween"
   | "key"
   | "bell";

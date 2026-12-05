@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ITChip, ITFlex, ITText } from "@axzydev/axzy_ui_system";
-import { LuArrowRight, LuMapPin, LuRotateCcw, LuX } from "react-icons/lu";
+import { LuArrowRight, LuMapPin, LuMusic, LuRotateCcw, LuX } from "react-icons/lu";
 import { useTranslation } from "react-i18next";
 
 import { useLocation, useNavigate } from "react-router-dom";
@@ -15,6 +15,8 @@ import { ITButton } from "@axzydev/axzy_ui_system";
 import { LuArrowLeft, LuSparkles } from "react-icons/lu";
 import { ASSISTANT_AGENTS, type AssistantAgent } from "../model/agents";
 import { useSeason } from "../model/useSeason";
+import { useChristmasMusic } from "../lib/useChristmasMusic";
+import MusicPlayer from "./MusicPlayer";
 import { emitAppEvent, onAppEvent } from "@shared/lib/appEvents";
 
 type Message = { id: number; from: "agent" | "user"; text: string };
@@ -45,6 +47,11 @@ export default function LangostinAssistant() {
   // Caracterización por temporada del año: sólo cambia el ánimo del botón y el
   // saludo; las respuestas de ayuda son las mismas.
   const season = useSeason();
+  const music = useChristmasMusic(season?.key === "navidad");
+  // Vista del reproductor dentro del panel (se abre con el botón 🎵 del encabezado)
+  const [showPlayer, setShowPlayer] = useState(false);
+  // Con música sonando, Langostín se pone sus audífonos
+  const djMode = music.available && music.playing;
   const reduced = usePrefersReducedMotion();
 
   const canCreateTicket = useCan("tickets.create");
@@ -274,7 +281,7 @@ export default function LangostinAssistant() {
             className="relative z-[1] px-5 pb-3 pt-4"
             style={season ? { background: `linear-gradient(110deg, ${season.tint}, transparent 78%)` } : undefined}
           >
-            <LangostinAvatar anim={season?.anim ?? "wave"} size={54} />
+            <LangostinAvatar anim={djMode ? "dj" : (season?.anim ?? "wave")} size={54} />
             <ITFlex direction="column" gap={0.5} className="min-w-0 flex-1">
               <ITText className="!text-[17px] font-bold leading-tight">{t("help.name")}</ITText>
               <ITFlex align="center" gap={1} className="min-w-0">
@@ -284,6 +291,20 @@ export default function LangostinAssistant() {
                 </ITText>
               </ITFlex>
             </ITFlex>
+            {music.available && (
+              <button
+                type="button"
+                onClick={() => setShowPlayer((v) => !v)}
+                title={showPlayer ? t("help.musicOff") : t("help.musicOn")}
+                aria-label={showPlayer ? t("help.musicOff") : t("help.musicOn")}
+                aria-pressed={showPlayer}
+                className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)] ${
+                  music.playing || showPlayer ? "text-[color:var(--color-primary)]" : "text-slate-500"
+                }`}
+              >
+                <LuMusic size={16} />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setMessages([])}
@@ -304,6 +325,10 @@ export default function LangostinAssistant() {
             </button>
           </ITFlex>
 
+          {showPlayer && music.available ? (
+            <MusicPlayer music={music} />
+          ) : (
+          <>
           {/* Contexto: dónde está y con qué rol */}
           <ITFlex
             align="center"
@@ -384,6 +409,8 @@ export default function LangostinAssistant() {
           </div>
           </>
           )}
+          </>
+          )}
         </div>
       )}
 
@@ -432,7 +459,7 @@ export default function LangostinAssistant() {
         style={{ boxShadow: `0 10px 28px -8px rgba(13,47,64,0.5), 0 0 0 3px ${season?.ring ?? "var(--color-primary-600)"}` }}
         className="fixed bottom-5 right-5 z-50 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-[var(--it-card-bg)] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[color:var(--color-primary)]"
       >
-        <LangostinAvatar anim={open ? "ok" : (season?.anim ?? "idle")} size={30} />
+        <LangostinAvatar anim={djMode ? "dj" : open ? "ok" : (season?.anim ?? "idle")} size={30} />
         {season && (
           <ITText as="span" aria-hidden className="absolute -left-2 -top-2 text-[16px] drop-shadow-sm">
             {season.emoji}

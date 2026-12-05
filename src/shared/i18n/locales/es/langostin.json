@@ -249,6 +249,10 @@
       "name": "Navidad",
       "hint": "Gorro de Santa."
     },
+    "dj": {
+      "name": "DJ",
+      "hint": "Audífonos y tornamesa navideña."
+    },
     "halloween": {
       "name": "Halloween",
       "hint": "Calavera de calabaza."
@@ -257,6 +261,8 @@
   "help": {
     "name": "Langostín",
     "online": "En línea",
+    "musicOn": "Abrir el reproductor navideño",
+    "musicOff": "Cerrar el reproductor",
     "restart": "Empezar de nuevo",
     "close": "Cerrar ayuda",
     "open": "Abrir la ayuda de Langostín",
@@ -290,7 +296,27 @@
     "actOfferBubble": "¿Un acta nueva? Te la levanto yo aquí mismo.",
     "agentSchedule": "Crear horario",
     "scheduleOfferBubble": "¿Un horario nuevo? Te lo armo yo aquí mismo.",
-    "agentScheduleEdit": "Editar horario"
+    "agentScheduleEdit": "Editar horario",
+    "music": {
+      "nowPlaying": "Suena ahora",
+      "paused": "En pausa",
+      "play": "Reproducir",
+      "pause": "Pausar",
+      "prev": "Canción anterior",
+      "next": "Canción siguiente",
+      "mute": "Silenciar",
+      "unmute": "Activar sonido",
+      "volume": "Volumen",
+      "playlist": "Villancicos",
+      "songs": {
+        "jingleBells": "Jingle Bells",
+        "weWish": "We Wish You a Merry Christmas",
+        "joy": "Joy to the World",
+        "deckHalls": "Deck the Halls",
+        "adeste": "Adeste Fideles",
+        "silentNight": "Noche de Paz"
+      }
+    }
   },
   "season": {
     "halloween": {

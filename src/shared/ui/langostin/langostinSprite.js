@@ -1,4 +1,4 @@
-// Sprite de Langostin (32x32 px). Animaciones: idle, wave, work, ok, err, think, point, help, info, success, warn, search, sleep, love, idea, loading, empty, notify, offline, lock, 404, upload, assigned, fixing, urgent, resolved, coffee, thanks, dance, birthday, eat, beach, christmas, halloween, key, bell
+// Sprite de Langostin (32x32 px). Animaciones: idle, wave, work, ok, err, think, point, help, info, success, warn, search, sleep, love, idea, loading, empty, notify, offline, lock, 404, upload, assigned, fixing, urgent, resolved, coffee, thanks, dance, birthday, eat, beach, christmas, dj, halloween, key, bell
 
 var C={o:'#3A2018',b:'#C95B3E',d:'#A8442B',l:'#E58B6B',w:'#FFFFFF',g:'#E2B65C',y:'#EBC770',h:'#D0A044',u:'#0F5C80',k:'#F08A6E',s:'#7FD0EB',r:'#E0342F',n:'#3FAE5A',q:'#F2C230',m:'#7A4A2A',a:'#9AA5AD',v:'#7B4FA0',e:'#F28C28'};
 function build(a,f){
@@ -44,6 +44,7 @@ if(a=='birthday'){oy+=bob;wr=0;face='h';ly=5;ry=5;lo=ro=alt;hat=1}
 if(a=='eat'){oy+=bob;rx=24;ry=10;wr=0;if(((f>>2)%4)==3)blink=1}
 if(a=='beach'){oy+=bob;wr=0}
 if(a=='christmas'){oy+=bob;wr=0;face='h';rx=24;ry=10;hat=2}
+if(a=='dj'){oy+=bob;wr=0;face='h';hat=5;lx=10+[0,3,5,3][f%4];ly=19;lo=alt;rx=25;ry=alt?6:9;ro=alt}
 if(a=='halloween'){oy+=bob;wr=0;rx=24;ry=10;hat=3}
 if(a=='key'){oy+=bob;wr=0;face='h';rx=24;ry=10}
 if(a=='bell'){wr=0;rx=24;ry=alt?9:5}
@@ -96,6 +97,17 @@ if(a=='dance')GL(26,1-alt,['..uu','..u.','..u.','uu..','uu..'],1);
 if(a=='eat'){var bs=(f>>2)%4;GL(24,ry-6,['rr...rr','rrrrrrr','.rrrrr.','..r.r..'].map(function(r){return r.slice(0,7-bs*2)}))}
 if(a=='beach'){R(10,11,5,3,'o');R(17,11,5,3,'o');R(15,11,2,1,'o');GL(25,0,['q.q.q','.qqq.','qqqqq','.qqq.','q.q.q'],1)}
 if(a=='christmas')GL(25,1,['..q..','.qqq.','rrqrr','rrqrr','qqqqq','rrqrr']);
+if(a=='dj'){
+R(11,6,10,1,'a');R(9,7,2,1,'a');R(21,7,2,1,'a');R(8,8,1,3,'a');R(23,8,1,3,'a');
+R(6,11,3,5,'u');R(7,11,1,5,'v');R(23,11,3,5,'u');R(24,11,1,5,'v');
+var nt=function(x,y,c){GL(x,y,['..u','..u','uu.','uu.'].map(function(r){return r.replace(/u/g,c)}),1)};
+nt(1,20-(f%14),'v');nt(4,20-((f+7)%14),'r');
+for(var yy=26;yy<31;yy++)for(var xx=4;xx<28;xx++)Q(xx,yy,yy==26?'w':'a');
+for(xx=12;xx<20;xx++){Q(xx,27,'o');Q(xx,29,'o')}for(xx=11;xx<21;xx++)Q(xx,28,'o');
+Q(15,28,'r');Q(16,28,'r');
+var mk=[[13,28],[15,27],[18,28],[16,29]][f%4];Q(mk[0],mk[1],'w');
+Q(6,27+alt,'q');Q(8,28-alt,'q');Q(24,27+alt,'g');Q(25,29-alt,'g');
+}
 if(a=='halloween')GL(24,ry-8,['.e..e.','eeeeee','eoeeoe','eeeeee','.eooe.']);
 if(a=='key')GL(24,ry-4,['ggg.....','g.gggggg','ggg..g.g']);
 if(a=='bell'){GL(24,11,['..hh..','.gggg.','gggggg','aaaaaa']);if(alt){Q(30,11,'q');Q(31,13,'q');Q(30,15,'q')}}
@@ -106,4 +118,4 @@ function draw(ctx,a,f){var O=build(a,f);ctx.clearRect(0,0,32,32);for(var j=0;j<3
 function mount(cv,a){cv.width=32;cv.height=32;var ctx=cv.getContext('2d'),f=0;draw(ctx,a,0);return setInterval(function(){f++;draw(ctx,a,f)},140)}
 
 export {build,draw,mount};
-export const ANIMS=['idle', 'wave', 'work', 'ok', 'err', 'think', 'point', 'help', 'info', 'success', 'warn', 'search', 'sleep', 'love', 'idea', 'loading', 'empty', 'notify', 'offline', 'lock', '404', 'upload', 'assigned', 'fixing', 'urgent', 'resolved', 'coffee', 'thanks', 'dance', 'birthday', 'eat', 'beach', 'christmas', 'halloween', 'key', 'bell'];
+export const ANIMS=['idle', 'wave', 'work', 'ok', 'err', 'think', 'point', 'help', 'info', 'success', 'warn', 'search', 'sleep', 'love', 'idea', 'loading', 'empty', 'notify', 'offline', 'lock', '404', 'upload', 'assigned', 'fixing', 'urgent', 'resolved', 'coffee', 'thanks', 'dance', 'birthday', 'eat', 'beach', 'christmas', 'dj', 'halloween', 'key', 'bell'];
