@@ -36,7 +36,8 @@
     "CHECKED_IN": "En casa",
     "CHECKED_OUT": "Salida",
     "CANCELLED": "Cancelada",
-    "NO_SHOW": "No llegó"
+    "NO_SHOW": "No llegó",
+    "EXPIRED": "Vencida"
   },
   "list": {
     "title": "Reservas",
@@ -132,6 +133,21 @@
     "checkedOutAt": "Check-out: {{date}}",
     "cancelledAt": "Cancelada: {{date}}",
     "cancelReason": "Motivo: {{reason}}",
-    "actionError": "No se pudo completar la acción."
+    "actionError": "No se pudo completar la acción.",
+    "confirm": "Confirmar",
+    "confirmDone": "Reserva confirmada",
+    "holdUntil": "Apartada hasta {{date}}"
+  },
+  "live": {
+    "badge": "En vivo",
+    "hint": "Los apartados, confirmaciones y cancelaciones de otras personas aparecen solos.",
+    "created": "Nueva reserva {{folio}} · {{guest}}",
+    "held": "Habitación apartada · {{folio}}",
+    "confirmed": "Reserva confirmada · {{folio}}",
+    "cancelled": "Reserva cancelada · {{folio}}",
+    "expired": "Apartado vencido · {{folio}}",
+    "updated": "Reserva actualizada · {{folio}}",
+    "checkedIn": "Check-in · {{folio}}",
+    "checkedOut": "Check-out · {{folio}}"
   }
 }

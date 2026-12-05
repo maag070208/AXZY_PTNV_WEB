@@ -1,10 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSelector } from "react-redux";
 import { ITDataTable, ITStack, ITText } from "@axzydev/axzy_ui_system";
 import type { Column } from "@axzydev/axzy_ui_system";
 import { useTranslation } from "react-i18next";
+import { useSuccessToast } from "@app/toast/useSuccessToast";
+import type { RootState } from "@app/store";
 import { dyn } from "@shared/i18n/dyn";
 import { PanelCard } from "@shared/ui/panel-card";
 import { useReceptionReservations } from "../model/useReceptionReservations";
+import { liveLabelKey, useReceptionLive } from "../model/useReceptionLive";
 import {
   RESERVATION_STATUSES,
   type ReservationDetail,
@@ -28,8 +32,18 @@ interface Props {
  */
 export default function ReservationsPanel({ newSignal = 0, onOpen }: Props) {
   const { t } = useTranslation("reception");
+  const tt = dyn(t);
   const { fetchData } = useReceptionReservations();
+  const notify = useSuccessToast();
+  const userId = useSelector((s: RootState) => s.auth.user?.id);
   const [reloadKey, setReloadKey] = useState(0);
+  const reload = useCallback(() => setReloadKey((key) => key + 1), []);
+
+  useReceptionLive((event) => {
+    if (event.actorId === userId) return;
+    notify(tt(liveLabelKey(event), { folio: event.folio, guest: event.guestName }));
+    reload();
+  });
   const [dialog, setDialog] = useState<{ open: boolean; reservation: ReservationDetail | null }>({
     open: false,
     reservation: null,

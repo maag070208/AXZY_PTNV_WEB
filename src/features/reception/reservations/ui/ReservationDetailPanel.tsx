@@ -8,15 +8,19 @@ import {
   ITStack,
   ITText,
 } from "@axzydev/axzy_ui_system";
-import { FaBan, FaConciergeBell, FaDoorClosed, FaDoorOpen, FaPen } from "react-icons/fa";
+import { FaBan, FaCheck, FaConciergeBell, FaDoorClosed, FaDoorOpen, FaPen } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
+import { dyn } from "@shared/i18n/dyn";
 import { useParams } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { useCan } from "@entities/user";
+import type { RootState } from "@app/store";
 import { useSuccessToast } from "@app/toast/useSuccessToast";
 import { ConfirmDialog } from "@shared/ui/confirm-dialog";
 import { PanelCard } from "@shared/ui/panel-card";
 import { receptionApi } from "../api/receptionApi";
 import { useReservationDetail } from "../model/useReservationDetail";
+import { liveLabelKey, useReceptionLive } from "../model/useReceptionLive";
 import { RESERVATION_OPEN_STATUSES } from "../model/types";
 import { fmtDateTime, fmtDay, labelOf, money } from "../lib";
 import ReservationStatusChip from "./ReservationStatusChip";
@@ -37,10 +41,18 @@ function InfoRow({ label, value }: { label: string; value: ReactNode }) {
 /** Detalle de la reserva con la barra de acciones pegada arriba. */
 export default function ReservationDetailPanel() {
   const { t } = useTranslation("reception");
+  const tt = dyn(t);
   const { id } = useParams<{ id: string }>();
   const notify = useSuccessToast();
   const canManage = useCan("reception.manage");
   const { data, error, loading, reload } = useReservationDetail(id);
+  const userId = useSelector((s: RootState) => s.auth.user?.id);
+
+  useReceptionLive((event) => {
+    if (event.actorId === userId || event.reservationId !== id) return;
+    notify(tt(liveLabelKey(event), { folio: event.folio, guest: event.guestName }));
+    reload();
+  });
 
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
@@ -55,6 +67,41 @@ export default function ReservationDetailPanel() {
     try {
       await receptionApi.checkOut(data.id);
       notify(t("detail.checkOutDone"));
+      reload();
+    } catch (err) {
+      setActionError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confirm = async () => {
+    if (!data) return;
+    setBusy(true);
+    setActionError(null);
+    try {
+      await receptionApi.confirm(data.id);
+      notify(t("detail.confirmDone"));
+      reload();
+    } catch (err) {
+      setActionError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const checkIn = async () => {
+    if (!data) return;
+    // La reserva ya tiene habitación apartada: el check-in la usa sin diálogo.
+    if (!data.room) {
+      setCheckInOpen(true);
+      return;
+    }
+    setBusy(true);
+    setActionError(null);
+    try {
+      await receptionApi.checkIn(data.id);
+      notify(t("checkIn.done"));
       reload();
     } catch (err) {
       setActionError((err as Error).message);
@@ -134,6 +181,17 @@ export default function ReservationDetailPanel() {
                 onClick={() => setFormOpen(true)}
               />
             )}
+            {canManage && data.status === "PENDING" && (
+              <ITButton
+                size="sm"
+                variant="filled"
+                color="primary"
+                icon={<FaCheck size={11} />}
+                label={t("detail.confirm")}
+                disabled={busy}
+                onClick={() => void confirm()}
+              />
+            )}
             {editable && (
               <ITButton
                 size="sm"
@@ -141,7 +199,8 @@ export default function ReservationDetailPanel() {
                 color="success"
                 icon={<FaDoorOpen size={11} />}
                 label={t("detail.checkIn")}
-                onClick={() => setCheckInOpen(true)}
+                disabled={busy}
+                onClick={() => void checkIn()}
               />
             )}
             {canCheckOut && (
@@ -206,6 +265,9 @@ export default function ReservationDetailPanel() {
               />
               <InfoRow label={t("detail.rate")} value={money(data.nightlyRate)} />
               <InfoRow label={t("detail.total")} value={money(data.totalAmount)} />
+              {data.status === "PENDING" && data.holdExpiresAt && (
+                <InfoRow label={t("detail.holdUntil")} value={fmtDateTime(data.holdExpiresAt)} />
+              )}
               {data.checkedInAt && <InfoRow label={t("detail.checkedInAt")} value={fmtDateTime(data.checkedInAt)} />}
               {data.checkedOutAt && <InfoRow label={t("detail.checkedOutAt")} value={fmtDateTime(data.checkedOutAt)} />}
               {data.cancelledAt && <InfoRow label={t("detail.cancelledAt")} value={fmtDateTime(data.cancelledAt)} />}

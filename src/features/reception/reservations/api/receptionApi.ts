@@ -29,8 +29,15 @@ export const receptionApi = {
   update: (id: string, input: ReservationInput) =>
     api.patch<ReservationDetail>(`${BASE}/reservations/${id}`, input),
 
-  checkIn: (id: string, roomId: string) =>
-    api.post<ReservationDetail>(`${BASE}/reservations/${id}/check-in`, { roomId }),
+  checkIn: (id: string, roomId?: string | null) =>
+    api.post<ReservationDetail>(`${BASE}/reservations/${id}/check-in`, { roomId: roomId ?? null }),
+
+  /** Aparta (o extiende el apartado de) una habitación para una reserva PENDING. */
+  hold: (id: string, roomId: string, minutes?: number) =>
+    api.post<ReservationDetail>(`${BASE}/reservations/${id}/hold`, { roomId, minutes }),
+
+  /** Confirma el apartado (pago aprobado) y libera el vencimiento. */
+  confirm: (id: string) => api.post<ReservationDetail>(`${BASE}/reservations/${id}/confirm`, {}),
 
   checkOut: (id: string) => api.post<ReservationDetail>(`${BASE}/reservations/${id}/check-out`, {}),
 

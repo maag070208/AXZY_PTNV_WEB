@@ -10,6 +10,7 @@ const STATUS_COLOR: Record<ReservationStatus, "primary" | "success" | "warning" 
   CHECKED_OUT: "secondary",
   CANCELLED: "danger",
   NO_SHOW: "warning",
+  EXPIRED: "secondary",
 };
 
 /** Chip de estado de la reserva, con el tono que le corresponde. */

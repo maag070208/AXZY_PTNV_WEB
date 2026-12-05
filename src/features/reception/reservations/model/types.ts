@@ -10,6 +10,7 @@ export const RESERVATION_STATUSES = [
   "CHECKED_OUT",
   "CANCELLED",
   "NO_SHOW",
+  "EXPIRED",
 ] as const;
 
 export type ReservationStatus = (typeof RESERVATION_STATUSES)[number];
@@ -47,6 +48,8 @@ export interface ReservationRow {
   totalAmount: number;
   room: ReservationRoomRef | null;
   roomType: ReservationRoomTypeRef | null;
+  /** Fin del apartado (solo PENDING); `null` si no expira. */
+  holdExpiresAt: string | null;
   createdAt: string;
 }
 

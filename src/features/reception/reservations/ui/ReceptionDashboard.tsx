@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { useSelector } from "react-redux";
 import {
   ITAlert,
+  ITChip,
   ITButton,
   ITDivider,
   ITFlex,
@@ -10,9 +12,11 @@ import {
 } from "@axzydev/axzy_ui_system";
 import { FaDoorClosed, FaDoorOpen, FaKey, FaUserCheck, FaUsers } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
+import { dyn } from "@shared/i18n/dyn";
 import { useNavigate } from "react-router-dom";
 import { useCan } from "@entities/user";
 import { useSuccessToast } from "@app/toast/useSuccessToast";
+import type { RootState } from "@app/store";
 import { KpiTile } from "@shared/ui/kpi-tile";
 import { PanelCard } from "@shared/ui/panel-card";
 import { receptionApi } from "../api/receptionApi";
@@ -21,6 +25,7 @@ import type { ReservationRow } from "../model/types";
 import { labelOf } from "../lib";
 import ReservationStatusChip from "./ReservationStatusChip";
 import CheckInDialog from "./CheckInDialog";
+import { liveLabelKey, useReceptionLive } from "../model/useReceptionLive";
 
 interface RowActionProps {
   row: ReservationRow;
@@ -123,10 +128,18 @@ function RowList({ rows, empty, canManage, busyId, onCheckIn, onCheckOut, onOpen
 /** Tablero de recepción: cifras del día y las tres listas de trabajo. */
 export default function ReceptionDashboard() {
   const { t } = useTranslation("reception");
+  const tt = dyn(t);
   const navigate = useNavigate();
   const notify = useSuccessToast();
   const canManage = useCan("reception.manage");
   const { data, error, reload } = useReceptionDashboard();
+  const userId = useSelector((s: RootState) => s.auth.user?.id);
+
+  useReceptionLive((event) => {
+    if (event.actorId === userId) return;
+    notify(tt(liveLabelKey(event), { folio: event.folio, guest: event.guestName }));
+    reload();
+  });
   const [checkIn, setCheckIn] = useState<ReservationRow | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -160,6 +173,13 @@ export default function ReceptionDashboard() {
           {actionError ?? error}
         </ITAlert>
       )}
+
+      <ITFlex align="center" gap={2} wrap="wrap">
+        <ITChip size="sm" variant="soft" color="success" label={t("live.badge")} />
+        <ITText muted className="!text-[12px]">
+          {t("live.hint")}
+        </ITText>
+      </ITFlex>
 
       <ITGrid container columns={12} spacing={3}>
         <ITGrid item xs={6} md={3}>

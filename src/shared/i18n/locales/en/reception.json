@@ -36,7 +36,8 @@
     "CHECKED_IN": "In house",
     "CHECKED_OUT": "Checked out",
     "CANCELLED": "Cancelled",
-    "NO_SHOW": "No show"
+    "NO_SHOW": "No show",
+    "EXPIRED": "Expired"
   },
   "list": {
     "title": "Reservations",
@@ -132,6 +133,21 @@
     "checkedOutAt": "Check-out: {{date}}",
     "cancelledAt": "Cancelled: {{date}}",
     "cancelReason": "Reason: {{reason}}",
-    "actionError": "The action could not be completed."
+    "actionError": "The action could not be completed.",
+    "confirm": "Confirm",
+    "confirmDone": "Reservation confirmed",
+    "holdUntil": "Held until {{date}}"
+  },
+  "live": {
+    "badge": "Live",
+    "hint": "Holds, confirmations and cancellations from other people show up on their own.",
+    "created": "New reservation {{folio}} · {{guest}}",
+    "held": "Room held · {{folio}}",
+    "confirmed": "Reservation confirmed · {{folio}}",
+    "cancelled": "Reservation cancelled · {{folio}}",
+    "expired": "Hold expired · {{folio}}",
+    "updated": "Reservation updated · {{folio}}",
+    "checkedIn": "Check-in · {{folio}}",
+    "checkedOut": "Check-out · {{folio}}"
   }
 }
