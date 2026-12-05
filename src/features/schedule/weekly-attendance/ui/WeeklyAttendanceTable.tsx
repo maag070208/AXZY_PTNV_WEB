@@ -192,6 +192,9 @@ export default function WeeklyAttendanceTable({
       render: (r) => (
         <ITFlex direction="column" gap={0}>
           <ITText className="text-[11px] font-bold text-slate-700">
+            {t("columns.workedDays")}: {r.totals.workedDays}
+          </ITText>
+          <ITText className="text-[11px] font-bold text-slate-700">
             {t("columns.hours")}: {hoursDecimal(r.totals.workedMin)}
           </ITText>
           <ITText className="text-[10px] font-bold text-emerald-700">

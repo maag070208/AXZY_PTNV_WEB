@@ -156,6 +156,7 @@ export interface WeeklyAttendanceTotals {
   missingMin: number;
   absences: number;
   incompleteDays: number;
+  workedDays: number;
 }
 
 export interface WeeklyAttendanceRow {

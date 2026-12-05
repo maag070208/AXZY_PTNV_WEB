@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@axzydev/axzy_ui_system':
-        specifier: 1.8.14
-        version: 1.8.14(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+        specifier: 1.8.17
+        version: 1.8.17(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       '@blobatar/react':
         specifier: 2.7.0
         version: 2.7.0(blobatar@2.7.0(react@19.0.0))(react@19.0.0)
@@ -132,8 +132,8 @@ packages:
   '@ably/msgpack-js@0.4.1':
     resolution: {integrity: sha512-Sjxj6SOr17hExAVrsycN7u6oV4PhZcK7Z2S8dM71CH/butgO47cSo/TL6FJPCXUyDAzKkOWjMUpJGyZkEpyu4Q==}
 
-  '@axzydev/axzy_ui_system@1.8.14':
-    resolution: {integrity: sha512-QWfxJ/JpWFB9kTnT+N1IiwJvOvDifD7t/gX1SbAM3WVWmsYO9KZwS/S70lRzNl8ICMDwmHJPauPQr4G4q8FGug==}
+  '@axzydev/axzy_ui_system@1.8.17':
+    resolution: {integrity: sha512-aAcdWKC3p9M3+QHmWWPU2ng3lD+mnarIzYT/tUmrI2NDVfFpS20cku3M9TNmZoKxaEQ621K264AwX4p26xmfLA==}
     peerDependencies:
       react: '>=18'
       react-dom: '>=18'
@@ -2989,7 +2989,7 @@ snapshots:
     dependencies:
       bops: 1.0.1
 
-  '@axzydev/axzy_ui_system@1.8.14(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)':
+  '@axzydev/axzy_ui_system@1.8.17(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)':
     dependencies:
       clsx: 2.1.1
       date-fns: 4.4.0
