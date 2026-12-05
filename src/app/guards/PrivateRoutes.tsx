@@ -10,6 +10,7 @@ import {
   FaUtensils,
   FaTshirt,
   FaLaptopCode,
+  FaConciergeBell,
 } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -34,6 +35,7 @@ const NAV_ICONS: Record<string, ReactNode> = {
   inventory: <FaBoxes size={14} />,
   kitchen: <FaUtensils size={14} />,
   linen: <FaTshirt size={14} />,
+  reception: <FaConciergeBell size={14} />,
   hr: <FaUserTie size={14} />,
   accessGroup: <FaDoorOpen size={14} />,
   settings: <FaCog size={14} />,

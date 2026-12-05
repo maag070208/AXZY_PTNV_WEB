@@ -1,0 +1,103 @@
+import { useState } from "react";
+import { ITButton } from "@axzydev/axzy_ui_system";
+import { FaCalendarCheck, FaConciergeBell, FaPlus } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useCan } from "@entities/user";
+import { AppPage } from "@shared/ui/app-page";
+import { useGoBack } from "@shared/lib/useGoBack";
+import {
+  ReceptionDashboard,
+  ReservationDetailPanel,
+  ReservationsPanel,
+} from "@features/reception/reservations";
+
+const pageClass = "m-0! p-0! px-8! min-w-full! pb-12!";
+
+/** Tablero de recepción: llegadas, salidas y huéspedes en casa. */
+export function ReceptionHomePage() {
+  const { t } = useTranslation(["reception", "common"]);
+  const navigate = useNavigate();
+  const goBack = useGoBack();
+
+  return (
+    <AppPage
+      className={pageClass}
+      noPadding
+      title={t("home.title")}
+      description={t("home.description")}
+      icon={<FaConciergeBell size={20} />}
+      breadcrumbs={[
+        { label: t("common:breadcrumbs.home"), onClick: () => navigate("/") },
+        { label: t("title") },
+      ]}
+      backAction={() => goBack("/")}
+    >
+      <ReceptionDashboard />
+    </AppPage>
+  );
+}
+
+/** Lista server-side de reservas con su alta en diálogo. */
+export function ReceptionReservationsPage() {
+  const { t } = useTranslation(["reception", "common"]);
+  const navigate = useNavigate();
+  const goBack = useGoBack();
+  const canManage = useCan("reception.manage");
+  const [newSignal, setNewSignal] = useState(0);
+
+  return (
+    <AppPage
+      className={pageClass}
+      noPadding
+      title={t("list.title")}
+      description={t("list.description")}
+      icon={<FaCalendarCheck size={20} />}
+      breadcrumbs={[
+        { label: t("common:breadcrumbs.home"), onClick: () => navigate("/") },
+        { label: t("title"), onClick: () => navigate("/reception") },
+        { label: t("list.title") },
+      ]}
+      backAction={() => goBack("/reception")}
+      actions={
+        canManage ? (
+          <ITButton
+            variant="filled"
+            color="primary"
+            icon={<FaPlus size={12} />}
+            label={t("list.new")}
+            onClick={() => setNewSignal((signal) => signal + 1)}
+          />
+        ) : undefined
+      }
+    >
+      <ReservationsPanel newSignal={newSignal} onOpen={(id) => navigate(`/reception/reservations/${id}`)} />
+    </AppPage>
+  );
+}
+
+/** Detalle de una reserva: estado, contacto, estancia y acciones. */
+export function ReceptionReservationPage() {
+  const { t } = useTranslation(["reception", "common"]);
+  const navigate = useNavigate();
+  const goBack = useGoBack();
+
+  return (
+    <AppPage
+      className={pageClass}
+      noPadding
+      title={t("detail.title")}
+      description={t("detail.description")}
+      icon={<FaConciergeBell size={20} />}
+      breadcrumbs={[
+        { label: t("common:breadcrumbs.home"), onClick: () => navigate("/") },
+        { label: t("title"), onClick: () => navigate("/reception") },
+        { label: t("list.title"), onClick: () => navigate("/reception/reservations") },
+        { label: t("detail.title") },
+      ]}
+      backAction={() => goBack("/reception/reservations")}
+    >
+      <ReservationDetailPanel />
+    </AppPage>
+  );
+}

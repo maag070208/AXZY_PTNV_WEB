@@ -45,6 +45,7 @@ import hotelLinenLaundryEn from "./locales/en/hotel-linen-laundry.json";
 import hotelLinenWriteoffEn from "./locales/en/hotel-linen-writeoff.json";
 import hotelLinenRoomsEn from "./locales/en/hotel-linen-rooms.json";
 import langostinEn from "./locales/en/langostin.json";
+import receptionEn from "./locales/en/reception.json";
 
 import accessEs from "./locales/es/access.json";
 import accessReportEs from "./locales/es/access-report.json";
@@ -90,6 +91,7 @@ import hotelLinenRestockEs from "./locales/es/hotel-linen-restock.json";
 import hotelLinenTabletEs from "./locales/es/hotel-linen-tablet.json";
 import hotelLinenFlowEs from "./locales/es/hotel-linen-flow.json";
 import langostinEs from "./locales/es/langostin.json";
+import receptionEs from "./locales/es/reception.json";
 
 export const defaultNS = "common" as const;
 
@@ -141,6 +143,7 @@ export const NS_LIST = [
   "hotel-linen-writeoff",
   "hotel-linen-rooms",
   "langostin",
+  "reception",
 ] as const;
 
 export const resources = {
@@ -189,6 +192,7 @@ export const resources = {
     "hotel-linen-writeoff": hotelLinenWriteoffEn,
     "hotel-linen-rooms": hotelLinenRoomsEn,
     langostin: langostinEn,
+    reception: receptionEn,
   },
   es: {
     common: commonEs,
@@ -235,6 +239,7 @@ export const resources = {
     "hotel-linen-writeoff": hotelLinenWriteoffEs,
     "hotel-linen-rooms": hotelLinenRoomsEs,
     langostin: langostinEs,
+    reception: receptionEs,
   },
 } as const;
 

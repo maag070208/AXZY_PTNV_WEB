@@ -1,0 +1,259 @@
+import { useState } from "react";
+import {
+  ITAlert,
+  ITButton,
+  ITDivider,
+  ITFlex,
+  ITGrid,
+  ITStack,
+  ITText,
+} from "@axzydev/axzy_ui_system";
+import { FaDoorClosed, FaDoorOpen, FaKey, FaUserCheck, FaUsers } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import { useCan } from "@entities/user";
+import { useSuccessToast } from "@app/toast/useSuccessToast";
+import { KpiTile } from "@shared/ui/kpi-tile";
+import { PanelCard } from "@shared/ui/panel-card";
+import { receptionApi } from "../api/receptionApi";
+import { useReceptionDashboard } from "../model/useReceptionDashboard";
+import type { ReservationRow } from "../model/types";
+import { labelOf } from "../lib";
+import ReservationStatusChip from "./ReservationStatusChip";
+import CheckInDialog from "./CheckInDialog";
+
+interface RowActionProps {
+  row: ReservationRow;
+  canManage: boolean;
+  busy: boolean;
+  onCheckIn: (row: ReservationRow) => void;
+  onCheckOut: (row: ReservationRow) => void;
+  onOpen: (id: string) => void;
+}
+
+function RowAction({ row, canManage, busy, onCheckIn, onCheckOut, onOpen }: RowActionProps) {
+  const { t } = useTranslation("reception");
+  if (canManage && (row.status === "PENDING" || row.status === "CONFIRMED")) {
+    return (
+      <ITButton
+        size="sm"
+        variant="filled"
+        color="success"
+        label={t("home.checkIn")}
+        disabled={busy}
+        onClick={() => onCheckIn(row)}
+      />
+    );
+  }
+  if (canManage && row.status === "CHECKED_IN") {
+    return (
+      <ITButton
+        size="sm"
+        variant="outlined"
+        color="primary"
+        label={t("home.checkOut")}
+        disabled={busy}
+        onClick={() => onCheckOut(row)}
+      />
+    );
+  }
+  return (
+    <ITButton
+      size="sm"
+      variant="outlined"
+      color="gray"
+      label={t("home.view")}
+      onClick={() => onOpen(row.id)}
+    />
+  );
+}
+
+interface RowListProps {
+  rows: ReservationRow[];
+  empty: string;
+  canManage: boolean;
+  busyId: string | null;
+  onCheckIn: (row: ReservationRow) => void;
+  onCheckOut: (row: ReservationRow) => void;
+  onOpen: (id: string) => void;
+}
+
+function RowList({ rows, empty, canManage, busyId, onCheckIn, onCheckOut, onOpen }: RowListProps) {
+  const { t } = useTranslation("reception");
+  if (rows.length === 0) {
+    return (
+      <ITText muted className="!text-[12.5px]">
+        {empty}
+      </ITText>
+    );
+  }
+  return (
+    <ITStack spacing={0} divider={<ITDivider />}>
+      {rows.map((row) => (
+        <ITFlex key={row.id} align="center" justify="between" gap={3} wrap="wrap" className="py-2.5">
+          <ITStack spacing={0.5} className="min-w-0">
+            <ITText className="truncate !text-[13px] font-semibold text-slate-800">{row.guestName}</ITText>
+            <ITText muted className="truncate !text-[11.5px]">
+              {[
+                row.folio,
+                row.room ? t("home.room", { number: row.room.number }) : labelOf(row.roomType?.name),
+                t("home.nights", { count: row.nights }),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </ITText>
+          </ITStack>
+          <ITFlex align="center" gap={2} className="shrink-0">
+            <ReservationStatusChip status={row.status} />
+            <RowAction
+              row={row}
+              canManage={canManage}
+              busy={busyId === row.id}
+              onCheckIn={onCheckIn}
+              onCheckOut={onCheckOut}
+              onOpen={onOpen}
+            />
+          </ITFlex>
+        </ITFlex>
+      ))}
+    </ITStack>
+  );
+}
+
+/** Tablero de recepción: cifras del día y las tres listas de trabajo. */
+export default function ReceptionDashboard() {
+  const { t } = useTranslation("reception");
+  const navigate = useNavigate();
+  const notify = useSuccessToast();
+  const canManage = useCan("reception.manage");
+  const { data, error, reload } = useReceptionDashboard();
+  const [checkIn, setCheckIn] = useState<ReservationRow | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const openReservation = (id: string) => navigate(`/reception/reservations/${id}`);
+
+  const checkOut = async (row: ReservationRow) => {
+    setBusyId(row.id);
+    setActionError(null);
+    try {
+      await receptionApi.checkOut(row.id);
+      notify(t("detail.checkOutDone"));
+      reload();
+    } catch (err) {
+      setActionError((err as Error).message);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  if (!data) {
+    return error ? <ITAlert variant="error">{error}</ITAlert> : null;
+  }
+
+  const { counts } = data;
+
+  return (
+    <ITFlex direction="column" gap={4}>
+      {(error || actionError) && (
+        <ITAlert variant="error" dismissible onDismiss={() => setActionError(null)}>
+          {actionError ?? error}
+        </ITAlert>
+      )}
+
+      <ITGrid container columns={12} spacing={3}>
+        <ITGrid item xs={6} md={3}>
+          <KpiTile
+            label={t("home.kpi.arrivals")}
+            value={counts.arrivals}
+            icon={<FaDoorOpen size={12} />}
+            tone={counts.arrivals === 0 ? "neutral" : "sky"}
+            hint={t("home.kpi.arrivalsHint")}
+            onClick={() => navigate("/reception/reservations")}
+          />
+        </ITGrid>
+        <ITGrid item xs={6} md={3}>
+          <KpiTile
+            label={t("home.kpi.departures")}
+            value={counts.departures}
+            icon={<FaDoorClosed size={12} />}
+            tone={counts.departures === 0 ? "neutral" : "amber"}
+            hint={t("home.kpi.departuresHint")}
+            onClick={() => navigate("/reception/reservations")}
+          />
+        </ITGrid>
+        <ITGrid item xs={6} md={3}>
+          <KpiTile
+            label={t("home.kpi.inHouse")}
+            value={counts.inHouse}
+            icon={<FaUsers size={12} />}
+            tone={counts.inHouse === 0 ? "neutral" : "violet"}
+            hint={t("home.kpi.inHouseHint")}
+            onClick={() => navigate("/reception/reservations")}
+          />
+        </ITGrid>
+        <ITGrid item xs={6} md={3}>
+          <KpiTile
+            label={t("home.kpi.availableRooms")}
+            value={counts.availableRooms}
+            icon={<FaKey size={12} />}
+            tone={counts.availableRooms === 0 ? "neutral" : "emerald"}
+            hint={t("home.kpi.availableHint", { total: counts.totalRooms })}
+            onClick={() => navigate("/reception/reservations")}
+          />
+        </ITGrid>
+      </ITGrid>
+
+      <PanelCard title={t("home.arrivals")} description={t("home.arrivalsDescription")} icon={<FaUserCheck size={14} />}>
+        <RowList
+          rows={data.arrivals}
+          empty={t("home.emptyArrivals")}
+          canManage={canManage}
+          busyId={busyId}
+          onCheckIn={setCheckIn}
+          onCheckOut={(row) => void checkOut(row)}
+          onOpen={openReservation}
+        />
+      </PanelCard>
+
+      <ITGrid container columns={12} spacing={3}>
+        <ITGrid item xs={12} md={6}>
+          <PanelCard title={t("home.departures")} description={t("home.departuresDescription")} icon={<FaDoorClosed size={14} />}>
+            <RowList
+              rows={data.departures}
+              empty={t("home.emptyDepartures")}
+              canManage={canManage}
+              busyId={busyId}
+              onCheckIn={setCheckIn}
+              onCheckOut={(row) => void checkOut(row)}
+              onOpen={openReservation}
+            />
+          </PanelCard>
+        </ITGrid>
+        <ITGrid item xs={12} md={6}>
+          <PanelCard title={t("home.inHouse")} description={t("home.inHouseDescription")} icon={<FaUsers size={14} />}>
+            <RowList
+              rows={data.inHouse}
+              empty={t("home.emptyInHouse")}
+              canManage={canManage}
+              busyId={busyId}
+              onCheckIn={setCheckIn}
+              onCheckOut={(row) => void checkOut(row)}
+              onOpen={openReservation}
+            />
+          </PanelCard>
+        </ITGrid>
+      </ITGrid>
+
+      <CheckInDialog
+        open={checkIn !== null}
+        reservation={checkIn}
+        onClose={() => setCheckIn(null)}
+        onDone={() => {
+          setCheckIn(null);
+          reload();
+        }}
+      />
+    </ITFlex>
+  );
+}

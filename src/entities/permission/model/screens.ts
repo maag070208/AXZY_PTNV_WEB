@@ -85,6 +85,9 @@ export type NavLabelKey =
   | "nav.linenExtras"
   | "nav.linenEquipment"
   | "nav.linenPurchases"
+  | "nav.reception"
+  | "nav.receptionHome"
+  | "nav.receptionReservations"
   | "nav.access"
   | "nav.accessLog"
   | "nav.accessReport"
@@ -298,6 +301,30 @@ const ALL_SCREENS: readonly AppScreen[] = [
           { id: "linenReports", labelKey: "nav.linenReports", path: "/linen/reports", requirement: { anyOf: ["hotel_linen.reports"] }, actions: [] },
           { id: "linenAdjustments", labelKey: "nav.linenAdjustments", path: "/linen/reports/adjustments", requirement: { anyOf: ["hotel_linen.reports"] }, actions: [] },
         ],
+      },
+    ],
+  },
+  {
+    // Recepción: tablero del día y lista de reservas. Las acciones (check-in,
+    // check-out, alta y edición) exigen `reception.manage`.
+    id: "reception",
+    labelKey: "nav.reception",
+    requirement: { anyOf: ["reception.view"] },
+    children: [
+      {
+        id: "receptionHome",
+        labelKey: "nav.receptionHome",
+        path: "/reception",
+        match: "exact",
+        requirement: { anyOf: ["reception.view"] },
+        actions: ["reception.manage"],
+      },
+      {
+        id: "receptionReservations",
+        labelKey: "nav.receptionReservations",
+        path: "/reception/reservations",
+        requirement: { anyOf: ["reception.view"] },
+        actions: ["reception.manage"],
       },
     ],
   },
