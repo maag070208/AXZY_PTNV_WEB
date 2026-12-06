@@ -18,6 +18,7 @@ const GUEST = `${PREFIX} Huésped`;
 let roomTypeName = "";
 let roomNumber = "";
 let walkInRoomNumber = "";
+let payRoomNumber = "";
 
 /** Día local `AAAA-MM-DD` desplazado, sin pasar por UTC. */
 const day = (offset: number): string => {
@@ -72,6 +73,15 @@ test.describe("Recepción (pantalla)", () => {
       zoneId: zone.id,
       typeId: roomType.id,
       number: walkInRoomNumber,
+      status: "AVAILABLE",
+    });
+
+    // Tercera habitación, para el walk-in con cobro de la Fase 2.
+    payRoomNumber = `E2P-${RUN_ID.slice(0, 8)}`;
+    await create(ctxApi, "hotel/rooms", {
+      zoneId: zone.id,
+      typeId: roomType.id,
+      number: payRoomNumber,
       status: "AVAILABLE",
     });
   });
@@ -187,5 +197,78 @@ test.describe("Recepción (pantalla)", () => {
     await page.locator('input[name="expressCode"]').fill("000000");
     await page.getByRole("button", { name: "Buscar" }).click();
     await expect(page.getByText("No existe un pase con ese código.")).toBeVisible({ timeout: 15_000 });
+  });
+
+  test("Fase 2: caja, walk-in con cobro, cuenta, reembolso, check-out con saldo y cierre con diferencia", async ({ page }) => {
+    // 1. Caja: se abre con tipo de cambio y fondo (si ya había una abierta, se reutiliza).
+    await page.goto(route("/reception/cash"));
+    await expect(page.getByRole("heading", { name: "Caja", level: 1 })).toBeVisible();
+    const openButton = page.getByRole("button", { name: "Abrir caja" }).first();
+    if (await openButton.isVisible({ timeout: 10_000 }).catch(() => false)) {
+      await openButton.click();
+      await page.locator('input[name="cashUsdRate"]').fill("17.5");
+      await page.locator('input[name="cashOpeningMxn"]').fill("500");
+      await page.getByRole("button", { name: "Abrir caja" }).last().click();
+      await waitForToast(page, "Caja abierta");
+    }
+    await expect(page.getByRole("button", { name: "Cerrar caja" })).toBeVisible({ timeout: 15_000 });
+
+    // 2. Walk-in de 1 noche a $1,000 con un anticipo de $400 en efectivo.
+    await page.goto(route("/reception/reservations"));
+    await page.getByRole("button", { name: "Walk-in" }).first().click();
+    await page.locator('input[name="walkInGuest"]').fill(`${PREFIX} Cobro`);
+    await page.locator('input[name="walkInAdults"]').fill("1");
+    await page.locator('input[name="walkInRate"]').fill("1000");
+    const roomSelect = page.locator('select[name="walkInRoom"]');
+    await expect
+      .poll(async () => (await roomSelect.locator("option").allTextContents()).some((l) => l.includes(payRoomNumber)), {
+        timeout: 15_000,
+      })
+      .toBe(true);
+    const labels = await roomSelect.locator("option").allTextContents();
+    await roomSelect.selectOption({ label: labels.find((l) => l.includes(payRoomNumber))! });
+    await page.getByText("Cobrar ahora").click();
+    await page.locator('input[name="walkInPaymentAmount"]').fill("400");
+    await page.getByRole("button", { name: "Registrar walk-in" }).click();
+    await waitForToast(page, "Walk-in registrado");
+    await expect(page.getByRole("heading", { name: "Detalle de reserva", level: 1 })).toBeVisible({ timeout: 15_000 });
+
+    // 3. Cuenta: saldo $600; cobro del resto (Idempotency-Key lo manda la pantalla).
+    await page.getByRole("button", { name: "Cuenta" }).click();
+    await expect(page.getByText("$600.00 MXN").first()).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Cobrar", exact: true }).first().click();
+    await page.locator('input[name="paymentAmount"]').fill("600");
+    await page.getByRole("button", { name: "Registrar cobro" }).click();
+    await waitForToast(page, "Cobro registrado");
+    await expect(page.getByText("$0.00 MXN").first()).toBeVisible({ timeout: 15_000 });
+
+    // 4. Reembolso parcial de $100 (ADMIN tiene reception.refund): el saldo vuelve a $100.
+    await page.getByRole("button", { name: "Reembolsar" }).first().click();
+    await page.locator('input[name="refundAmount"]').fill("100");
+    await page.locator('textarea[name="refundReason"]').fill("E2E reembolso parcial");
+    await page.getByRole("button", { name: "Reembolsar" }).last().click();
+    await waitForToast(page, "Reembolso registrado");
+    await expect(page.getByText("$100.00 MXN").first()).toBeVisible({ timeout: 15_000 });
+
+    // 5. Check-out con saldo: 409 RESERVATION_BALANCE_DUE → aviso con el saldo y botón para cobrar.
+    await page.getByRole("button", { name: "Check-out", exact: true }).click();
+    await expect(page.getByText(/saldo pendiente de/)).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Cobrar", exact: true }).first().click();
+    await page.locator('input[name="paymentAmount"]').fill("100");
+    await page.getByRole("button", { name: "Registrar cobro" }).click();
+    await waitForToast(page, "Cobro registrado");
+    await page.getByRole("button", { name: "Check-out", exact: true }).click();
+    await waitForToast(page, "Check-out registrado");
+
+    // 6. Cierre de caja con diferencia: exige motivo.
+    await page.goto(route("/reception/cash"));
+    await page.getByRole("button", { name: "Cerrar caja" }).first().click();
+    await page.locator('input[name="cashCountedMxn"]').fill("1");
+    await page.locator('input[name="cashCountedUsd"]').fill("0");
+    await page.getByRole("button", { name: "Cerrar caja" }).last().click();
+    await expect(page.getByText("escribe el motivo de la diferencia", { exact: false })).toBeVisible();
+    await page.locator('textarea[name="cashDifferenceReason"]').fill("E2E diferencia");
+    await page.getByRole("button", { name: "Cerrar caja" }).last().click();
+    await waitForToast(page, "Caja cerrada");
   });
 });

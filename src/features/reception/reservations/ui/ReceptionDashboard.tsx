@@ -10,7 +10,7 @@ import {
   ITStack,
   ITText,
 } from "@axzydev/axzy_ui_system";
-import { FaBroom, FaDoorClosed, FaDoorOpen, FaKey, FaTag, FaUserCheck, FaUsers } from "react-icons/fa";
+import { FaBroom, FaCashRegister, FaDoorClosed, FaDoorOpen, FaKey, FaTag, FaUserCheck, FaUsers } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { dyn } from "@shared/i18n/dyn";
 import { useNavigate } from "react-router-dom";
@@ -22,7 +22,7 @@ import { PanelCard } from "@shared/ui/panel-card";
 import { receptionApi } from "../api/receptionApi";
 import { useReceptionDashboard } from "../model/useReceptionDashboard";
 import type { ReservationRow } from "../model/types";
-import { labelOf } from "../lib";
+import { errorCode, labelOf } from "../lib";
 import ReservationStatusChip from "./ReservationStatusChip";
 import CheckInDialog from "./CheckInDialog";
 import ExpressCheckInCard from "./ExpressCheckInCard";
@@ -169,7 +169,9 @@ export default function ReceptionDashboard({ walkInSignal = 0 }: DashboardProps)
       notify(t("detail.checkOutDone"));
       reload();
     } catch (err) {
-      setActionError((err as Error).message);
+      setActionError(
+        errorCode(err) === "RESERVATION_BALANCE_DUE" ? t("detail.balanceDueShort") : (err as Error).message
+      );
     } finally {
       setBusyId(null);
     }
@@ -194,6 +196,27 @@ export default function ReceptionDashboard({ walkInSignal = 0 }: DashboardProps)
         <ITText muted className="!text-[12px]">
           {t("live.hint")}
         </ITText>
+        {data.cashSession ? (
+          <ITChip
+            size="sm"
+            variant="soft"
+            color="info"
+            icon={<FaCashRegister size={11} />}
+            label={t("home.cash.open", { folio: data.cashSession.folio, rate: data.cashSession.usdRate })}
+            onClick={() => navigate("/reception/cash")}
+          />
+        ) : (
+          canManage && (
+            <ITChip
+              size="sm"
+              variant="soft"
+              color="warning"
+              icon={<FaCashRegister size={11} />}
+              label={t("home.cash.none")}
+              onClick={() => navigate("/reception/cash")}
+            />
+          )
+        )}
       </ITFlex>
 
       <ITGrid container columns={12} spacing={3}>
@@ -247,6 +270,16 @@ export default function ReceptionDashboard({ walkInSignal = 0 }: DashboardProps)
             icon={<FaTag size={12} />}
             tone={(counts.readyRooms ?? 0) === 0 ? "neutral" : "emerald"}
             hint={t("home.kpi.readyHint")}
+          />
+        </ITGrid>
+        <ITGrid item xs={6} md={3}>
+          <KpiTile
+            label={t("home.kpi.balanceDue")}
+            value={counts.balanceDue ?? 0}
+            icon={<FaCashRegister size={12} />}
+            tone={(counts.balanceDue ?? 0) === 0 ? "neutral" : "rose"}
+            hint={t("home.kpi.balanceDueHint")}
+            onClick={() => navigate("/reception/reservations")}
           />
         </ITGrid>
         <ITGrid item xs={6} md={3}>

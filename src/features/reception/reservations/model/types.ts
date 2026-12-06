@@ -48,6 +48,9 @@ export interface ReservationRow {
   totalAmount: number;
   room: ReservationRoomRef | null;
   roomType: ReservationRoomTypeRef | null;
+  /** Fase 2: moneda de la reserva y saldo de la cuenta (decimal en texto). */
+  currency?: Currency;
+  balance?: string | number;
   /** Fin del apartado (solo PENDING); `null` si no expira. */
   holdExpiresAt: string | null;
   createdAt: string;
@@ -69,6 +72,7 @@ export interface ReservationDetail extends ReservationRow {
   lateCheckOutTime?: string | null;
   noShowAt?: string | null;
   noShowReason?: string | null;
+  taxProfile?: ReservationTaxProfile | null;
   guests?: ReservationGuest[];
 }
 
@@ -103,6 +107,11 @@ export const RESERVATION_EVENT_TYPES = [
   "GUEST_ADDED",
   "GUEST_REMOVED",
   "PASS_ISSUED",
+  "CHARGE_ADDED",
+  "CHARGE_VOIDED",
+  "PAYMENT_RECORDED",
+  "PAYMENT_REFUNDED",
+  "TAX_PROFILE_UPDATED",
 ] as const;
 
 export type ReservationEventType = (typeof RESERVATION_EVENT_TYPES)[number];
@@ -137,6 +146,9 @@ export interface WalkInInput {
   nightlyRate: number;
   notes?: string | null;
   companions?: ReservationGuestInput[];
+  /** Fase 2: moneda de la reserva y cobro inicial opcional (con `Idempotency-Key`). */
+  currency?: Currency;
+  payment?: PaymentInput;
 }
 
 export type RoomStatus = "AVAILABLE" | "OCCUPIED" | "CLEANING" | "MAINTENANCE" | "BLOCKED" | string;
@@ -170,6 +182,8 @@ export interface ReceptionDashboardCounts {
   /** Fase 1 */
   cleaningRooms?: number;
   readyRooms?: number;
+  /** Fase 2: reservas en casa con saldo pendiente. */
+  balanceDue?: number;
 }
 
 /** `GET /reception/dashboard`: el día y sus tres listas. */
@@ -181,6 +195,8 @@ export interface ReceptionDashboard {
   inHouse: ReservationRow[];
   rooms?: DashboardRoom[];
   housekeeping?: DashboardHousekeepingTask[];
+  /** Fase 2: caja abierta del usuario (o `null`). */
+  cashSession?: CashSessionSummary | null;
 }
 
 /** Habitación libre para el check-in (`GET /reception/rooms/available`). */
@@ -211,4 +227,186 @@ export interface ReservationInput {
   departureDate: string;
   roomTypeId?: string | null;
   nightlyRate: number;
+  currency?: Currency;
+}
+
+// --- Fase 2: cuenta, cobros y caja (`F2_CONTRACT.md`) ---
+
+export const CURRENCIES = ["MXN", "USD"] as const;
+export type Currency = (typeof CURRENCIES)[number];
+
+export const PAYMENT_METHODS = ["CASH", "CARD_TERMINAL", "TRANSFER"] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+export const CHARGE_TYPES = [
+  "EARLY_CHECK_IN",
+  "LATE_CHECK_OUT",
+  "NO_SHOW",
+  "MINIBAR",
+  "ROOM_SERVICE",
+  "EXTRA",
+  "DISCOUNT",
+] as const;
+export type ChargeType = (typeof CHARGE_TYPES)[number];
+
+/** Persona resumida (quién cobró, anuló, abrió la caja). */
+export interface PersonRef {
+  id: string;
+  name: string;
+}
+
+export interface ReservationTaxProfile {
+  rfc: string;
+  legalName: string;
+  taxRegime: string;
+  cfdiUse: string;
+  zipCode: string;
+  email: string | null;
+}
+
+export interface ReservationTaxProfileInput {
+  rfc: string;
+  legalName: string;
+  taxRegime: string;
+  cfdiUse: string;
+  zipCode: string;
+  email?: string | null;
+}
+
+export interface ReservationChargeRow {
+  id: string;
+  type: ChargeType;
+  description: string;
+  quantity: number;
+  unitAmount: number;
+  amount: number;
+  createdAt: string;
+  createdBy: PersonRef | null;
+  voidedAt: string | null;
+  voidReason: string | null;
+  voidedBy: PersonRef | null;
+}
+
+export interface PaymentRefundRow {
+  id: string;
+  method: PaymentMethod;
+  amount: number;
+  currency: Currency;
+  appliedAmount: number;
+  reason: string;
+  createdAt: string;
+  createdBy: PersonRef | null;
+}
+
+export interface ReservationPaymentRow {
+  id: string;
+  folio: string;
+  method: PaymentMethod;
+  amount: number;
+  currency: Currency;
+  exchangeRate: number;
+  appliedAmount: number;
+  reference: string | null;
+  createdAt: string;
+  createdBy: PersonRef | null;
+  cashSessionFolio: number | null;
+  refunds: PaymentRefundRow[];
+}
+
+/** `GET /reservations/:id/account`: única fuente de la cuenta (moneda de la reserva). */
+export interface ReservationAccount {
+  reservationId: string;
+  folio: string;
+  currency: Currency;
+  lodging: number;
+  charges: ReservationChargeRow[];
+  payments: ReservationPaymentRow[];
+  totals: { charges: number; paid: number; refunded: number; balance: number };
+  taxProfile: ReservationTaxProfile | null;
+}
+
+export interface ChargeInput {
+  type: ChargeType;
+  description: string;
+  quantity?: number;
+  unitAmount: number;
+}
+
+export interface PaymentInput {
+  method: PaymentMethod;
+  amount: number;
+  currency: Currency;
+  reference?: string | null;
+}
+
+export interface RefundInput {
+  method: PaymentMethod;
+  amount: number;
+  currency: Currency;
+  reason: string;
+}
+
+export type CashSessionStatus = "OPEN" | "CLOSED";
+
+export interface CashMovement {
+  kind: "PAYMENT" | "REFUND";
+  folio: string;
+  reservationFolio: string;
+  guestName: string;
+  method: PaymentMethod;
+  amount: number;
+  currency: Currency;
+  at: string;
+}
+
+export interface CashSessionSummary {
+  id: string;
+  folio: string;
+  status: CashSessionStatus;
+  user: PersonRef;
+  usdRate: number;
+  openingMxn: number;
+  openingUsd: number;
+  openedAt: string;
+  closedAt: string | null;
+  totals: {
+    cashMxn: number;
+    cashUsd: number;
+    cardMxn: number;
+    cardUsd: number;
+    transferMxn: number;
+    transferUsd: number;
+    refundsCashMxn: number;
+    refundsCashUsd: number;
+  };
+  expectedMxn: number | null;
+  expectedUsd: number | null;
+  countedMxn: number | null;
+  countedUsd: number | null;
+  differenceMxn: number | null;
+  differenceUsd: number | null;
+  differenceReason: string | null;
+  movements?: CashMovement[];
+}
+
+export interface CashOpenInput {
+  usdRate: number;
+  openingMxn?: number;
+  openingUsd?: number;
+  notes?: string | null;
+}
+
+export interface CashCloseInput {
+  countedMxn: number;
+  countedUsd: number;
+  differenceReason?: string | null;
+}
+
+/** Fila de `POST /cash-sessions/table` (mismo resumen sin movimientos). */
+export type CashSessionRow = CashSessionSummary;
+
+/** Datos del comprobante PDF (los arma la pantalla; el PDF solo los pinta). */
+export interface ReceiptPdfPayload {
+  reservation: ReservationDetail;
+  account: ReservationAccount;
 }

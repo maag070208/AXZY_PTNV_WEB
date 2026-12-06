@@ -21,8 +21,10 @@ import { DialogFooter } from "@shared/ui/dialog-footer";
 import { parseLocalDay, toDayString } from "@shared/utils/dates";
 import { receptionApi } from "../api/receptionApi";
 import { useAvailableRooms } from "../model/useAvailableRooms";
-import type { ReservationDetail } from "../model/types";
-import { labelOf, money, nightsBetween, shiftDay, todayStr } from "../lib";
+import { newId } from "@shared/lib/newId";
+import { CURRENCIES, type Currency, type ReservationDetail } from "../model/types";
+import PaymentFields, { type PaymentDraft } from "./PaymentFields";
+import { moneyIn, labelOf, nightsBetween, shiftDay, todayStr } from "../lib";
 
 interface CompanionDraft {
   fullName: string;
@@ -40,6 +42,7 @@ interface FormState {
   departureDate: string;
   roomId: string;
   nightlyRate: number | null;
+  currency: Currency;
   notes: string;
   companions: CompanionDraft[];
 }
@@ -54,6 +57,7 @@ const emptyForm = (): FormState => ({
   departureDate: shiftDay(todayStr(), 1),
   roomId: "",
   nightlyRate: null,
+  currency: "MXN",
   notes: "",
   companions: [],
 });
@@ -73,6 +77,10 @@ export default function WalkInDialog({ open, onClose, onCreated }: Props) {
   const { t } = useTranslation("reception");
   const notify = useSuccessToast();
   const [form, setForm] = useState<FormState>(emptyForm);
+  // Cobro inicial opcional; la clave de idempotencia nace al abrir el diálogo.
+  const [payNow, setPayNow] = useState(false);
+  const [payment, setPayment] = useState<PaymentDraft>({ method: "CASH", currency: "MXN", amount: null, reference: "" });
+  const [requestKey, setRequestKey] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,6 +95,9 @@ export default function WalkInDialog({ open, onClose, onCreated }: Props) {
   useEffect(() => {
     if (!open) return;
     setForm(emptyForm());
+    setPayNow(false);
+    setPayment({ method: "CASH", currency: "MXN", amount: null, reference: "" });
+    setRequestKey(newId());
     setError(null);
   }, [open]);
 
@@ -144,12 +155,23 @@ export default function WalkInDialog({ open, onClose, onCreated }: Props) {
         roomId: form.roomId,
         nightlyRate: form.nightlyRate ?? 0,
         notes: form.notes.trim() || null,
+        currency: form.currency,
         companions: form.companions.map((item) => ({
           fullName: item.fullName.trim(),
           document: item.document.trim() || null,
           isMinor: item.isMinor,
         })),
-      });
+        ...(payNow && (payment.amount ?? 0) > 0
+          ? {
+              payment: {
+                method: payment.method,
+                amount: payment.amount ?? 0,
+                currency: payment.currency,
+                reference: payment.reference.trim() || null,
+              },
+            }
+          : {}),
+      }, payNow && (payment.amount ?? 0) > 0 ? requestKey : undefined);
       notify(t("walkIn.done"));
       onCreated(created);
     } catch (err) {
@@ -265,7 +287,20 @@ export default function WalkInDialog({ open, onClose, onCreated }: Props) {
             </ITText>
           )}
         </ITGrid>
-        <ITGrid item xs={12} md={4}>
+        <ITGrid item xs={6} md={2}>
+          <ITSelect
+            name="walkInCurrency"
+            label={t("form.currency")}
+            value={form.currency}
+            onChange={(event) => {
+              const currency = event.target.value as Currency;
+              setField("currency", currency);
+              if (!payNow) setPayment((current) => ({ ...current, currency }));
+            }}
+            options={CURRENCIES.map((currency) => ({ value: currency, label: currency }))}
+          />
+        </ITGrid>
+        <ITGrid item xs={6} md={2}>
           <ITInputNumber
             name="walkInRate"
             label={t("form.nightlyRate")}
@@ -332,8 +367,25 @@ export default function WalkInDialog({ open, onClose, onCreated }: Props) {
         </ITFlex>
       ))}
 
+      <ITCheckbox
+        checked={payNow}
+        onChange={() => {
+          if (!payNow) {
+            setPayment((current) => ({ ...current, currency: form.currency, amount: total > 0 ? total : null }));
+          }
+          setPayNow(!payNow);
+        }}
+        label={t("walkIn.payNow")}
+        className="mt-4"
+      />
+      {payNow && (
+        <ITFlex direction="column" className="mt-3">
+          <PaymentFields prefix="walkInPayment" value={payment} onChange={setPayment} />
+        </ITFlex>
+      )}
+
       <ITText className="mt-4 !text-[12.5px] font-semibold text-slate-700">
-        {t("form.summary", { nights: Math.max(nights, 0), total: money(total) })}
+        {t("form.summary", { nights: Math.max(nights, 0), total: moneyIn(total, form.currency) })}
       </ITText>
       <DialogFooter
         onCancel={onClose}

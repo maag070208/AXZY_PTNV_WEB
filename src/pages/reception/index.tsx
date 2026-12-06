@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { ITButton, ITFlex } from "@axzydev/axzy_ui_system";
-import { FaCalendarCheck, FaConciergeBell, FaPlus, FaWalking } from "react-icons/fa";
+import { FaCalendarCheck, FaCashRegister, FaConciergeBell, FaLock, FaPlus, FaWalking } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useCan } from "@entities/user";
 import { AppPage } from "@shared/ui/app-page";
 import { useGoBack } from "@shared/lib/useGoBack";
+import { downloadCashClosePdf, downloadReceiptPdf } from "@widgets/reports";
 import {
+  CashPanel,
+  useCashSession,
   ReceptionDashboard,
   ReservationDetailPanel,
   ReservationsPanel,
@@ -120,7 +123,62 @@ export function ReceptionReservationPage() {
       ]}
       backAction={() => goBack("/reception/reservations")}
     >
-      <ReservationDetailPanel />
+      <ReservationDetailPanel onDownloadReceipt={downloadReceiptPdf} />
+    </AppPage>
+  );
+}
+
+/** Caja del usuario: apertura con tipo de cambio, resumen, cierre con diferencia e historial de cortes. */
+export function ReceptionCashPage() {
+  const { t } = useTranslation(["reception", "common"]);
+  const navigate = useNavigate();
+  const goBack = useGoBack();
+  const { session, loading, error, reload } = useCashSession();
+  const [openSignal, setOpenSignal] = useState(0);
+  const [closeSignal, setCloseSignal] = useState(0);
+
+  return (
+    <AppPage
+      className={pageClass}
+      noPadding
+      title={t("cash.title")}
+      description={t("cash.description")}
+      icon={<FaCashRegister size={20} />}
+      breadcrumbs={[
+        { label: t("common:breadcrumbs.home"), onClick: () => navigate("/") },
+        { label: t("title"), onClick: () => navigate("/reception") },
+        { label: t("cash.title") },
+      ]}
+      backAction={() => goBack("/reception")}
+      actions={
+        loading ? undefined : session ? (
+          <ITButton
+            variant="filled"
+            color="primary"
+            icon={<FaLock size={12} />}
+            label={t("cash.close.button")}
+            onClick={() => setCloseSignal((signal) => signal + 1)}
+          />
+        ) : (
+          <ITButton
+            variant="filled"
+            color="success"
+            icon={<FaCashRegister size={12} />}
+            label={t("cash.open.button")}
+            onClick={() => setOpenSignal((signal) => signal + 1)}
+          />
+        )
+      }
+    >
+      <CashPanel
+        session={session}
+        loading={loading}
+        error={error}
+        openSignal={openSignal}
+        closeSignal={closeSignal}
+        onChanged={reload}
+        onDownloadPdf={downloadCashClosePdf}
+      />
     </AppPage>
   );
 }

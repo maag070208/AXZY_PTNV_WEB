@@ -126,7 +126,8 @@
     "linenSectionControl": "Control",
     "linenSectionPurchases": "Compras",
     "linenSectionCatalogs": "Catálogos",
-    "linenSectionReports": "Reportes"
+    "linenSectionReports": "Reportes",
+    "receptionCash": "Caja"
   },
   "files": {
     "access": "accesos",
@@ -147,7 +148,9 @@
     "devicesReport": "reporte_dispositivos",
     "materialOutputsReport": "reporte_salidas",
     "kitchenLedger": "kardex_cocina",
-    "kitchenCostCenterSpending": "gasto_centro_costo"
+    "kitchenCostCenterSpending": "gasto_centro_costo",
+    "receipt": "comprobante",
+    "cashClose": "corte_caja"
   },
   "errors": {
     "network": "Error de red o del servidor",

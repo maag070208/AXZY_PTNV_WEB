@@ -15,7 +15,7 @@ import {
   type ReservationRow,
   type ReservationStatus,
 } from "../model/types";
-import { fmtDay, labelOf, money } from "../lib";
+import { fmtDay, labelOf, moneyIn } from "../lib";
 import ReservationStatusChip from "./ReservationStatusChip";
 import ReservationFormDialog from "./ReservationFormDialog";
 import WalkInDialog from "./WalkInDialog";
@@ -151,7 +151,7 @@ export default function ReservationsPanel({ newSignal = 0, walkInSignal = 0, onO
         type: "number",
         width: 120,
         sortable: true,
-        render: (row) => <ITText className="!text-[12px] font-semibold tabular-nums">{money(row.totalAmount)}</ITText>,
+        render: (row) => <ITText className="!text-[12px] font-semibold tabular-nums">{moneyIn(row.totalAmount, row.currency)}</ITText>,
       },
     ];
   }, [t]);

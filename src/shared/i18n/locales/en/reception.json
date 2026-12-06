@@ -15,7 +15,9 @@
       "readyRooms": "Ready to sell",
       "readyHint": "available and clean",
       "cleaningRooms": "Cleaning",
-      "cleaningHint": "to release"
+      "cleaningHint": "to release",
+      "balanceDue": "Balance due",
+      "balanceDueHint": "in house, to collect"
     },
     "arrivals": "Today's arrivals",
     "arrivalsDescription": "Reservations arriving today and their check-in.",
@@ -32,7 +34,11 @@
     "nights": "{{count}} nights",
     "room": "Rm. {{number}}",
     "noRoom": "No room",
-    "actionError": "The action could not be completed."
+    "actionError": "The action could not be completed.",
+    "cash": {
+      "open": "Cash {{folio}} · rate {{rate}}",
+      "none": "No open cash session"
+    }
   },
   "status": {
     "PENDING": "Pending",
@@ -87,7 +93,8 @@
       "capacity": "The guests exceed the room type capacity ({{capacity}})."
     },
     "roomTypesLoading": "Loading room types…",
-    "roomTypesError": "Room types could not be loaded."
+    "roomTypesError": "Room types could not be loaded.",
+    "currency": "Currency"
   },
   "checkIn": {
     "title": "Check-in",
@@ -148,7 +155,9 @@
     "noShow": "No-show",
     "yes": "Yes",
     "noShowAt": "No-show recorded",
-    "noShowReason": "No-show reason"
+    "noShowReason": "No-show reason",
+    "balanceDue": "Check-out is not possible: the account has an outstanding balance of {{amount}}.",
+    "balanceDueShort": "The reservation has an outstanding balance: open it to collect before check-out."
   },
   "live": {
     "badge": "Live",
@@ -162,12 +171,17 @@
     "checkedIn": "Check-in · {{folio}}",
     "checkedOut": "Check-out · {{folio}}",
     "noShow": "No-show · {{folio}}",
-    "roomMoved": "Room change · {{folio}}"
+    "roomMoved": "Room change · {{folio}}",
+    "paymentRecorded": "Payment recorded · {{folio}}",
+    "paymentRefunded": "Refund recorded · {{folio}}",
+    "chargeAdded": "Charge added · {{folio}}",
+    "chargeVoided": "Charge voided · {{folio}}"
   },
   "tabs": {
     "summary": "Summary",
     "guests": "Guests",
-    "history": "History"
+    "history": "History",
+    "account": "Account"
   },
   "guests": {
     "holder": "Primary guest",
@@ -210,7 +224,12 @@
       "LATE_CHECK_OUT": "Late check-out",
       "GUEST_ADDED": "Companion added",
       "GUEST_REMOVED": "Companion removed",
-      "PASS_ISSUED": "Express pass issued"
+      "PASS_ISSUED": "Express pass issued",
+      "CHARGE_ADDED": "Charge added",
+      "CHARGE_VOIDED": "Charge voided",
+      "PAYMENT_RECORDED": "Payment recorded",
+      "PAYMENT_REFUNDED": "Payment refunded",
+      "TAX_PROFILE_UPDATED": "Tax data updated"
     },
     "detail": {
       "rooms": "Room {{from}} → {{to}}",
@@ -239,17 +258,23 @@
   },
   "earlyCheckIn": {
     "done": "Early check-in marked",
-    "cleared": "Early check-in removed"
+    "cleared": "Early check-in removed",
+    "title": "Early check-in",
+    "subtitle": "Early arrival of the guest.",
+    "charge": "Optional charge ({{currency}})",
+    "chargeHint": "If you enter an amount it is added to the account as a charge.",
+    "confirm": "Mark early check-in"
   },
   "lateCheckOut": {
     "title": "Late check-out",
     "subtitle": "Extended departure time.",
     "time": "Departure time",
-    "hint": "Leave it empty to remove the mark. The charge arrives in a later phase.",
+    "hint": "Leave it empty to clear the flag. The charge is optional and is added to the account.",
     "save": "Save",
     "done": "Late check-out saved",
     "cleared": "Late check-out removed",
-    "none": "No late check-out"
+    "none": "No late check-out",
+    "charge": "Optional charge ({{currency}})"
   },
   "pass": {
     "title": "Express pass",
@@ -273,7 +298,8 @@
     "validation": {
       "room": "Pick an available room.",
       "companions": "At most {{max}} companions."
-    }
+    },
+    "payNow": "Collect now"
   },
   "express": {
     "title": "Express check-in",
@@ -311,6 +337,218 @@
       "IN_PROGRESS": "In progress",
       "FINISHED": "Finished",
       "CANCELLED": "Cancelled"
+    }
+  },
+  "account": {
+    "lodging": "Lodging",
+    "charges": "Charges",
+    "paid": "Paid",
+    "balance": "Balance",
+    "balanceDue": "To collect",
+    "settled": "Settled",
+    "refundedHint": "Refunded {{amount}}",
+    "chargesTitle": "Charges",
+    "chargesDescription": "Services and adjustments on top of the lodging.",
+    "noCharges": "No charges.",
+    "addCharge": "Add charge",
+    "voided": "Voided",
+    "void": "Void",
+    "voidedInfo": "Voided by {{by}}: {{reason}}",
+    "paymentsTitle": "Payments",
+    "paymentsDescription": "Counter payments and their refunds.",
+    "noPayments": "No payments recorded.",
+    "cashSession": "Cash {{folio}}",
+    "reference": "Ref. {{reference}}",
+    "converted": "{{amount}} at rate {{rate}}",
+    "refund": "Refund",
+    "refundLine": "Refund ({{method}}): {{reason}} · {{date}}",
+    "receipt": "Receipt PDF"
+  },
+  "payment": {
+    "button": "Collect",
+    "title": "Collect payment",
+    "subtitle": "Reservation {{folio}}",
+    "balance": "Balance: {{amount}}",
+    "method": {
+      "label": "Method",
+      "CASH": "Cash",
+      "CARD_TERMINAL": "Card terminal",
+      "TRANSFER": "Bank transfer"
+    },
+    "currency": "Currency",
+    "amount": "Amount",
+    "reference": "Reference (voucher / transfer)",
+    "confirm": "Record payment",
+    "done": "Payment recorded",
+    "cashRequired": "To collect in cash or in dollars you need an open cash session.",
+    "openCash": "Open cash session",
+    "cashInfo": "Cash {{folio}} · rate {{rate}} MXN per USD",
+    "cashWarning": "Cash and dollars require an open cash session.",
+    "noCash": "No open cash session: the payment is not linked to any cash close.",
+    "applied": "Applied to the account: {{amount}}",
+    "validation": {
+      "amount": "Enter an amount greater than zero."
+    }
+  },
+  "refund": {
+    "title": "Refund payment",
+    "subtitle": "Payment {{folio}}",
+    "available": "Available to refund: {{amount}}",
+    "reason": "Reason",
+    "confirm": "Refund",
+    "done": "Refund recorded",
+    "exceeds": "The refund exceeds what was collected.",
+    "validation": {
+      "amount": "Enter an amount greater than zero.",
+      "reason": "Enter the refund reason."
+    }
+  },
+  "charge": {
+    "title": "Add charge",
+    "subtitle": "Added to the account in {{currency}}.",
+    "type": "Type",
+    "description": "Description",
+    "quantity": "Quantity",
+    "unitAmount": "Unit amount",
+    "total": "Charge total: {{amount}}",
+    "confirm": "Add charge",
+    "done": "Charge added",
+    "locked": "The reservation no longer accepts charges.",
+    "types": {
+      "EARLY_CHECK_IN": "Early check-in",
+      "LATE_CHECK_OUT": "Late check-out",
+      "NO_SHOW": "No-show",
+      "MINIBAR": "Minibar",
+      "ROOM_SERVICE": "Room service",
+      "EXTRA": "Extra",
+      "DISCOUNT": "Discount"
+    },
+    "validation": {
+      "description": "Enter the charge description.",
+      "amount": "Enter a quantity and amount greater than zero."
+    },
+    "void": {
+      "title": "Void charge",
+      "message": "The charge is not deleted: it stays voided with its reason and stops adding to the account.",
+      "reason": "Reason",
+      "confirm": "Void charge",
+      "done": "Charge voided",
+      "already": "The charge was already voided.",
+      "validation": "Enter the reason for voiding."
+    }
+  },
+  "taxProfile": {
+    "title": "Tax data",
+    "description": "Printed on the receipt (not a CFDI).",
+    "empty": "No tax data captured.",
+    "add": "Capture",
+    "edit": "Edit",
+    "subtitle": "Receiver data for the receipt.",
+    "rfc": "RFC",
+    "legalName": "Legal name",
+    "taxRegime": "Tax regime",
+    "cfdiUse": "CFDI use",
+    "zipCode": "ZIP code",
+    "email": "Email",
+    "save": "Save tax data",
+    "done": "Tax data saved",
+    "invalidRfc": "The RFC is not valid.",
+    "validation": "Enter RFC, legal name, regime, CFDI use and ZIP code."
+  },
+  "receipt": {
+    "title": "Stay receipt",
+    "guest": "Guest and stay",
+    "taxData": "Tax data",
+    "lodging": "Lodging",
+    "paid": "Paid",
+    "refunded": "Refunded",
+    "refund": "Refund",
+    "note": "Internal informational document; it is not a digital tax receipt (CFDI)."
+  },
+  "cash": {
+    "title": "Cash",
+    "description": "Opening with exchange rate, shift payments, closing with difference and cash-close history.",
+    "movements": "Movements",
+    "noMovements": "No movements.",
+    "downloadPdf": "Download cash-close PDF",
+    "rate": "Rate {{rate}} MXN per USD",
+    "opening": "Float {{mxn}} · {{usd}}",
+    "differenceReason": "Reason for the difference: {{reason}}",
+    "totals": {
+      "cash": "Cash",
+      "card": "Terminal",
+      "transfer": "Transfer",
+      "refunds": "Cash refunds"
+    },
+    "closedLine": {
+      "mxn": "MXN: expected {{expected}} · counted {{counted}} · difference {{difference}}",
+      "usd": "USD: expected {{expected}} · counted {{counted}} · difference {{difference}}"
+    },
+    "status": {
+      "OPEN": "Open",
+      "CLOSED": "Closed"
+    },
+    "columns": {
+      "folio": "Folio",
+      "user": "Cashier",
+      "status": "Status",
+      "openedAt": "Opened",
+      "closedAt": "Closed",
+      "difference": "Difference (MXN · USD)"
+    },
+    "current": {
+      "title": "Cash {{folio}}",
+      "description": "Open since {{date}}.",
+      "noneTitle": "No open cash session",
+      "noneDescription": "Open your cash session to collect in cash or in dollars.",
+      "noneHint": "You have no open cash session."
+    },
+    "history": {
+      "title": "Cash closes",
+      "description": "History of open and closed cash sessions."
+    },
+    "open": {
+      "button": "Open cash",
+      "title": "Open cash session",
+      "subtitle": "Enter today's exchange rate and the opening float.",
+      "usdRate": "Exchange rate (MXN per USD)",
+      "openingMxn": "Opening float MXN",
+      "openingUsd": "Opening float USD",
+      "notes": "Notes (optional)",
+      "hint": "The rate is used to convert dollar payments during this shift.",
+      "confirm": "Open cash",
+      "done": "Cash session opened",
+      "already": "You already have an open cash session.",
+      "validation": "Enter an exchange rate greater than zero."
+    },
+    "close": {
+      "button": "Close cash",
+      "title": "Close cash session",
+      "subtitle": "Cash {{folio}}: count the cash.",
+      "countedMxn": "Counted cash MXN",
+      "countedUsd": "Counted cash USD",
+      "expected": "Expected: {{amount}}",
+      "difference": "Difference: {{amount}}",
+      "reason": "Reason for the difference",
+      "reasonRequired": "If the cash does not match, enter the reason for the difference.",
+      "validationCounted": "Enter the counted cash in MXN and USD.",
+      "confirm": "Close cash",
+      "done": "Cash session closed"
+    },
+    "detail": {
+      "title": "Cash close {{folio}}",
+      "subtitle": "{{user}} · {{date}}"
+    },
+    "pdf": {
+      "title": "Cash close",
+      "session": "Cash session",
+      "totals": "Shift totals",
+      "cashCount": "Cash count",
+      "expected": "Expected {{currency}}",
+      "counted": "Counted {{currency}}",
+      "difference": "Difference {{currency}}",
+      "cashier": "Cashier",
+      "supervisor": "Supervisor"
     }
   }
 }

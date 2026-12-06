@@ -17,8 +17,8 @@ import { DialogFooter } from "@shared/ui/dialog-footer";
 import { parseLocalDay, toDayString } from "@shared/utils/dates";
 import { receptionApi } from "../api/receptionApi";
 import { useRoomTypeOptions } from "../model/useRoomTypeOptions";
-import type { ReservationDetail, ReservationInput } from "../model/types";
-import { money, nightsBetween, shiftDay, todayStr } from "../lib";
+import { CURRENCIES, type Currency, type ReservationDetail, type ReservationInput } from "../model/types";
+import { moneyIn, nightsBetween, shiftDay, todayStr } from "../lib";
 
 interface FormState {
   guestName: string;
@@ -31,6 +31,7 @@ interface FormState {
   departureDate: string;
   roomTypeId: string;
   nightlyRate: number | null;
+  currency: Currency;
 }
 
 const emptyForm = (): FormState => ({
@@ -44,6 +45,7 @@ const emptyForm = (): FormState => ({
   departureDate: shiftDay(todayStr(), 1),
   roomTypeId: "",
   nightlyRate: null,
+  currency: "MXN",
 });
 
 const fromReservation = (reservation: ReservationDetail): FormState => ({
@@ -57,6 +59,7 @@ const fromReservation = (reservation: ReservationDetail): FormState => ({
   departureDate: reservation.departureDate.slice(0, 10),
   roomTypeId: reservation.roomType?.id ?? "",
   nightlyRate: reservation.nightlyRate,
+  currency: reservation.currency ?? "MXN",
 });
 
 interface Props {
@@ -125,6 +128,7 @@ export default function ReservationFormDialog({ open, reservation, onClose, onSa
       departureDate: form.departureDate,
       roomTypeId: form.roomTypeId || null,
       nightlyRate: form.nightlyRate ?? 0,
+      currency: form.currency,
     };
     try {
       const saved = reservation
@@ -251,7 +255,16 @@ export default function ReservationFormDialog({ open, reservation, onClose, onSa
             ]}
           />
         </ITGrid>
-        <ITGrid item xs={12} md={3}>
+        <ITGrid item xs={6} md={2}>
+          <ITSelect
+            name="reservationCurrency"
+            label={t("form.currency")}
+            value={form.currency}
+            onChange={(event) => setField("currency", event.target.value as Currency)}
+            options={CURRENCIES.map((currency) => ({ value: currency, label: currency }))}
+          />
+        </ITGrid>
+        <ITGrid item xs={6} md={3}>
           <ITInputNumber
             name="reservationRate"
             label={t("form.nightlyRate")}
@@ -276,7 +289,7 @@ export default function ReservationFormDialog({ open, reservation, onClose, onSa
       )}
 
       <ITText className="mt-4 !text-[12.5px] font-semibold text-slate-700">
-        {t("form.summary", { nights, total: money(total) })}
+        {t("form.summary", { nights, total: moneyIn(total, form.currency) })}
       </ITText>
       <DialogFooter
         onCancel={onClose}

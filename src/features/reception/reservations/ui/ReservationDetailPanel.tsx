@@ -10,12 +10,14 @@ import {
 } from "@axzydev/axzy_ui_system";
 import {
   FaBan,
+  FaCashRegister,
   FaCheck,
   FaClock,
   FaConciergeBell,
   FaDoorClosed,
   FaDoorOpen,
   FaExchangeAlt,
+  FaFilePdf,
   FaPen,
   FaQrcode,
   FaSun,
@@ -34,8 +36,9 @@ import { TabBar, type TabBarItem } from "@shared/ui/tab-bar";
 import { receptionApi } from "../api/receptionApi";
 import { useReservationDetail } from "../model/useReservationDetail";
 import { liveLabelKey, useReceptionLive } from "../model/useReceptionLive";
-import { RESERVATION_OPEN_STATUSES } from "../model/types";
-import { fmtDateTime, fmtDay, labelOf, money } from "../lib";
+import { useReservationAccount } from "../model/useReservationAccount";
+import { RESERVATION_OPEN_STATUSES, type ReceiptPdfPayload } from "../model/types";
+import { errorCode, fmtDateTime, fmtDay, labelOf, moneyIn, num } from "../lib";
 import ReservationStatusChip from "./ReservationStatusChip";
 import CheckInDialog from "./CheckInDialog";
 import ReservationFormDialog from "./ReservationFormDialog";
@@ -45,8 +48,16 @@ import NoShowDialog from "./NoShowDialog";
 import MoveRoomDialog from "./MoveRoomDialog";
 import LateCheckOutDialog from "./LateCheckOutDialog";
 import PassDialog from "./PassDialog";
+import AccountTab from "./AccountTab";
+import PaymentDialog from "./PaymentDialog";
+import EarlyCheckInDialog from "./EarlyCheckInDialog";
 
-type DetailTab = "summary" | "guests" | "history";
+type DetailTab = "summary" | "account" | "guests" | "history";
+
+interface PanelProps {
+  /** Generador del comprobante PDF (lo inyecta la página desde `@widgets/reports`). */
+  onDownloadReceipt?: (payload: ReceiptPdfPayload) => Promise<void>;
+}
 
 function InfoRow({ label, value }: { label: string; value: ReactNode }) {
   return (
@@ -60,13 +71,15 @@ function InfoRow({ label, value }: { label: string; value: ReactNode }) {
 }
 
 /** Detalle de la reserva con la barra de acciones pegada arriba. */
-export default function ReservationDetailPanel() {
+export default function ReservationDetailPanel({ onDownloadReceipt }: PanelProps) {
   const { t } = useTranslation("reception");
   const tt = dyn(t);
   const { id } = useParams<{ id: string }>();
   const notify = useSuccessToast();
   const canManage = useCan("reception.manage");
+  const canRefund = useCan("reception.refund");
   const { data, error, loading, reload } = useReservationDetail(id);
+  const { account, error: accountError } = useReservationAccount(id, data);
   const userId = useSelector((s: RootState) => s.auth.user?.id);
 
   useReceptionLive((event) => {
@@ -82,6 +95,10 @@ export default function ReservationDetailPanel() {
   const [moveOpen, setMoveOpen] = useState(false);
   const [lateOpen, setLateOpen] = useState(false);
   const [passOpen, setPassOpen] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
+  const [earlyOpen, setEarlyOpen] = useState(false);
+  // Check-out rechazado por saldo pendiente (409 `RESERVATION_BALANCE_DUE`).
+  const [balanceDue, setBalanceDue] = useState(false);
   const [tab, setTab] = useState<DetailTab>("summary");
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -90,12 +107,17 @@ export default function ReservationDetailPanel() {
     if (!data) return;
     setBusy(true);
     setActionError(null);
+    setBalanceDue(false);
     try {
       await receptionApi.checkOut(data.id);
       notify(t("detail.checkOutDone"));
       reload();
     } catch (err) {
-      setActionError((err as Error).message);
+      if (errorCode(err) === "RESERVATION_BALANCE_DUE") {
+        setBalanceDue(true);
+      } else {
+        setActionError((err as Error).message);
+      }
     } finally {
       setBusy(false);
     }
@@ -138,11 +160,16 @@ export default function ReservationDetailPanel() {
 
   const toggleEarly = async () => {
     if (!data) return;
+    // Activarlo abre el diálogo (cargo opcional); quitar la marca es directo.
+    if (!data.earlyCheckIn) {
+      setEarlyOpen(true);
+      return;
+    }
     setBusy(true);
     setActionError(null);
     try {
-      await receptionApi.earlyCheckIn(data.id, !data.earlyCheckIn);
-      notify(data.earlyCheckIn ? t("earlyCheckIn.cleared") : t("earlyCheckIn.done"));
+      await receptionApi.earlyCheckIn(data.id, false);
+      notify(t("earlyCheckIn.cleared"));
       reload();
     } catch (err) {
       setActionError((err as Error).message);
@@ -180,8 +207,11 @@ export default function ReservationDetailPanel() {
   const canLate = canManage && ["CONFIRMED", "CHECKED_IN"].includes(data.status);
   const canPass = canManage && RESERVATION_OPEN_STATUSES.includes(data.status);
   const canNoShow = editable;
+  const canPay = canManage && !["CANCELLED", "EXPIRED"].includes(data.status);
+  const currency = data.currency ?? account?.currency ?? "MXN";
   const tabs: TabBarItem<DetailTab>[] = [
     { id: "summary", label: t("tabs.summary") },
+    { id: "account", label: t("tabs.account") },
     { id: "guests", label: t("tabs.guests"), count: data.guests?.length },
     { id: "history", label: t("tabs.history") },
   ];
@@ -194,6 +224,24 @@ export default function ReservationDetailPanel() {
       {(actionError || error) && (
         <ITAlert variant="error" dismissible onDismiss={() => setActionError(null)}>
           {actionError ?? error}
+        </ITAlert>
+      )}
+
+      {balanceDue && (
+        <ITAlert variant="warning" dismissible onDismiss={() => setBalanceDue(false)}>
+          <ITFlex align="center" justify="between" gap={3} wrap="wrap">
+            <ITText className="!text-[12.5px]">
+              {t("detail.balanceDue", { amount: moneyIn(num(account?.totals.balance ?? data.balance), currency) })}
+            </ITText>
+            <ITButton
+              size="sm"
+              variant="filled"
+              color="success"
+              icon={<FaCashRegister size={11} />}
+              label={t("payment.button")}
+              onClick={() => setPayOpen(true)}
+            />
+          </ITFlex>
         </ITAlert>
       )}
 
@@ -253,6 +301,26 @@ export default function ReservationDetailPanel() {
                 label={t("detail.checkIn")}
                 disabled={busy}
                 onClick={() => void checkIn()}
+              />
+            )}
+            {canPay && (
+              <ITButton
+                size="sm"
+                variant="filled"
+                color="success"
+                icon={<FaCashRegister size={11} />}
+                label={t("payment.button")}
+                onClick={() => setPayOpen(true)}
+              />
+            )}
+            {onDownloadReceipt && account && (
+              <ITButton
+                size="sm"
+                variant="outlined"
+                color="gray"
+                icon={<FaFilePdf size={11} />}
+                label={t("account.receipt")}
+                onClick={() => void onDownloadReceipt({ reservation: data, account })}
               />
             )}
             {canCheckOut && (
@@ -333,6 +401,17 @@ export default function ReservationDetailPanel() {
 
       <TabBar items={tabs} value={tab} onChange={setTab} />
 
+      {tab === "account" && (
+        <AccountTab
+          reservationId={data.id}
+          status={data.status}
+          account={account}
+          error={accountError}
+          canManage={canManage}
+          canRefund={canRefund}
+          onChanged={reload}
+        />
+      )}
       {tab === "guests" && <GuestsTab reservation={data} canManage={canManage} onChanged={reload} />}
       {tab === "history" && <HistoryTab reservationId={data.id} refreshKey={data} />}
 
@@ -372,8 +451,9 @@ export default function ReservationDetailPanel() {
                 label={t("detail.roomType")}
                 value={data.roomType?.name ?? t("detail.noRoomType")}
               />
-              <InfoRow label={t("detail.rate")} value={money(data.nightlyRate)} />
-              <InfoRow label={t("detail.total")} value={money(data.totalAmount)} />
+              <InfoRow label={t("detail.rate")} value={moneyIn(data.nightlyRate, currency)} />
+              <InfoRow label={t("detail.total")} value={moneyIn(data.totalAmount, currency)} />
+              {account && <InfoRow label={t("account.balance")} value={moneyIn(account.totals.balance, currency)} />}
               {data.status === "PENDING" && data.holdExpiresAt && (
                 <InfoRow label={t("detail.holdUntil")} value={fmtDateTime(data.holdExpiresAt)} />
               )}
@@ -435,9 +515,34 @@ export default function ReservationDetailPanel() {
         open={lateOpen}
         reservationId={data.id}
         current={data.lateCheckOutTime ?? null}
+        currency={currency}
         onClose={() => setLateOpen(false)}
         onDone={() => {
           setLateOpen(false);
+          reload();
+        }}
+      />
+
+      <PaymentDialog
+        open={payOpen}
+        reservationId={data.id}
+        folio={data.folio}
+        account={account}
+        onClose={() => setPayOpen(false)}
+        onDone={() => {
+          setPayOpen(false);
+          setBalanceDue(false);
+          reload();
+        }}
+      />
+
+      <EarlyCheckInDialog
+        open={earlyOpen}
+        reservationId={data.id}
+        currency={currency}
+        onClose={() => setEarlyOpen(false)}
+        onDone={() => {
+          setEarlyOpen(false);
           reload();
         }}
       />

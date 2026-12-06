@@ -126,7 +126,8 @@
     "linenSectionControl": "Control",
     "linenSectionPurchases": "Purchasing",
     "linenSectionCatalogs": "Catalogs",
-    "linenSectionReports": "Reports"
+    "linenSectionReports": "Reports",
+    "receptionCash": "Cash"
   },
   "files": {
     "access": "access",
@@ -147,7 +148,9 @@
     "devicesReport": "devices_report",
     "materialOutputsReport": "material_outputs_report",
     "kitchenLedger": "kitchen_ledger",
-    "kitchenCostCenterSpending": "cost_center_spending"
+    "kitchenCostCenterSpending": "cost_center_spending",
+    "receipt": "receipt",
+    "cashClose": "cash_close"
   },
   "errors": {
     "network": "Network or server error",

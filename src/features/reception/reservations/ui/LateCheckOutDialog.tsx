@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ITAlert, ITDialog, ITSelect, ITText } from "@axzydev/axzy_ui_system";
+import { ITAlert, ITDialog, ITInputNumber, ITSelect, ITText } from "@axzydev/axzy_ui_system";
 import { FaClock } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { useSuccessToast } from "@app/toast/useSuccessToast";
@@ -18,21 +18,25 @@ interface Props {
   reservationId: string;
   /** Hora vigente (`HH:mm`) o `null` si no hay late check-out. */
   current: string | null;
+  /** Moneda de la reserva (el cargo opcional va en ella). */
+  currency?: string;
   onClose: () => void;
   onDone: () => void;
 }
 
 /** Fija la hora de late check-out; dejarla vacía quita la marca. */
-export default function LateCheckOutDialog({ open, reservationId, current, onClose, onDone }: Props) {
+export default function LateCheckOutDialog({ open, reservationId, current, currency = "MXN", onClose, onDone }: Props) {
   const { t } = useTranslation("reception");
   const notify = useSuccessToast();
   const [time, setTime] = useState("");
+  const [chargeAmount, setChargeAmount] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
     setTime(current ?? "");
+    setChargeAmount(null);
     setError(null);
   }, [open, current]);
 
@@ -40,7 +44,7 @@ export default function LateCheckOutDialog({ open, reservationId, current, onClo
     setBusy(true);
     setError(null);
     try {
-      await receptionApi.lateCheckOut(reservationId, time || null);
+      await receptionApi.lateCheckOut(reservationId, time || null, time ? chargeAmount ?? undefined : undefined);
       notify(time ? t("lateCheckOut.done") : t("lateCheckOut.cleared"));
       onDone();
     } catch (err) {
@@ -77,6 +81,17 @@ export default function LateCheckOutDialog({ open, reservationId, current, onClo
       <ITText muted className="mt-2 !text-[11.5px]">
         {t("lateCheckOut.hint")}
       </ITText>
+      {time && (
+        <ITInputNumber
+          name="lateChargeAmount"
+          label={t("lateCheckOut.charge", { currency })}
+          decimals={2}
+          min={0}
+          prefix="$"
+          value={chargeAmount}
+          onChange={(value) => setChargeAmount(value ?? null)}
+        />
+      )}
       <DialogFooter onCancel={onClose} onConfirm={() => void submit()} confirmLabel={t("lateCheckOut.save")} busy={busy} />
     </ITDialog>
   );

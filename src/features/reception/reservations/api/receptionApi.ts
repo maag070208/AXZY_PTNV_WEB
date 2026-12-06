@@ -2,6 +2,16 @@ import { api } from "@shared/api/client";
 import { tableRequest, type ITDataTableFetchParamsPost } from "@shared/api/table";
 import type {
   AvailableRoom,
+  CashCloseInput,
+  CashOpenInput,
+  CashSessionRow,
+  CashSessionSummary,
+  ChargeInput,
+  PaymentInput,
+  RefundInput,
+  ReservationAccount,
+  ReservationTaxProfile,
+  ReservationTaxProfileInput,
   ReservationEvent,
   ReservationGuest,
   ReservationGuestInput,
@@ -15,6 +25,9 @@ import type {
 } from "../model/types";
 
 const BASE = "/reception";
+
+/** Cobros y reembolsos exigen `Idempotency-Key`: el mismo envío repetido no duplica. */
+const withKey = (key: string) => ({ headers: { "Idempotency-Key": key } });
 
 /**
  * Cliente del módulo Recepción. Sigue el contrato de `RECEPCION.md`: la API
@@ -67,7 +80,9 @@ export const receptionApi = {
 
   // --- Fase 1 (mostrador) ---
 
-  walkIn: (input: WalkInInput) => api.post<ReservationDetail>(`${BASE}/walk-in`, input),
+  /** `requestKey` es obligatoria si el walk-in trae `payment`. */
+  walkIn: (input: WalkInInput, requestKey?: string) =>
+    api.post<ReservationDetail>(`${BASE}/walk-in`, input, requestKey ? withKey(requestKey) : undefined),
 
   guests: (id: string) => api.get<ReservationGuest[]>(`${BASE}/reservations/${id}/guests`),
 
@@ -83,11 +98,17 @@ export const receptionApi = {
   moveRoom: (id: string, roomId: string, reason?: string | null) =>
     api.post<ReservationDetail>(`${BASE}/reservations/${id}/move-room`, { roomId, reason: reason || undefined }),
 
-  earlyCheckIn: (id: string, enabled: boolean) =>
-    api.post<ReservationDetail>(`${BASE}/reservations/${id}/early-check-in`, { enabled }),
+  earlyCheckIn: (id: string, enabled: boolean, chargeAmount?: number) =>
+    api.post<ReservationDetail>(`${BASE}/reservations/${id}/early-check-in`, {
+      enabled,
+      ...(chargeAmount && chargeAmount > 0 ? { chargeAmount } : {}),
+    }),
 
-  lateCheckOut: (id: string, time: string | null) =>
-    api.post<ReservationDetail>(`${BASE}/reservations/${id}/late-checkout`, { time }),
+  lateCheckOut: (id: string, time: string | null, chargeAmount?: number) =>
+    api.post<ReservationDetail>(`${BASE}/reservations/${id}/late-checkout`, {
+      time,
+      ...(chargeAmount && chargeAmount > 0 ? { chargeAmount } : {}),
+    }),
 
   /** Genera (o regenera) el pase exprés de la reserva. */
   pass: (id: string) => api.post<ReservationPass>(`${BASE}/reservations/${id}/pass`, {}),
@@ -96,4 +117,35 @@ export const receptionApi = {
   passLookup: (code: string) => api.get<ReservationDetail>(`${BASE}/passes/${encodeURIComponent(code)}`),
 
   events: (id: string) => api.get<ReservationEvent[]>(`${BASE}/reservations/${id}/events`),
+
+  // --- Fase 2: cuenta, cobros y caja ---
+
+  account: (id: string) => api.get<ReservationAccount>(`${BASE}/reservations/${id}/account`),
+
+  addCharge: (id: string, input: ChargeInput) =>
+    api.post<ReservationAccount>(`${BASE}/reservations/${id}/charges`, input),
+
+  voidCharge: (chargeId: string, reason: string) =>
+    api.post<ReservationAccount>(`${BASE}/charges/${chargeId}/void`, { reason }),
+
+  pay: (id: string, input: PaymentInput, requestKey: string) =>
+    api.post<ReservationAccount>(`${BASE}/reservations/${id}/payments`, input, withKey(requestKey)),
+
+  refund: (paymentId: string, input: RefundInput, requestKey: string) =>
+    api.post<ReservationAccount>(`${BASE}/payments/${paymentId}/refund`, input, withKey(requestKey)),
+
+  saveTaxProfile: (id: string, input: ReservationTaxProfileInput) =>
+    api.put<ReservationTaxProfile>(`${BASE}/reservations/${id}/tax-profile`, input),
+
+  cashCurrent: () => api.get<CashSessionSummary | null>(`${BASE}/cash-sessions/current`),
+
+  cashOpen: (input: CashOpenInput) => api.post<CashSessionSummary>(`${BASE}/cash-sessions/open`, input),
+
+  cashClose: (id: string, input: CashCloseInput) =>
+    api.post<CashSessionSummary>(`${BASE}/cash-sessions/${id}/close`, input),
+
+  cashTable: (params: ITDataTableFetchParamsPost) =>
+    tableRequest<CashSessionRow>(`${BASE}/cash-sessions/table`, params),
+
+  cashGet: (id: string) => api.get<CashSessionSummary>(`${BASE}/cash-sessions/${id}`),
 };

@@ -88,6 +88,7 @@ export type NavLabelKey =
   | "nav.reception"
   | "nav.receptionHome"
   | "nav.receptionReservations"
+  | "nav.receptionCash"
   | "nav.access"
   | "nav.accessLog"
   | "nav.accessReport"
@@ -325,6 +326,14 @@ const ALL_SCREENS: readonly AppScreen[] = [
         path: "/reception/reservations",
         requirement: { anyOf: ["reception.view"] },
         actions: ["reception.manage"],
+      },
+      {
+        // Caja del cajero: cobros, apertura/cierre y cortes. Reembolsar exige `reception.refund`.
+        id: "receptionCash",
+        labelKey: "nav.receptionCash",
+        path: "/reception/cash",
+        requirement: { anyOf: ["reception.manage"] },
+        actions: ["reception.refund"],
       },
     ],
   },

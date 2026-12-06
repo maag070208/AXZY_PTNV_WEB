@@ -15,7 +15,9 @@
       "readyRooms": "Listas para vender",
       "readyHint": "disponibles y limpias",
       "cleaningRooms": "En limpieza",
-      "cleaningHint": "por liberar"
+      "cleaningHint": "por liberar",
+      "balanceDue": "Con saldo",
+      "balanceDueHint": "en casa por cobrar"
     },
     "arrivals": "Llegadas de hoy",
     "arrivalsDescription": "Reservas con llegada hoy y su check-in.",
@@ -32,7 +34,11 @@
     "nights": "{{count}} noches",
     "room": "Hab. {{number}}",
     "noRoom": "Sin habitación",
-    "actionError": "No se pudo completar la acción."
+    "actionError": "No se pudo completar la acción.",
+    "cash": {
+      "open": "Caja {{folio}} · TC {{rate}}",
+      "none": "Sin caja abierta"
+    }
   },
   "status": {
     "PENDING": "Pendiente",
@@ -87,7 +93,8 @@
       "capacity": "Los huéspedes superan la capacidad del tipo de habitación ({{capacity}})."
     },
     "roomTypesLoading": "Cargando tipos de habitación…",
-    "roomTypesError": "No se pudieron cargar los tipos de habitación."
+    "roomTypesError": "No se pudieron cargar los tipos de habitación.",
+    "currency": "Moneda"
   },
   "checkIn": {
     "title": "Check-in",
@@ -148,7 +155,9 @@
     "noShow": "No-show",
     "yes": "Sí",
     "noShowAt": "No-show registrado",
-    "noShowReason": "Motivo del no-show"
+    "noShowReason": "Motivo del no-show",
+    "balanceDue": "No se puede hacer el check-out: la cuenta tiene un saldo pendiente de {{amount}}.",
+    "balanceDueShort": "La reserva tiene saldo pendiente: ábrela para cobrar antes del check-out."
   },
   "live": {
     "badge": "En vivo",
@@ -162,12 +171,17 @@
     "checkedIn": "Check-in · {{folio}}",
     "checkedOut": "Check-out · {{folio}}",
     "noShow": "No-show · {{folio}}",
-    "roomMoved": "Cambio de habitación · {{folio}}"
+    "roomMoved": "Cambio de habitación · {{folio}}",
+    "paymentRecorded": "Cobro registrado · {{folio}}",
+    "paymentRefunded": "Reembolso registrado · {{folio}}",
+    "chargeAdded": "Cargo agregado · {{folio}}",
+    "chargeVoided": "Cargo anulado · {{folio}}"
   },
   "tabs": {
     "summary": "Resumen",
     "guests": "Huéspedes",
-    "history": "Historial"
+    "history": "Historial",
+    "account": "Cuenta"
   },
   "guests": {
     "holder": "Titular",
@@ -210,7 +224,12 @@
       "LATE_CHECK_OUT": "Late check-out",
       "GUEST_ADDED": "Acompañante agregado",
       "GUEST_REMOVED": "Acompañante quitado",
-      "PASS_ISSUED": "Pase exprés emitido"
+      "PASS_ISSUED": "Pase exprés emitido",
+      "CHARGE_ADDED": "Cargo agregado",
+      "CHARGE_VOIDED": "Cargo anulado",
+      "PAYMENT_RECORDED": "Cobro registrado",
+      "PAYMENT_REFUNDED": "Cobro reembolsado",
+      "TAX_PROFILE_UPDATED": "Datos fiscales actualizados"
     },
     "detail": {
       "rooms": "Habitación {{from}} → {{to}}",
@@ -239,17 +258,23 @@
   },
   "earlyCheckIn": {
     "done": "Early check-in marcado",
-    "cleared": "Early check-in quitado"
+    "cleared": "Early check-in quitado",
+    "title": "Early check-in",
+    "subtitle": "Llegada anticipada del huésped.",
+    "charge": "Cargo opcional ({{currency}})",
+    "chargeHint": "Si capturas un monto, se agrega como cargo a la cuenta.",
+    "confirm": "Marcar early check-in"
   },
   "lateCheckOut": {
     "title": "Late check-out",
     "subtitle": "Hora de salida extendida.",
     "time": "Hora de salida",
-    "hint": "Déjala vacía para quitar la marca. El cargo llega en una fase posterior.",
+    "hint": "Déjala vacía para quitar la marca. El cargo es opcional y se agrega a la cuenta.",
     "save": "Guardar",
     "done": "Late check-out guardado",
     "cleared": "Late check-out quitado",
-    "none": "Sin late check-out"
+    "none": "Sin late check-out",
+    "charge": "Cargo opcional ({{currency}})"
   },
   "pass": {
     "title": "Pase exprés",
@@ -273,7 +298,8 @@
     "validation": {
       "room": "Elige una habitación disponible.",
       "companions": "Máximo {{max}} acompañantes."
-    }
+    },
+    "payNow": "Cobrar ahora"
   },
   "express": {
     "title": "Check-in exprés",
@@ -311,6 +337,218 @@
       "IN_PROGRESS": "En proceso",
       "FINISHED": "Terminada",
       "CANCELLED": "Cancelada"
+    }
+  },
+  "account": {
+    "lodging": "Hospedaje",
+    "charges": "Cargos",
+    "paid": "Pagado",
+    "balance": "Saldo",
+    "balanceDue": "Por cobrar",
+    "settled": "Liquidada",
+    "refundedHint": "Reembolsado {{amount}}",
+    "chargesTitle": "Cargos",
+    "chargesDescription": "Servicios y ajustes adicionales al hospedaje.",
+    "noCharges": "No hay cargos.",
+    "addCharge": "Agregar cargo",
+    "voided": "Anulado",
+    "void": "Anular",
+    "voidedInfo": "Anulado por {{by}}: {{reason}}",
+    "paymentsTitle": "Pagos",
+    "paymentsDescription": "Cobros registrados en mostrador y sus reembolsos.",
+    "noPayments": "No hay pagos registrados.",
+    "cashSession": "Caja {{folio}}",
+    "reference": "Ref. {{reference}}",
+    "converted": "{{amount}} a TC {{rate}}",
+    "refund": "Reembolsar",
+    "refundLine": "Reembolso ({{method}}): {{reason}} · {{date}}",
+    "receipt": "Comprobante PDF"
+  },
+  "payment": {
+    "button": "Cobrar",
+    "title": "Cobrar",
+    "subtitle": "Reserva {{folio}}",
+    "balance": "Saldo: {{amount}}",
+    "method": {
+      "label": "Método",
+      "CASH": "Efectivo",
+      "CARD_TERMINAL": "Terminal (tarjeta)",
+      "TRANSFER": "Transferencia"
+    },
+    "currency": "Moneda",
+    "amount": "Monto",
+    "reference": "Referencia (voucher / transferencia)",
+    "confirm": "Registrar cobro",
+    "done": "Cobro registrado",
+    "cashRequired": "Para cobrar en efectivo o en dólares necesitas una caja abierta.",
+    "openCash": "Abrir caja",
+    "cashInfo": "Caja {{folio}} · tipo de cambio {{rate}} MXN por USD",
+    "cashWarning": "Efectivo y dólares exigen una caja abierta.",
+    "noCash": "Sin caja abierta: el cobro no se liga a ningún corte.",
+    "applied": "Abona a la cuenta: {{amount}}",
+    "validation": {
+      "amount": "Captura un monto mayor a cero."
+    }
+  },
+  "refund": {
+    "title": "Reembolsar cobro",
+    "subtitle": "Cobro {{folio}}",
+    "available": "Disponible para reembolsar: {{amount}}",
+    "reason": "Motivo",
+    "confirm": "Reembolsar",
+    "done": "Reembolso registrado",
+    "exceeds": "El reembolso supera lo cobrado.",
+    "validation": {
+      "amount": "Captura un monto mayor a cero.",
+      "reason": "Escribe el motivo del reembolso."
+    }
+  },
+  "charge": {
+    "title": "Agregar cargo",
+    "subtitle": "Se suma a la cuenta en {{currency}}.",
+    "type": "Tipo",
+    "description": "Descripción",
+    "quantity": "Cantidad",
+    "unitAmount": "Monto unitario",
+    "total": "Total del cargo: {{amount}}",
+    "confirm": "Agregar cargo",
+    "done": "Cargo agregado",
+    "locked": "La reserva ya no admite cargos.",
+    "types": {
+      "EARLY_CHECK_IN": "Early check-in",
+      "LATE_CHECK_OUT": "Late check-out",
+      "NO_SHOW": "No-show",
+      "MINIBAR": "Minibar",
+      "ROOM_SERVICE": "Servicio a cuarto",
+      "EXTRA": "Extra",
+      "DISCOUNT": "Descuento"
+    },
+    "validation": {
+      "description": "Escribe la descripción del cargo.",
+      "amount": "Captura cantidad y monto mayores a cero."
+    },
+    "void": {
+      "title": "Anular cargo",
+      "message": "El cargo no se borra: queda anulado con su motivo y deja de sumar a la cuenta.",
+      "reason": "Motivo",
+      "confirm": "Anular cargo",
+      "done": "Cargo anulado",
+      "already": "El cargo ya estaba anulado.",
+      "validation": "Escribe el motivo de la anulación."
+    }
+  },
+  "taxProfile": {
+    "title": "Datos fiscales",
+    "description": "Se imprimen en el comprobante (no es CFDI).",
+    "empty": "Sin datos fiscales capturados.",
+    "add": "Capturar",
+    "edit": "Editar",
+    "subtitle": "Datos del receptor para el comprobante.",
+    "rfc": "RFC",
+    "legalName": "Razón social",
+    "taxRegime": "Régimen fiscal",
+    "cfdiUse": "Uso de CFDI",
+    "zipCode": "Código postal",
+    "email": "Correo",
+    "save": "Guardar datos fiscales",
+    "done": "Datos fiscales guardados",
+    "invalidRfc": "El RFC no es válido.",
+    "validation": "Captura RFC, razón social, régimen, uso de CFDI y código postal."
+  },
+  "receipt": {
+    "title": "Comprobante de estancia",
+    "guest": "Huésped y estancia",
+    "taxData": "Datos fiscales",
+    "lodging": "Hospedaje",
+    "paid": "Pagado",
+    "refunded": "Reembolsado",
+    "refund": "Reembolso",
+    "note": "Documento interno informativo; no es un comprobante fiscal digital (CFDI)."
+  },
+  "cash": {
+    "title": "Caja",
+    "description": "Apertura con tipo de cambio, cobros del turno, cierre con diferencia e historial de cortes.",
+    "movements": "Movimientos",
+    "noMovements": "Sin movimientos.",
+    "downloadPdf": "Descargar PDF del corte",
+    "rate": "TC {{rate}} MXN por USD",
+    "opening": "Fondo {{mxn}} · {{usd}}",
+    "differenceReason": "Motivo de la diferencia: {{reason}}",
+    "totals": {
+      "cash": "Efectivo",
+      "card": "Terminal",
+      "transfer": "Transferencia",
+      "refunds": "Reembolsos en efectivo"
+    },
+    "closedLine": {
+      "mxn": "MXN: esperado {{expected}} · contado {{counted}} · diferencia {{difference}}",
+      "usd": "USD: esperado {{expected}} · contado {{counted}} · diferencia {{difference}}"
+    },
+    "status": {
+      "OPEN": "Abierta",
+      "CLOSED": "Cerrada"
+    },
+    "columns": {
+      "folio": "Folio",
+      "user": "Cajero",
+      "status": "Estado",
+      "openedAt": "Apertura",
+      "closedAt": "Cierre",
+      "difference": "Diferencia (MXN · USD)"
+    },
+    "current": {
+      "title": "Caja {{folio}}",
+      "description": "Abierta desde {{date}}.",
+      "noneTitle": "Sin caja abierta",
+      "noneDescription": "Abre tu caja para cobrar en efectivo o en dólares.",
+      "noneHint": "No tienes una caja abierta."
+    },
+    "history": {
+      "title": "Cortes de caja",
+      "description": "Historial de cajas abiertas y cerradas."
+    },
+    "open": {
+      "button": "Abrir caja",
+      "title": "Abrir caja",
+      "subtitle": "Captura el tipo de cambio del día y el fondo inicial.",
+      "usdRate": "Tipo de cambio (MXN por USD)",
+      "openingMxn": "Fondo inicial MXN",
+      "openingUsd": "Fondo inicial USD",
+      "notes": "Notas (opcional)",
+      "hint": "El tipo de cambio se usa para convertir los cobros en dólares durante este turno.",
+      "confirm": "Abrir caja",
+      "done": "Caja abierta",
+      "already": "Ya tienes una caja abierta.",
+      "validation": "Captura un tipo de cambio mayor a cero."
+    },
+    "close": {
+      "button": "Cerrar caja",
+      "title": "Cerrar caja",
+      "subtitle": "Caja {{folio}}: cuenta el efectivo.",
+      "countedMxn": "Efectivo contado MXN",
+      "countedUsd": "Efectivo contado USD",
+      "expected": "Esperado: {{amount}}",
+      "difference": "Diferencia: {{amount}}",
+      "reason": "Motivo de la diferencia",
+      "reasonRequired": "Si el efectivo no cuadra, escribe el motivo de la diferencia.",
+      "validationCounted": "Captura el efectivo contado en MXN y USD.",
+      "confirm": "Cerrar caja",
+      "done": "Caja cerrada"
+    },
+    "detail": {
+      "title": "Corte {{folio}}",
+      "subtitle": "{{user}} · {{date}}"
+    },
+    "pdf": {
+      "title": "Corte de caja",
+      "session": "Caja",
+      "totals": "Totales del turno",
+      "cashCount": "Arqueo de efectivo",
+      "expected": "Esperado {{currency}}",
+      "counted": "Contado {{currency}}",
+      "difference": "Diferencia {{currency}}",
+      "cashier": "Cajero",
+      "supervisor": "Supervisor"
     }
   }
 }

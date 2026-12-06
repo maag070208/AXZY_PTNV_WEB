@@ -6,3 +6,5 @@ export { default as ReservationFormDialog } from "./ui/ReservationFormDialog";
 export { default as ReservationStatusChip } from "./ui/ReservationStatusChip";
 export { receptionApi } from "./api/receptionApi";
 export * from "./model/types";
+export { default as CashPanel } from "./ui/CashPanel";
+export { useCashSession } from "./model/useCashSession";

@@ -17,6 +17,9 @@ import type {
 import type { OvertimePdfPayload } from "@entities/overtime";
 import type { PrePayroll, WeeklyAttendancePdfPayload } from "@entities/schedule";
 import type { ReportDoc } from "@shared/lib/reportDoc";
+import type { CashSessionSummary, ReceiptPdfPayload } from "@features/reception/reservations";
+import ReceiptPdf from "../ui/ReceiptPdf";
+import CashClosePdf from "../ui/CashClosePdf";
 import ReportPDF from "../ui/ReportPDF";
 import AssignedDevicesPdf from "../ui/AssignedDevicesPdf";
 import DevicePDF from "../ui/DevicePDF";
@@ -146,4 +149,17 @@ export const downloadPrePayrollPdf = async (data: PrePayroll): Promise<void> => 
   const generatedAt = new Date().toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" });
   const blob = await pdf(createElement(PrePayrollPdf, { data, generatedAt }) as any).toBlob();
   saveAs(blob, `PRENOMINA_${data.period}.pdf`);
+};
+
+
+/** Comprobante interno de estancia (hospedaje, cargos, pagos, datos fiscales y saldo). */
+export const downloadReceiptPdf = async (payload: ReceiptPdfPayload): Promise<void> => {
+  const blob = await pdf(createElement(ReceiptPdf, payload) as any).toBlob();
+  saveAs(blob, `${fileName("receipt")}_${payload.reservation.folio}.pdf`);
+};
+
+/** Corte de caja con totales por método y moneda, diferencia y movimientos. */
+export const downloadCashClosePdf = async (session: CashSessionSummary): Promise<void> => {
+  const blob = await pdf(createElement(CashClosePdf, { session }) as any).toBlob();
+  saveAs(blob, `${fileName("cashClose")}_${session.folio}.pdf`);
 };
