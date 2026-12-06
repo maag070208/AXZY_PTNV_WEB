@@ -28,6 +28,8 @@ import { dyn } from "@shared/i18n/dyn";
 import { useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useCan } from "@entities/user";
+import BusinessDayBanner from "./BusinessDayBanner";
+import { useDayClosed } from "../model/useBusinessDay";
 import type { RootState } from "@app/store";
 import { useSuccessToast } from "@app/toast/useSuccessToast";
 import { PanelCard } from "@shared/ui/panel-card";
@@ -79,6 +81,7 @@ export default function ReservationDetailPanel({ onDownloadReceipt }: PanelProps
   const notify = useSuccessToast();
   const canManage = useCan("reception.manage");
   const canRefund = useCan("reception.refund");
+  const dayClosed = useDayClosed();
   const { data, error, loading, reload } = useReservationDetail(id);
   const { account, error: accountError } = useReservationAccount(id, data);
   const userId = useSelector((s: RootState) => s.auth.user?.id);
@@ -206,6 +209,7 @@ export default function ReservationDetailPanel({ onDownloadReceipt }: PanelProps
 
   return (
     <ITFlex direction="column" gap={4}>
+      <BusinessDayBanner />
       {(actionError || error) && (
         <ITAlert variant="error" dismissible onDismiss={() => setActionError(null)}>
           {actionError ?? error}
@@ -224,6 +228,7 @@ export default function ReservationDetailPanel({ onDownloadReceipt }: PanelProps
               color="success"
               icon={<FaCashRegister size={11} />}
               label={t("payment.button")}
+              disabled={dayClosed}
               onClick={() => setPayOpen(true)}
             />
           </ITFlex>
@@ -273,7 +278,8 @@ export default function ReservationDetailPanel({ onDownloadReceipt }: PanelProps
                 color="primary"
                 icon={<FaCheck size={11} />}
                 label={t("detail.confirm")}
-                disabled={busy}
+                disabled={busy || dayClosed}
+                title={dayClosed ? t("businessDay.disabledHint") : undefined}
                 onClick={() => void confirm()}
               />
             )}
@@ -284,7 +290,8 @@ export default function ReservationDetailPanel({ onDownloadReceipt }: PanelProps
                 color="success"
                 icon={<FaDoorOpen size={11} />}
                 label={t("detail.checkIn")}
-                disabled={busy}
+                disabled={busy || dayClosed}
+                title={dayClosed ? t("businessDay.disabledHint") : undefined}
                 onClick={() => void checkIn()}
               />
             )}
@@ -295,6 +302,8 @@ export default function ReservationDetailPanel({ onDownloadReceipt }: PanelProps
                 color="success"
                 icon={<FaCashRegister size={11} />}
                 label={t("payment.button")}
+                disabled={dayClosed}
+                title={dayClosed ? t("businessDay.disabledHint") : undefined}
                 onClick={() => setPayOpen(true)}
               />
             )}
@@ -315,7 +324,8 @@ export default function ReservationDetailPanel({ onDownloadReceipt }: PanelProps
                 color="primary"
                 icon={<FaDoorClosed size={11} />}
                 label={t("detail.checkOut")}
-                disabled={busy}
+                disabled={busy || dayClosed}
+                title={dayClosed ? t("businessDay.disabledHint") : undefined}
                 onClick={() => void checkOut()}
               />
             )}
@@ -326,6 +336,8 @@ export default function ReservationDetailPanel({ onDownloadReceipt }: PanelProps
                 color="gray"
                 icon={<FaExchangeAlt size={11} />}
                 label={t("detail.moveRoom")}
+                disabled={dayClosed}
+                title={dayClosed ? t("businessDay.disabledHint") : undefined}
                 onClick={() => setMoveOpen(true)}
               />
             )}
@@ -336,7 +348,8 @@ export default function ReservationDetailPanel({ onDownloadReceipt }: PanelProps
                 color="gray"
                 icon={<FaSun size={11} />}
                 label={t("detail.earlyCheckIn")}
-                disabled={busy}
+                disabled={busy || dayClosed}
+                title={dayClosed ? t("businessDay.disabledHint") : undefined}
                 onClick={() => void toggleEarly()}
               />
             )}
@@ -347,6 +360,8 @@ export default function ReservationDetailPanel({ onDownloadReceipt }: PanelProps
                 color="gray"
                 icon={<FaClock size={11} />}
                 label={t("detail.lateCheckOut")}
+                disabled={dayClosed}
+                title={dayClosed ? t("businessDay.disabledHint") : undefined}
                 onClick={() => setLateOpen(true)}
               />
             )}
@@ -367,6 +382,8 @@ export default function ReservationDetailPanel({ onDownloadReceipt }: PanelProps
                 color="gray"
                 icon={<FaUserSlash size={11} />}
                 label={t("detail.noShow")}
+                disabled={dayClosed}
+                title={dayClosed ? t("businessDay.disabledHint") : undefined}
                 onClick={() => setNoShowOpen(true)}
               />
             )}
@@ -377,6 +394,8 @@ export default function ReservationDetailPanel({ onDownloadReceipt }: PanelProps
                 color="danger"
                 icon={<FaBan size={11} />}
                 label={t("detail.cancel")}
+                disabled={dayClosed}
+                title={dayClosed ? t("businessDay.disabledHint") : undefined}
                 onClick={() => setCancelOpen(true)}
               />
             )}

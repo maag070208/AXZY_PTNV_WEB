@@ -1,7 +1,15 @@
-import { api } from "@shared/api/client";
+import { api as rawApi } from "@shared/api/client";
+import { i18n } from "@shared/i18n";
 import { tableRequest, type ITDataTableFetchParamsPost } from "@shared/api/table";
 import type {
   AvailableRoom,
+  BusinessDay,
+  GuestHistoryGroup,
+  KpiReport,
+  NightAuditDetail,
+  NightAuditInput,
+  NightAuditPrecheck,
+  NightAuditRow,
   CancellationPolicy,
   CancellationPolicyInput,
   CancellationQuote,
@@ -40,6 +48,30 @@ import type {
 } from "../model/types";
 
 const BASE = "/reception";
+
+/** Aviso al resto de la app: el día de negocio quedó cerrado (409 `BUSINESS_DAY_CLOSED`). */
+export const BUSINESS_DAY_CLOSED_EVENT = "reception:business-day-closed";
+
+/**
+ * Escrituras: si el API responde 409 `BUSINESS_DAY_CLOSED` el error trae un
+ * mensaje claro (en el idioma actual) y se avisa para refrescar el banner.
+ */
+const guarded = <T>(request: Promise<T>): Promise<T> =>
+  request.catch((err: unknown) => {
+    if ((err as { code?: string }).code === "BUSINESS_DAY_CLOSED") {
+      (err as Error).message = i18n.t("reception:businessDay.closedError");
+      if (typeof window !== "undefined") window.dispatchEvent(new Event(BUSINESS_DAY_CLOSED_EVENT));
+    }
+    throw err;
+  });
+
+const api = {
+  get: rawApi.get,
+  post: <T>(...args: Parameters<typeof rawApi.post>) => guarded(rawApi.post<T>(...args)),
+  put: <T>(...args: Parameters<typeof rawApi.put>) => guarded(rawApi.put<T>(...args)),
+  patch: <T>(...args: Parameters<typeof rawApi.patch>) => guarded(rawApi.patch<T>(...args)),
+  delete: <T>(...args: Parameters<typeof rawApi.delete>) => guarded(rawApi.delete<T>(...args)),
+};
 
 /** Cobros y reembolsos exigen `Idempotency-Key`: el mismo envío repetido no duplica. */
 const withKey = (key: string) => ({ headers: { "Idempotency-Key": key } });
@@ -223,4 +255,29 @@ export const receptionApi = {
   cancelWaitlist: (id: string) => api.post<WaitlistRow>(`${BASE}/waitlist/${id}/cancel`, {}),
 
   occupancyForecast: (days = 7) => api.get<OccupancyForecast>(`${BASE}/occupancy-forecast?days=${days}`),
+
+  // --- Fase 6: cierre del día, reportes e historial del huésped ---
+
+  businessDay: () => api.get<BusinessDay>(`${BASE}/business-day`),
+
+  nightAuditPrecheck: (date: string, markNoShows = false) =>
+    api.get<NightAuditPrecheck>(
+      `${BASE}/night-audit/precheck?date=${encodeURIComponent(date)}${markNoShows ? "&markNoShows=true" : ""}`
+    ),
+
+  nightAuditClose: (input: NightAuditInput) => api.post<NightAuditDetail>(`${BASE}/night-audit/close`, input),
+
+  nightAuditReopen: (id: string, reason: string) =>
+    api.post<NightAuditDetail>(`${BASE}/night-audit/${id}/reopen`, { reason }),
+
+  nightAuditTable: (params: ITDataTableFetchParamsPost) =>
+    tableRequest<NightAuditRow>(`${BASE}/night-audit/table`, params),
+
+  nightAuditGet: (id: string) => api.get<NightAuditDetail>(`${BASE}/night-audit/${id}`),
+
+  kpis: (from: string, to: string) =>
+    api.get<KpiReport>(`${BASE}/reports/kpis?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`),
+
+  guestHistory: (q: string) =>
+    api.get<GuestHistoryGroup[]>(`${BASE}/guests/history?q=${encodeURIComponent(q)}`),
 };

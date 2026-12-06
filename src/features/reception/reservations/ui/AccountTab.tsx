@@ -4,6 +4,7 @@ import { FaBan, FaFileInvoice, FaPlusCircle, FaUndo } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { dyn } from "@shared/i18n/dyn";
 import { KpiTile } from "@shared/ui/kpi-tile";
+import { useDayClosed } from "../model/useBusinessDay";
 import { PanelCard } from "@shared/ui/panel-card";
 import type { ReservationAccount, ReservationChargeRow, ReservationPaymentRow } from "../model/types";
 import { fmtDateTime, moneyIn, num } from "../lib";
@@ -37,6 +38,8 @@ export default function AccountTab({ reservationId, status, account, error, canM
   const [voiding, setVoiding] = useState<ReservationChargeRow | null>(null);
   const [refunding, setRefunding] = useState<ReservationPaymentRow | null>(null);
   const [taxOpen, setTaxOpen] = useState(false);
+  const dayClosed = useDayClosed();
+  const closedHint = dayClosed ? t("businessDay.disabledHint") : undefined;
 
   if (!account) {
     return error ? <ITAlert variant="error">{error}</ITAlert> : null;
@@ -86,6 +89,8 @@ export default function AccountTab({ reservationId, status, account, error, canM
               color="primary"
               icon={<FaPlusCircle size={11} />}
               label={t("account.addCharge")}
+              disabled={dayClosed}
+              title={closedHint}
               onClick={() => setChargeOpen(true)}
             />
           ) : undefined
@@ -141,6 +146,8 @@ export default function AccountTab({ reservationId, status, account, error, canM
                         color="danger"
                         icon={<FaBan size={11} />}
                         label={t("account.void")}
+                        disabled={dayClosed}
+                        title={closedHint}
                         onClick={() => setVoiding(charge)}
                       />
                     )
@@ -195,6 +202,8 @@ export default function AccountTab({ reservationId, status, account, error, canM
                         color="danger"
                         icon={<FaUndo size={11} />}
                         label={t("account.refund")}
+                        disabled={dayClosed}
+                        title={closedHint}
                         onClick={() => setRefunding(payment)}
                       />
                     )}

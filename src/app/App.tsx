@@ -132,9 +132,11 @@ import { LinenFlowPage, LinenRestockPage } from "@pages/hotel-linen/RestockPages
 import { LinenPurchasesPage } from "@pages/hotel-linen/PurchasePages";
 import { LinenTabletPage } from "@pages/hotel-linen/TabletPages";
 import {
+  ReceptionAuditPage,
   ReceptionCashPage,
   ReceptionHomePage,
   ReceptionRatesPage,
+  ReceptionReportsPage,
   ReceptionReservationPage,
   ReceptionReservationsPage,
   ReceptionWaitlistPage,
@@ -665,6 +667,22 @@ export default function App() {
           element={
             <RequiresPermission permission="reception.rates">
               <ReceptionRatesPage />
+            </RequiresPermission>
+          }
+        />
+        <Route
+          path="/reception/night-audit"
+          element={
+            <RequiresPermission permission="reception.audit">
+              <ReceptionAuditPage />
+            </RequiresPermission>
+          }
+        />
+        <Route
+          path="/reception/reports"
+          element={
+            <RequiresPermission permission="reception.reports">
+              <ReceptionReportsPage />
             </RequiresPermission>
           }
         />

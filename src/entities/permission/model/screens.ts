@@ -91,6 +91,8 @@ export type NavLabelKey =
   | "nav.receptionCash"
   | "nav.receptionWaitlist"
   | "nav.receptionRates"
+  | "nav.receptionAudit"
+  | "nav.receptionReports"
   | "nav.access"
   | "nav.accessLog"
   | "nav.accessReport"
@@ -351,6 +353,22 @@ const ALL_SCREENS: readonly AppScreen[] = [
         labelKey: "nav.receptionRates",
         path: "/reception/rates",
         requirement: { anyOf: ["reception.rates"] },
+        actions: [],
+      },
+      {
+        // Cierre del día (night audit): precheck, cierre, reapertura e historial.
+        id: "receptionAudit",
+        labelKey: "nav.receptionAudit",
+        path: "/reception/night-audit",
+        requirement: { anyOf: ["reception.audit"] },
+        actions: [],
+      },
+      {
+        // Reportes de Recepción (KPIs, PDF/CSV) e historial del huésped.
+        id: "receptionReports",
+        labelKey: "nav.receptionReports",
+        path: "/reception/reports",
+        requirement: { anyOf: ["reception.reports"] },
         actions: [],
       },
     ],

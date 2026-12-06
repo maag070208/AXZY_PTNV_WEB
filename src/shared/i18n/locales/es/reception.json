@@ -741,5 +741,205 @@
       "percent": "El umbral debe estar entre 1 y 100.",
       "minutes": "Los minutos deben estar entre 1 y 120."
     }
+  },
+  "businessDay": {
+    "banner": "El día de negocio {{date}} está cerrado: cobros, reembolsos, cargos y movimientos de reservas están deshabilitados hasta reabrirlo en «Cierre del día».",
+    "disabledHint": "Día de negocio cerrado",
+    "closedError": "El día de negocio está cerrado. Reábrelo en «Cierre del día» para registrar este movimiento."
+  },
+  "audit": {
+    "title": "Cierre del día",
+    "description": "Revisa pendientes, cierra el día de negocio y consulta o reabre cierres anteriores.",
+    "date": "Día de negocio",
+    "status": {
+      "CLOSED": "Cerrado",
+      "REOPENED": "Reabierto"
+    },
+    "codes": {
+      "AUDIT_DATE_IN_FUTURE": "No se puede cerrar un día futuro",
+      "AUDIT_ALREADY_CLOSED": "El día ya está cerrado",
+      "AUDIT_PREVIOUS_OPEN": "Hay un día previo sin cerrar",
+      "AUDIT_CASH_OPEN": "Cajas abiertas ({{count}})",
+      "AUDIT_ARRIVALS_PENDING": "Llegadas sin check-in ({{count}})",
+      "PENDING_DEPARTURES": "Salidas sin check-out ({{count}})",
+      "BALANCE_DUE": "Huéspedes en casa con saldo ({{count}})"
+    },
+    "goCash": "Ir a Caja",
+    "noPayments": "Sin cobros en el día.",
+    "noCash": "Sin cortes de caja en el día.",
+    "precheck": {
+      "title": "Revisión previa",
+      "description": "Los bloqueos impiden cerrar; los avisos no.",
+      "loading": "Revisando…",
+      "ready": "Sin bloqueos: el día se puede cerrar.",
+      "markNoShows": "Marcar como no-show al cerrar las llegadas pendientes (aplica la política de cancelación)"
+    },
+    "preview": {
+      "title": "Vista previa del cierre",
+      "description": "Métricas del día {{date}}; al cerrar se guardan como definitivas."
+    },
+    "close": {
+      "title": "Cerrar el día",
+      "description": "Guarda las métricas del día y bloquea cobros y movimientos de reservas hasta reabrirlo.",
+      "notes": "Notas del cierre (opcional)",
+      "button": "Cerrar día",
+      "confirmTitle": "Cerrar el día",
+      "confirmMessage": "Se cerrará el {{date}}: {{sold}} habitaciones vendidas ({{occupancy}}), ingresos {{revenue}}. Llegadas marcadas como no-show: {{noShows}}. Mientras esté cerrado no se podrán registrar cobros ni movimientos.",
+      "confirm": "Cerrar día",
+      "done": "Día cerrado",
+      "closedBanner": "Cierre {{folio}} del {{date}} registrado."
+    },
+    "errors": {
+      "AUDIT_CASH_OPEN": "Hay cajas abiertas: ciérralas antes de cerrar el día.",
+      "AUDIT_PREVIOUS_OPEN": "El día anterior tuvo movimiento y no está cerrado: ciérralo primero.",
+      "AUDIT_ARRIVALS_PENDING": "Llegadas sin check-in"
+    },
+    "history": {
+      "title": "Historial de cierres",
+      "description": "Toca un cierre para ver su detalle, descargar el PDF o reabrirlo."
+    },
+    "columns": {
+      "folio": "Folio",
+      "date": "Día",
+      "status": "Estado",
+      "closedBy": "Cerró",
+      "closedAt": "Cierre",
+      "occupancy": "Vendidas · Ocupación",
+      "roomRevenue": "Hospedaje",
+      "payments": "Cobros"
+    },
+    "metrics": {
+      "occupancy": "Ocupación",
+      "adr": "ADR",
+      "revpar": "RevPAR",
+      "roomRevenue": "Ingresos de hospedaje",
+      "otherRevenue": "Otros ingresos",
+      "arrivals": "Llegadas",
+      "departures": "Salidas",
+      "walkIns": "Walk-ins",
+      "noShows": "No-shows",
+      "cancellations": "Cancelaciones"
+    },
+    "sections": {
+      "payments": "Cobros por método y moneda",
+      "cash": "Cortes de caja del día",
+      "cashHint": "Contado / esperado por moneda."
+    },
+    "detail": {
+      "title": "Cierre {{folio}}",
+      "closedBy": "Cerró {{user}} · {{date}}",
+      "notes": "Notas: {{notes}}",
+      "reopened": "Reabierto por {{user}} el {{date}}. Motivo: {{reason}}",
+      "close": "Cerrar"
+    },
+    "reopen": {
+      "button": "Reabrir",
+      "reason": "Motivo de la reapertura",
+      "reasonRequired": "Escribe el motivo de la reapertura.",
+      "confirm": "Reabrir día",
+      "done": "Día reabierto"
+    },
+    "pdf": {
+      "download": "PDF de cierre",
+      "title": "Cierre del día",
+      "summary": "Cierre",
+      "metrics": "Métricas",
+      "otherByType": "Otros ingresos por tipo",
+      "payments": "Cobros por método y moneda",
+      "refunds": "Reembolsos",
+      "cashSessions": "Cortes de caja (contado / esperado)",
+      "movements": "Movimientos del día",
+      "pending": "Pendientes al cierre",
+      "none": "Sin registros."
+    }
+  },
+  "reports": {
+    "title": "Reportes",
+    "description": "Ocupación, ADR, RevPAR, ingresos y pronóstico del periodo, e historial del huésped.",
+    "tabs": {
+      "kpis": "Indicadores",
+      "guests": "Huéspedes"
+    },
+    "provisional": "Provisional",
+    "provisionalLegend": "Días sin cerrar: se calculan en vivo y pueden cambiar.",
+    "provisionalNote": "{{count}} día(s) del periodo aún no están cerrados (provisionales).",
+    "empty": "Sin datos en el periodo.",
+    "exportCsv": "Exportar CSV",
+    "exportPdf": "Exportar PDF",
+    "period": {
+      "last7": "7 días",
+      "last30": "30 días",
+      "month": "Este mes",
+      "custom": "Rango",
+      "range": "Periodo",
+      "tooLong": "El periodo máximo es de {{max}} días."
+    },
+    "kpi": {
+      "occupancy": "Ocupación",
+      "adr": "ADR",
+      "revpar": "RevPAR",
+      "avgStay": "Estancia promedio",
+      "nights": "{{value}} noches",
+      "roomRevenue": "Ingresos de hospedaje",
+      "otherRevenue": "Otros ingresos",
+      "noShows": "No-shows",
+      "cancellations": "Cancelaciones"
+    },
+    "daily": {
+      "title": "Ocupación diaria",
+      "description": "Una barra por día; las atenuadas son provisionales."
+    },
+    "byRoomType": {
+      "title": "Por tipo de habitación"
+    },
+    "byChannel": {
+      "title": "Por canal"
+    },
+    "channel": {
+      "WEB": "Web",
+      "PHONE": "Teléfono",
+      "WALK_IN": "Walk-in",
+      "OTA": "OTA",
+      "DIRECT": "Directo"
+    },
+    "columns": {
+      "roomType": "Tipo",
+      "nights": "Noches",
+      "revenue": "Ingresos",
+      "channel": "Canal",
+      "reservations": "Reservas"
+    },
+    "payments": {
+      "title": "Cobros por método",
+      "description": "Cobros del periodo por método y moneda."
+    },
+    "forecast": {
+      "title": "Pronóstico a 30 días",
+      "description": "Ocupación prevista con las reservas actuales."
+    },
+    "csv": {
+      "date": "Fecha",
+      "roomsAvailable": "Habitaciones disponibles",
+      "roomsSold": "Habitaciones vendidas",
+      "occupancy": "Ocupación %",
+      "total": "Total"
+    },
+    "guests": {
+      "search": "Buscar huésped",
+      "placeholder": "Correo, teléfono o nombre",
+      "minChars": "Escribe al menos {{count}} caracteres.",
+      "loading": "Buscando…",
+      "none": "Sin resultados.",
+      "summary": "{{stays}} estancia(s) · {{nights}} noche(s) · {{total}} · última: {{last}}",
+      "balance": "saldo {{amount}}"
+    },
+    "pdf": {
+      "title": "Reporte de Recepción",
+      "kpis": "Indicadores",
+      "byRoomType": "Por tipo de habitación",
+      "byChannel": "Por canal",
+      "daily": "Serie diaria",
+      "provisionalNote": "* Día sin cerrar (provisional)."
+    }
   }
 }

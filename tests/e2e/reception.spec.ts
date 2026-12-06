@@ -364,4 +364,98 @@ test.describe("Recepción (pantalla)", () => {
     await expect(page.locator("table tbody tr").filter({ hasText: waiting })).toBeVisible({ timeout: 15_000 });
     await expect(page.locator("table tbody tr").filter({ hasText: waiting }).getByText("En espera")).toBeVisible();
   });
+  test("Fase 6: precheck con caja abierta bloquea, cierre del día (con no-shows), banner, acciones deshabilitadas y reapertura", async ({ page, ctxApi }) => {
+    // Se asegura una caja abierta (si ya había, se reutiliza) para comprobar que bloquea el cierre.
+    const current = await ctxApi.get("reception/cash-sessions/current");
+    let openedHere = false;
+    if (!(await current.json())) {
+      await create(ctxApi, "reception/cash-sessions/open", { usdRate: 17.5, openingMxn: 0, openingUsd: 0 });
+      openedHere = true;
+    }
+
+    // Toda prueba que cierre el día debe reabrirlo: este guard lo garantiza aunque falle algo.
+    const reopenIfClosed = async () => {
+      const response = await ctxApi.get("reception/business-day");
+      const business = (await response.json()) as { closed?: boolean; auditId?: string | null };
+      if (business.closed && business.auditId) {
+        await ctxApi.post(`reception/night-audit/${business.auditId}/reopen`, { data: { reason: "E2E limpieza" } });
+      }
+    };
+
+    try {
+      // 1. Con la caja abierta, el cierre está bloqueado.
+      await page.goto(route("/reception/night-audit"));
+      await expect(page.getByRole("heading", { name: "Cierre del día", level: 1 })).toBeVisible();
+      await expect(page.getByText("Cajas abiertas", { exact: false }).first()).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByRole("button", { name: "Cerrar día", exact: true })).toBeDisabled();
+
+      // 2. Se cierra la caja por API (sin movimientos: contado = fondo) y el precheck se despeja.
+      const session = (await (await ctxApi.get("reception/cash-sessions/current")).json()) as {
+        id: string;
+        expectedMxn: number;
+        expectedUsd: number;
+      } | null;
+      if (session && openedHere) {
+        const response = await ctxApi.post(`reception/cash-sessions/${session.id}/close`, {
+          data: { countedMxn: session.expectedMxn ?? 0, countedUsd: session.expectedUsd ?? 0, differenceReason: null },
+        });
+        expect(response.status()).toBeLessThan(300);
+      }
+      await page.goto(route("/reception/night-audit"));
+      await expect(page.getByRole("heading", { name: "Cierre del día", level: 1 })).toBeVisible();
+      // Llegadas pendientes: se pasan a no-show al cerrar.
+      const markNoShows = page.getByText("Marcar como no-show al cerrar", { exact: false });
+      if (await markNoShows.isVisible({ timeout: 10_000 }).catch(() => false)) await markNoShows.click();
+
+      // 3. Cerrar día → confirmación → PDF ofrecido.
+      await page.getByRole("button", { name: "Cerrar día", exact: true }).click();
+      await page.getByRole("button", { name: "Cerrar día", exact: true }).last().click();
+      await waitForToast(page, "Día cerrado");
+      await expect(page.getByRole("button", { name: "PDF de cierre" }).first()).toBeVisible();
+
+      // 4. Banner en el tablero y acciones de escritura deshabilitadas.
+      await page.goto(route("/reception"));
+      await expect(page.getByText("está cerrado", { exact: false }).first()).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByRole("button", { name: "Walk-in" }).first()).toBeDisabled();
+
+      // 5. Reabrir desde el historial, con motivo.
+      await page.goto(route("/reception/night-audit"));
+      await page.locator("table tbody tr").filter({ hasText: "Cerrado" }).first().click();
+      await page.getByRole("button", { name: "Reabrir", exact: true }).click();
+      await page.locator('textarea[name="nightAuditReopenReason"]').fill("E2E reapertura");
+      await page.getByRole("button", { name: "Reabrir día" }).click();
+      await waitForToast(page, "Día reabierto");
+
+      await page.goto(route("/reception"));
+      await expect(page.getByText("está cerrado", { exact: false })).toHaveCount(0);
+    } finally {
+      await reopenIfClosed();
+    }
+  });
+
+  test("Fase 6: reportes (KPIs, exportar) e historial del huésped por correo", async ({ page, ctxApi }) => {
+    const email = `e2e-${RUN_ID.slice(0, 8)}@example.com`;
+    const guest = `${PREFIX} F6 Historial`;
+    await create(ctxApi, "reception/reservations", {
+      guestName: guest,
+      guestEmail: email,
+      adults: 1,
+      children: 0,
+      arrivalDate: day(40),
+      departureDate: day(42),
+      nightlyRate: 900,
+      currency: "MXN",
+    });
+
+    await page.goto(route("/reception/reports"));
+    await expect(page.getByRole("heading", { name: "Reportes", level: 1 })).toBeVisible();
+    await expect(page.getByText("Ocupación", { exact: true }).first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: "Exportar CSV" })).toBeEnabled({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: "Exportar PDF" })).toBeEnabled();
+
+    await page.getByRole("button", { name: "Huéspedes", exact: true }).click();
+    await page.locator('input[name="guestHistoryQuery"]').fill(email);
+    await expect(page.getByText(guest, { exact: false }).first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("guest-history-summary").first()).toBeVisible();
+  });
 });

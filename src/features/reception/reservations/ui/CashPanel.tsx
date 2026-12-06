@@ -8,6 +8,7 @@ import { PanelCard } from "@shared/ui/panel-card";
 import type { CashSessionRow, CashSessionSummary } from "../model/types";
 import { useCashTable } from "../model/useCashTable";
 import { fmtDateTime, moneyIn } from "../lib";
+import BusinessDayBanner from "./BusinessDayBanner";
 import CashCloseDialog from "./CashCloseDialog";
 import CashDetailDialog from "./CashDetailDialog";
 import CashOpenDialog from "./CashOpenDialog";
@@ -123,6 +124,7 @@ export default function CashPanel({ session, loading, error, openSignal, closeSi
 
   return (
     <ITFlex direction="column" gap={4}>
+      <BusinessDayBanner />
       {error && <ITAlert variant="error">{error}</ITAlert>}
 
       <PanelCard

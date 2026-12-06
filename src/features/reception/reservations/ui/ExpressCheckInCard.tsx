@@ -4,6 +4,7 @@ import { FaBolt } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { useSuccessToast } from "@app/toast/useSuccessToast";
 import { PanelCard } from "@shared/ui/panel-card";
+import { useDayClosed } from "../model/useBusinessDay";
 import { receptionApi } from "../api/receptionApi";
 import type { ReservationDetail } from "../model/types";
 import { errorStatus, fmtDay, labelOf } from "../lib";
@@ -23,6 +24,7 @@ interface Props {
 export default function ExpressCheckInCard({ canManage, onDone, onOpen }: Props) {
   const { t } = useTranslation("reception");
   const notify = useSuccessToast();
+  const dayClosed = useDayClosed();
   const [code, setCode] = useState("");
   const [reservation, setReservation] = useState<ReservationDetail | null>(null);
   const [roomPicker, setRoomPicker] = useState(false);
@@ -130,7 +132,8 @@ export default function ExpressCheckInCard({ canManage, onDone, onOpen }: Props)
                     variant="filled"
                     color="success"
                     label={t("home.checkIn")}
-                    disabled={busy}
+                    disabled={busy || dayClosed}
+                    title={dayClosed ? t("businessDay.disabledHint") : undefined}
                     onClick={() => void checkIn()}
                   />
                 )}

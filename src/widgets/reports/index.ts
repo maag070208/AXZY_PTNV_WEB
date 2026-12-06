@@ -10,6 +10,8 @@ export { default as WeeklyAttendancePdf } from "./ui/WeeklyAttendancePdf";
 export { default as HrReportPdf } from "./ui/HrReportPdf";
 export { default as ReceiptPdf } from "./ui/ReceiptPdf";
 export { default as CashClosePdf } from "./ui/CashClosePdf";
+export { default as NightAuditPdf } from "./ui/NightAuditPdf";
+export { default as ReceptionReportPdf } from "./ui/ReceptionReportPdf";
 export {
   downloadReportPDF,
   downloadAssignedDevicesPdf,
@@ -23,4 +25,6 @@ export {
   downloadHrReportPdf,
   downloadReceiptPdf,
   downloadCashClosePdf,
+  downloadNightAuditPdf,
+  downloadReceptionReportPdf,
 } from "./model/pdf";

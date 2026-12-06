@@ -646,3 +646,181 @@ export interface OccupancyForecast {
   threshold: number;
   days: { date: string; sold: number; capacity: number; percent: number; alert: boolean }[];
 }
+
+// --- Fase 6: cierre del día, reportes e historial del huésped ---
+
+/** `GET /reception/business-day`. */
+export interface BusinessDay {
+  date: string;
+  closed: boolean;
+  auditId?: string | null;
+}
+
+/** Importe por método y moneda (cobros y reembolsos del día). */
+export interface MetricsPayment {
+  method: string;
+  currency: string;
+  amount: number;
+}
+
+/** Métricas de un día de negocio (`dailyMetrics`); `provisional` solo viene en reportes. */
+export interface DailyMetrics {
+  date: string;
+  roomsAvailable: number;
+  roomsSold: number;
+  occupancy: number;
+  roomRevenue: number;
+  otherRevenue: number;
+  otherByType: Record<string, number>;
+  adr: number;
+  revpar: number;
+  usdRate: number | null;
+  payments: MetricsPayment[];
+  refunds: MetricsPayment[];
+  arrivals: number;
+  departures: number;
+  walkIns: number;
+  noShows: number;
+  cancellations: number;
+  byRoomType?: { roomType: string; roomsSold: number; roomRevenue: number }[];
+  byChannel?: { channel: string; reservations: number; roomsSold: number; roomRevenue: number }[];
+  byCurrency?: { currency: string; roomRevenue: number; otherRevenue: number }[];
+  provisional?: boolean;
+}
+
+/** Elemento de un bloqueo o aviso: una reserva o una caja. */
+export interface AuditItem {
+  reservationId?: string;
+  cashSessionId?: string;
+  folio: string;
+  guestName?: string;
+  roomNumber?: string | null;
+  user?: string | { name?: string } | null;
+  /** Avisos de saldo (huéspedes en casa). */
+  balance?: number;
+  currency?: string;
+}
+
+export interface AuditIssue {
+  code: string;
+  count: number;
+  items: AuditItem[];
+  /** Día al que se refiere (p. ej. el día previo sin cerrar). */
+  date?: string;
+}
+
+/** `GET /night-audit/precheck`. */
+export interface NightAuditPrecheck {
+  date: string;
+  canClose: boolean;
+  blockers: AuditIssue[];
+  warnings: AuditIssue[];
+  metrics: DailyMetrics;
+}
+
+export interface NightAuditInput {
+  date: string;
+  notes?: string;
+  markNoShows?: boolean;
+}
+
+export type NightAuditStatus = "CLOSED" | "REOPENED";
+
+export interface NightAuditCashSession {
+  folio: string;
+  user: string | { name?: string };
+  expectedMxn: number;
+  countedMxn: number;
+  expectedUsd: number;
+  countedUsd: number;
+}
+
+/** `GET /night-audit/:id` y respuesta de cerrar/reabrir. */
+export interface NightAuditDetail {
+  id: string;
+  folio: string;
+  businessDate: string;
+  status: NightAuditStatus;
+  closedBy: string | { name?: string } | null;
+  closedAt: string;
+  notes: string | null;
+  reopenedBy: string | { name?: string } | null;
+  reopenedAt: string | null;
+  reopenReason: string | null;
+  metrics: DailyMetrics;
+  cashSessions: NightAuditCashSession[];
+}
+
+/** Fila de `POST /night-audit/table`. */
+export interface NightAuditRow {
+  id: string;
+  folio: string;
+  businessDate: string;
+  status: NightAuditStatus;
+  closedBy: string | { name?: string } | null;
+  closedAt: string;
+  /** `null` en cierres REOPENED. */
+  roomsSold: number | null;
+  occupancy: number | null;
+  roomRevenue: number | null;
+  totalPayments: number | null;
+}
+
+/** Pendientes que se imprimen en el PDF de cierre (los avisos del precheck). */
+export interface NightAuditPdfPayload {
+  detail: NightAuditDetail;
+  pending?: { code: string; count: number }[];
+}
+
+export interface KpiTotals {
+  roomsAvailable: number;
+  roomsSold: number;
+  occupancy: number;
+  roomRevenue: number;
+  otherRevenue: number;
+  adr: number;
+  revpar: number;
+  arrivals: number;
+  departures: number;
+  noShows: number;
+  cancellations: number;
+  walkIns: number;
+  avgLengthOfStay: number;
+}
+
+/** `GET /reports/kpis`. */
+export interface KpiReport {
+  from: string;
+  to: string;
+  days: DailyMetrics[];
+  totals: KpiTotals;
+  byRoomType: { roomType: string; roomsSold: number; roomRevenue: number; adr: number }[];
+  byChannel: { channel: string; reservations: number; roomRevenue: number }[];
+  payments: MetricsPayment[];
+  forecast: { date: string; sold: number; capacity: number; percent: number }[];
+}
+
+export interface GuestHistoryReservation {
+  id: string;
+  folio: string;
+  status: ReservationStatus;
+  arrivalDate: string;
+  departureDate: string;
+  room: string | { number?: string } | null;
+  totalAmount: number;
+  currency: string;
+  balance: number;
+}
+
+/** Grupo de `GET /guests/history`. */
+export interface GuestHistoryGroup {
+  key: string;
+  guestName: string;
+  guestEmail: string | null;
+  guestPhone: string | null;
+  stays: number;
+  nights: number;
+  totalSpent: number;
+  lastStay: string | null;
+  reservations: GuestHistoryReservation[];
+}

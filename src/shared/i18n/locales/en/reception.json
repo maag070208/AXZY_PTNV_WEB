@@ -741,5 +741,205 @@
       "percent": "The threshold must be between 1 and 100.",
       "minutes": "Minutes must be between 1 and 120."
     }
+  },
+  "businessDay": {
+    "banner": "Business day {{date}} is closed: payments, refunds, charges and reservation transitions are disabled until it is reopened in «Night audit».",
+    "disabledHint": "Business day closed",
+    "closedError": "The business day is closed. Reopen it in «Night audit» to record this transaction."
+  },
+  "audit": {
+    "title": "Night audit",
+    "description": "Review pending items, close the business day and view or reopen previous closes.",
+    "date": "Business day",
+    "status": {
+      "CLOSED": "Closed",
+      "REOPENED": "Reopened"
+    },
+    "codes": {
+      "AUDIT_DATE_IN_FUTURE": "A future day cannot be closed",
+      "AUDIT_ALREADY_CLOSED": "The day is already closed",
+      "AUDIT_PREVIOUS_OPEN": "A previous day is still open",
+      "AUDIT_CASH_OPEN": "Open cash sessions ({{count}})",
+      "AUDIT_ARRIVALS_PENDING": "Arrivals without check-in ({{count}})",
+      "PENDING_DEPARTURES": "Departures without check-out ({{count}})",
+      "BALANCE_DUE": "In-house guests with balance ({{count}})"
+    },
+    "goCash": "Go to Cash",
+    "noPayments": "No payments for the day.",
+    "noCash": "No cash sessions for the day.",
+    "precheck": {
+      "title": "Pre-check",
+      "description": "Blockers prevent closing; warnings do not.",
+      "loading": "Checking…",
+      "ready": "No blockers: the day can be closed.",
+      "markNoShows": "Mark pending arrivals as no-show when closing (applies the cancellation policy)"
+    },
+    "preview": {
+      "title": "Close preview",
+      "description": "Metrics for {{date}}; they are stored as final when closing."
+    },
+    "close": {
+      "title": "Close the day",
+      "description": "Stores the day's metrics and blocks payments and reservation transitions until it is reopened.",
+      "notes": "Close notes (optional)",
+      "button": "Close day",
+      "confirmTitle": "Close the day",
+      "confirmMessage": "{{date}} will be closed: {{sold}} rooms sold ({{occupancy}}), revenue {{revenue}}. Arrivals marked as no-show: {{noShows}}. While closed, payments and transitions cannot be recorded.",
+      "confirm": "Close day",
+      "done": "Day closed",
+      "closedBanner": "Close {{folio}} for {{date}} recorded."
+    },
+    "errors": {
+      "AUDIT_CASH_OPEN": "There are open cash sessions: close them before closing the day.",
+      "AUDIT_PREVIOUS_OPEN": "The previous day had activity and is not closed: close it first.",
+      "AUDIT_ARRIVALS_PENDING": "Arrivals without check-in"
+    },
+    "history": {
+      "title": "Close history",
+      "description": "Tap a close to see its detail, download the PDF or reopen it."
+    },
+    "columns": {
+      "folio": "Folio",
+      "date": "Day",
+      "status": "Status",
+      "closedBy": "Closed by",
+      "closedAt": "Closed at",
+      "occupancy": "Sold · Occupancy",
+      "roomRevenue": "Room revenue",
+      "payments": "Payments"
+    },
+    "metrics": {
+      "occupancy": "Occupancy",
+      "adr": "ADR",
+      "revpar": "RevPAR",
+      "roomRevenue": "Room revenue",
+      "otherRevenue": "Other revenue",
+      "arrivals": "Arrivals",
+      "departures": "Departures",
+      "walkIns": "Walk-ins",
+      "noShows": "No-shows",
+      "cancellations": "Cancellations"
+    },
+    "sections": {
+      "payments": "Payments by method and currency",
+      "cash": "Day's cash sessions",
+      "cashHint": "Counted / expected per currency."
+    },
+    "detail": {
+      "title": "Close {{folio}}",
+      "closedBy": "Closed by {{user}} · {{date}}",
+      "notes": "Notes: {{notes}}",
+      "reopened": "Reopened by {{user}} on {{date}}. Reason: {{reason}}",
+      "close": "Close"
+    },
+    "reopen": {
+      "button": "Reopen",
+      "reason": "Reopen reason",
+      "reasonRequired": "Enter the reopen reason.",
+      "confirm": "Reopen day",
+      "done": "Day reopened"
+    },
+    "pdf": {
+      "download": "Close PDF",
+      "title": "Night audit",
+      "summary": "Close",
+      "metrics": "Metrics",
+      "otherByType": "Other revenue by type",
+      "payments": "Payments by method and currency",
+      "refunds": "Refunds",
+      "cashSessions": "Cash sessions (counted / expected)",
+      "movements": "Day's movements",
+      "pending": "Pending at close",
+      "none": "No records."
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "description": "Occupancy, ADR, RevPAR, revenue and forecast for the period, plus guest history.",
+    "tabs": {
+      "kpis": "Indicators",
+      "guests": "Guests"
+    },
+    "provisional": "Provisional",
+    "provisionalLegend": "Open days: calculated live and may change.",
+    "provisionalNote": "{{count}} day(s) in the period are not closed yet (provisional).",
+    "empty": "No data in the period.",
+    "exportCsv": "Export CSV",
+    "exportPdf": "Export PDF",
+    "period": {
+      "last7": "7 days",
+      "last30": "30 days",
+      "month": "This month",
+      "custom": "Range",
+      "range": "Period",
+      "tooLong": "The maximum period is {{max}} days."
+    },
+    "kpi": {
+      "occupancy": "Occupancy",
+      "adr": "ADR",
+      "revpar": "RevPAR",
+      "avgStay": "Average stay",
+      "nights": "{{value}} nights",
+      "roomRevenue": "Room revenue",
+      "otherRevenue": "Other revenue",
+      "noShows": "No-shows",
+      "cancellations": "Cancellations"
+    },
+    "daily": {
+      "title": "Daily occupancy",
+      "description": "One bar per day; faded ones are provisional."
+    },
+    "byRoomType": {
+      "title": "By room type"
+    },
+    "byChannel": {
+      "title": "By channel"
+    },
+    "channel": {
+      "WEB": "Web",
+      "PHONE": "Phone",
+      "WALK_IN": "Walk-in",
+      "OTA": "OTA",
+      "DIRECT": "Direct"
+    },
+    "columns": {
+      "roomType": "Type",
+      "nights": "Nights",
+      "revenue": "Revenue",
+      "channel": "Channel",
+      "reservations": "Reservations"
+    },
+    "payments": {
+      "title": "Payments by method",
+      "description": "Payments in the period by method and currency."
+    },
+    "forecast": {
+      "title": "30-day forecast",
+      "description": "Expected occupancy with current reservations."
+    },
+    "csv": {
+      "date": "Date",
+      "roomsAvailable": "Rooms available",
+      "roomsSold": "Rooms sold",
+      "occupancy": "Occupancy %",
+      "total": "Total"
+    },
+    "guests": {
+      "search": "Search guest",
+      "placeholder": "Email, phone or name",
+      "minChars": "Type at least {{count}} characters.",
+      "loading": "Searching…",
+      "none": "No results.",
+      "summary": "{{stays}} stay(s) · {{nights}} night(s) · {{total}} · last: {{last}}",
+      "balance": "balance {{amount}}"
+    },
+    "pdf": {
+      "title": "Reception report",
+      "kpis": "Indicators",
+      "byRoomType": "By room type",
+      "byChannel": "By channel",
+      "daily": "Daily series",
+      "provisionalNote": "* Open day (provisional)."
+    }
   }
 }

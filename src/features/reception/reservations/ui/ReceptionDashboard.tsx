@@ -15,6 +15,8 @@ import { useTranslation } from "react-i18next";
 import { dyn } from "@shared/i18n/dyn";
 import { useNavigate } from "react-router-dom";
 import { useCan } from "@entities/user";
+import BusinessDayBanner from "./BusinessDayBanner";
+import { useDayClosed } from "../model/useBusinessDay";
 import { useSuccessToast } from "@app/toast/useSuccessToast";
 import type { RootState } from "@app/store";
 import { KpiTile } from "@shared/ui/kpi-tile";
@@ -44,6 +46,8 @@ interface RowActionProps {
 
 function RowAction({ row, canManage, busy, onCheckIn, onCheckOut, onOpen }: RowActionProps) {
   const { t } = useTranslation("reception");
+  const dayClosed = useDayClosed();
+  const closedHint = dayClosed ? t("businessDay.disabledHint") : undefined;
   if (canManage && (row.status === "PENDING" || row.status === "CONFIRMED")) {
     return (
       <ITButton
@@ -51,7 +55,8 @@ function RowAction({ row, canManage, busy, onCheckIn, onCheckOut, onOpen }: RowA
         variant="filled"
         color="success"
         label={t("home.checkIn")}
-        disabled={busy}
+        disabled={busy || dayClosed}
+        title={closedHint}
         onClick={() => onCheckIn(row)}
       />
     );
@@ -63,7 +68,8 @@ function RowAction({ row, canManage, busy, onCheckIn, onCheckOut, onOpen }: RowA
         variant="outlined"
         color="primary"
         label={t("home.checkOut")}
-        disabled={busy}
+        disabled={busy || dayClosed}
+        title={closedHint}
         onClick={() => onCheckOut(row)}
       />
     );
@@ -189,6 +195,7 @@ export default function ReceptionDashboard({ walkInSignal = 0 }: DashboardProps)
 
   return (
     <ITFlex direction="column" gap={4}>
+      <BusinessDayBanner />
       {(error || actionError) && (
         <ITAlert variant="error" dismissible onDismiss={() => setActionError(null)}>
           {actionError ?? error}

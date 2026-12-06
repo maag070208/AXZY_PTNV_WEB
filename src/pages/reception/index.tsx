@@ -1,16 +1,19 @@
 import { useState } from "react";
 import { ITButton, ITFlex } from "@axzydev/axzy_ui_system";
-import { FaCalendarCheck, FaCashRegister, FaConciergeBell, FaHourglassHalf, FaLock, FaPlus, FaTags, FaWalking } from "react-icons/fa";
+import { FaCalendarCheck, FaChartBar, FaMoon, FaCashRegister, FaConciergeBell, FaHourglassHalf, FaLock, FaPlus, FaTags, FaWalking } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useCan } from "@entities/user";
 import { AppPage } from "@shared/ui/app-page";
 import { useGoBack } from "@shared/lib/useGoBack";
-import { downloadCashClosePdf, downloadReceiptPdf } from "@widgets/reports";
+import { downloadCashClosePdf, downloadNightAuditPdf, downloadReceiptPdf, downloadReceptionReportPdf } from "@widgets/reports";
 import {
   CashPanel,
   useCashSession,
   ReceptionDashboard,
+  useDayClosed,
+  NightAuditPanel,
+  ReportsPanel,
   ReservationDetailPanel,
   RatesAdminPanel,
   ReservationsPanel,
@@ -26,6 +29,7 @@ export function ReceptionHomePage() {
   const navigate = useNavigate();
   const goBack = useGoBack();
   const canManage = useCan("reception.manage");
+  const dayClosed = useDayClosed();
   const [walkInSignal, setWalkInSignal] = useState(0);
 
   return (
@@ -47,6 +51,8 @@ export function ReceptionHomePage() {
             color="success"
             icon={<FaWalking size={12} />}
             label={t("walkIn.button")}
+            disabled={dayClosed}
+            title={dayClosed ? t("businessDay.disabledHint") : undefined}
             onClick={() => setWalkInSignal((signal) => signal + 1)}
           />
         ) : undefined
@@ -63,6 +69,7 @@ export function ReceptionReservationsPage() {
   const navigate = useNavigate();
   const goBack = useGoBack();
   const canManage = useCan("reception.manage");
+  const dayClosed = useDayClosed();
   const [newSignal, setNewSignal] = useState(0);
   const [walkInSignal, setWalkInSignal] = useState(0);
 
@@ -87,6 +94,8 @@ export function ReceptionReservationsPage() {
               color="success"
               icon={<FaWalking size={12} />}
               label={t("walkIn.button")}
+            disabled={dayClosed}
+            title={dayClosed ? t("businessDay.disabledHint") : undefined}
               onClick={() => setWalkInSignal((signal) => signal + 1)}
             />
             <ITButton
@@ -267,6 +276,56 @@ export function ReceptionRatesPage() {
       }
     >
       <RatesAdminPanel tab={tab} onTabChange={changeTab} newSignal={newSignal} />
+    </AppPage>
+  );
+}
+
+/** Cierre del día (night audit): precheck, cierre con PDF, historial y reapertura. */
+export function ReceptionAuditPage() {
+  const { t } = useTranslation(["reception", "common"]);
+  const navigate = useNavigate();
+  const goBack = useGoBack();
+
+  return (
+    <AppPage
+      className={pageClass}
+      noPadding
+      title={t("audit.title")}
+      description={t("audit.description")}
+      icon={<FaMoon size={20} />}
+      breadcrumbs={[
+        { label: t("common:breadcrumbs.home"), onClick: () => navigate("/") },
+        { label: t("title"), onClick: () => navigate("/reception") },
+        { label: t("audit.title") },
+      ]}
+      backAction={() => goBack("/reception")}
+    >
+      <NightAuditPanel onDownloadPdf={downloadNightAuditPdf} />
+    </AppPage>
+  );
+}
+
+/** Reportes de Recepción (KPIs, PDF/CSV) e historial del huésped. */
+export function ReceptionReportsPage() {
+  const { t } = useTranslation(["reception", "common"]);
+  const navigate = useNavigate();
+  const goBack = useGoBack();
+
+  return (
+    <AppPage
+      className={pageClass}
+      noPadding
+      title={t("reports.title")}
+      description={t("reports.description")}
+      icon={<FaChartBar size={20} />}
+      breadcrumbs={[
+        { label: t("common:breadcrumbs.home"), onClick: () => navigate("/") },
+        { label: t("title"), onClick: () => navigate("/reception") },
+        { label: t("reports.title") },
+      ]}
+      backAction={() => goBack("/reception")}
+    >
+      <ReportsPanel onDownloadPdf={downloadReceptionReportPdf} />
     </AppPage>
   );
 }

@@ -17,9 +17,11 @@ import type {
 import type { OvertimePdfPayload } from "@entities/overtime";
 import type { PrePayroll, WeeklyAttendancePdfPayload } from "@entities/schedule";
 import type { ReportDoc } from "@shared/lib/reportDoc";
-import type { CashSessionSummary, ReceiptPdfPayload } from "@features/reception/reservations";
+import type { CashSessionSummary, KpiReport, NightAuditPdfPayload, ReceiptPdfPayload } from "@features/reception/reservations";
 import ReceiptPdf from "../ui/ReceiptPdf";
 import CashClosePdf from "../ui/CashClosePdf";
+import NightAuditPdf from "../ui/NightAuditPdf";
+import ReceptionReportPdf from "../ui/ReceptionReportPdf";
 import ReportPDF from "../ui/ReportPDF";
 import AssignedDevicesPdf from "../ui/AssignedDevicesPdf";
 import DevicePDF from "../ui/DevicePDF";
@@ -162,4 +164,16 @@ export const downloadReceiptPdf = async (payload: ReceiptPdfPayload): Promise<vo
 export const downloadCashClosePdf = async (session: CashSessionSummary): Promise<void> => {
   const blob = await pdf(createElement(CashClosePdf, { session }) as any).toBlob();
   saveAs(blob, `${fileName("cashClose")}_${session.folio}.pdf`);
+};
+
+/** Cierre del día: métricas, ingresos por tipo, cobros por método/moneda, cajas y pendientes. */
+export const downloadNightAuditPdf = async (payload: NightAuditPdfPayload): Promise<void> => {
+  const blob = await pdf(createElement(NightAuditPdf, payload) as any).toBlob();
+  saveAs(blob, `${fileName("nightAudit")}_${payload.detail.folio}.pdf`);
+};
+
+/** Reporte de Recepción del periodo (KPIs, serie diaria, tipos, canales y cobros). */
+export const downloadReceptionReportPdf = async (report: KpiReport): Promise<void> => {
+  const blob = await pdf(createElement(ReceptionReportPdf, { report }) as any).toBlob();
+  saveAs(blob, `${fileName("receptionReport")}_${report.from}_${report.to}.pdf`);
 };

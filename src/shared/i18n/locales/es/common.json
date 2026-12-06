@@ -129,7 +129,9 @@
     "linenSectionReports": "Reportes",
     "receptionCash": "Caja",
     "receptionWaitlist": "Lista de espera",
-    "receptionRates": "Tarifas y políticas"
+    "receptionRates": "Tarifas y políticas",
+    "receptionAudit": "Cierre del día",
+    "receptionReports": "Reportes"
   },
   "files": {
     "access": "accesos",
@@ -152,7 +154,9 @@
     "kitchenLedger": "kardex_cocina",
     "kitchenCostCenterSpending": "gasto_centro_costo",
     "receipt": "comprobante",
-    "cashClose": "corte_caja"
+    "cashClose": "corte_caja",
+    "nightAudit": "cierre_dia",
+    "receptionReport": "reporte_recepcion"
   },
   "errors": {
     "network": "Error de red o del servidor",

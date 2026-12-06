@@ -82,3 +82,6 @@ export const expectedCash = (session: CashSessionSummary) => ({
   mxn: round2(num(session.openingMxn) + num(session.totals.cashMxn) - num(session.totals.refundsCashMxn)),
   usd: round2(num(session.openingUsd) + num(session.totals.cashUsd) - num(session.totals.refundsCashUsd)),
 });
+
+/** Fracción 0..1 → porcentaje con un decimal (ocupación). */
+export const pct = (fraction: number): string => `${(fraction * 100).toFixed(1)}%`;

@@ -129,7 +129,9 @@
     "linenSectionReports": "Reports",
     "receptionCash": "Cash",
     "receptionWaitlist": "Waitlist",
-    "receptionRates": "Rates and policies"
+    "receptionRates": "Rates and policies",
+    "receptionAudit": "Night audit",
+    "receptionReports": "Reports"
   },
   "files": {
     "access": "access",
@@ -152,7 +154,9 @@
     "kitchenLedger": "kitchen_ledger",
     "kitchenCostCenterSpending": "cost_center_spending",
     "receipt": "receipt",
-    "cashClose": "cash_close"
+    "cashClose": "cash_close",
+    "nightAudit": "night_audit",
+    "receptionReport": "reception_report"
   },
   "errors": {
     "network": "Network or server error",
