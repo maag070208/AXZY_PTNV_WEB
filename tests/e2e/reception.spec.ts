@@ -1,7 +1,7 @@
 import { test, expect } from "./support/fixtures";
 import { E2E_PREFIX, newRunId, route } from "./support/env";
 import { waitForToast } from "./support/pages/components";
-import type { APIRequestContext } from "@playwright/test";
+import type { APIRequestContext, Locator } from "@playwright/test";
 
 /**
  * Recepción (`/reception`): tablero del día, alta de una reserva desde la
@@ -33,6 +33,16 @@ const day = (offset: number): string => {
 const displayDay = (iso: string): string => {
   const [year, month, dayOfMonth] = iso.split("-");
   return `${dayOfMonth}/${month}/${year}`;
+};
+
+/**
+ * Los montos (ITInputNumber) llegan precargados y se reformatean al enfocar: `fill` dejaba el cursor al
+ * final y anexaba ("1000" + "400"). Se escribe como un usuario: enfocar, seleccionar todo y teclear.
+ */
+const fillMoney = async (input: Locator, amount: string) => {
+  await input.click();
+  await input.press("ControlOrMeta+a");
+  await input.pressSequentially(amount);
 };
 
 const create = async (api: APIRequestContext, path: string, data: unknown) => {
@@ -228,23 +238,23 @@ test.describe("Recepción (pantalla)", () => {
     const labels = await roomSelect.locator("option").allTextContents();
     await roomSelect.selectOption({ label: labels.find((l) => l.includes(payRoomNumber))! });
     await page.getByText("Cobrar ahora").click();
-    await page.locator('input[name="walkInPaymentAmount"]').fill("400");
+    await fillMoney(page.locator('input[name="walkInPaymentAmount"]'), "400");
     await page.getByRole("button", { name: "Registrar walk-in" }).click();
     await waitForToast(page, "Walk-in registrado");
     await expect(page.getByRole("heading", { name: "Detalle de reserva", level: 1 })).toBeVisible({ timeout: 15_000 });
 
     // 3. Cuenta: saldo $600; cobro del resto (Idempotency-Key lo manda la pantalla).
-    await page.getByRole("button", { name: "Cuenta" }).click();
+    await page.getByRole("button", { name: "Cuenta", exact: true }).click();
     await expect(page.getByText("$600.00 MXN").first()).toBeVisible({ timeout: 15_000 });
     await page.getByRole("button", { name: "Cobrar", exact: true }).first().click();
-    await page.locator('input[name="paymentAmount"]').fill("600");
+    await fillMoney(page.locator('input[name="paymentAmount"]'), "600");
     await page.getByRole("button", { name: "Registrar cobro" }).click();
     await waitForToast(page, "Cobro registrado");
     await expect(page.getByText("$0.00 MXN").first()).toBeVisible({ timeout: 15_000 });
 
     // 4. Reembolso parcial de $100 (ADMIN tiene reception.refund): el saldo vuelve a $100.
     await page.getByRole("button", { name: "Reembolsar" }).first().click();
-    await page.locator('input[name="refundAmount"]').fill("100");
+    await fillMoney(page.locator('input[name="refundAmount"]'), "100");
     await page.locator('textarea[name="refundReason"]').fill("E2E reembolso parcial");
     await page.getByRole("button", { name: "Reembolsar" }).last().click();
     await waitForToast(page, "Reembolso registrado");
@@ -254,7 +264,7 @@ test.describe("Recepción (pantalla)", () => {
     await page.getByRole("button", { name: "Check-out", exact: true }).click();
     await expect(page.getByText(/saldo pendiente de/)).toBeVisible({ timeout: 15_000 });
     await page.getByRole("button", { name: "Cobrar", exact: true }).first().click();
-    await page.locator('input[name="paymentAmount"]').fill("100");
+    await fillMoney(page.locator('input[name="paymentAmount"]'), "100");
     await page.getByRole("button", { name: "Registrar cobro" }).click();
     await waitForToast(page, "Cobro registrado");
     await page.getByRole("button", { name: "Check-out", exact: true }).click();
@@ -367,10 +377,8 @@ test.describe("Recepción (pantalla)", () => {
   test("Fase 6: precheck con caja abierta bloquea, cierre del día (con no-shows), banner, acciones deshabilitadas y reapertura", async ({ page, ctxApi }) => {
     // Se asegura una caja abierta (si ya había, se reutiliza) para comprobar que bloquea el cierre.
     const current = await ctxApi.get("reception/cash-sessions/current");
-    let openedHere = false;
     if (!(await current.json())) {
       await create(ctxApi, "reception/cash-sessions/open", { usdRate: 17.5, openingMxn: 0, openingUsd: 0 });
-      openedHere = true;
     }
 
     // Toda prueba que cierre el día debe reabrirlo: este guard lo garantiza aunque falle algo.
@@ -389,19 +397,20 @@ test.describe("Recepción (pantalla)", () => {
       await expect(page.getByText("Cajas abiertas", { exact: false }).first()).toBeVisible({ timeout: 15_000 });
       await expect(page.getByRole("button", { name: "Cerrar día", exact: true })).toBeDisabled();
 
-      // 2. Se cierra la caja por API (sin movimientos: contado = fondo) y el precheck se despeja.
+      // 2. Se cierra la caja del usuario E2E por API (contado = esperado; puede venir de la Fase 2) y el precheck se despeja.
       const session = (await (await ctxApi.get("reception/cash-sessions/current")).json()) as {
         id: string;
         expectedMxn: number;
         expectedUsd: number;
       } | null;
-      if (session && openedHere) {
+      if (session) {
         const response = await ctxApi.post(`reception/cash-sessions/${session.id}/close`, {
           data: { countedMxn: session.expectedMxn ?? 0, countedUsd: session.expectedUsd ?? 0, differenceReason: null },
         });
         expect(response.status()).toBeLessThan(300);
       }
-      await page.goto(route("/reception/night-audit"));
+      // Rutas hash: un `goto` a la misma URL no recarga y el precheck seguiría en caché; se recarga.
+      await page.reload();
       await expect(page.getByRole("heading", { name: "Cierre del día", level: 1 })).toBeVisible();
       // Llegadas pendientes: se pasan a no-show al cerrar.
       const markNoShows = page.getByText("Marcar como no-show al cerrar", { exact: false });
