@@ -10,7 +10,7 @@ import {
   ITStack,
   ITText,
 } from "@axzydev/axzy_ui_system";
-import { FaBroom, FaCashRegister, FaDoorClosed, FaDoorOpen, FaKey, FaTag, FaUserCheck, FaUsers } from "react-icons/fa";
+import { FaBroom, FaCashRegister, FaDoorClosed, FaDoorOpen, FaHourglassHalf, FaKey, FaTag, FaUserCheck, FaUsers } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { dyn } from "@shared/i18n/dyn";
 import { useNavigate } from "react-router-dom";
@@ -21,14 +21,16 @@ import { KpiTile } from "@shared/ui/kpi-tile";
 import { PanelCard } from "@shared/ui/panel-card";
 import { receptionApi } from "../api/receptionApi";
 import { useReceptionDashboard } from "../model/useReceptionDashboard";
+import { useOccupancyForecast } from "../model/useOccupancyForecast";
 import type { ReservationRow } from "../model/types";
-import { errorCode, labelOf } from "../lib";
+import { errorCode, fmtDay, labelOf } from "../lib";
 import ReservationStatusChip from "./ReservationStatusChip";
 import CheckInDialog from "./CheckInDialog";
 import ExpressCheckInCard from "./ExpressCheckInCard";
 import HousekeepingPanel from "./HousekeepingPanel";
 import RoomsGridPanel from "./RoomsGridPanel";
 import WalkInDialog from "./WalkInDialog";
+import OccupancyForecastCard from "./OccupancyForecastCard";
 import { liveLabelKey, useReceptionLive } from "../model/useReceptionLive";
 
 interface RowActionProps {
@@ -142,6 +144,8 @@ export default function ReceptionDashboard({ walkInSignal = 0 }: DashboardProps)
   const notify = useSuccessToast();
   const canManage = useCan("reception.manage");
   const { data, error, reload } = useReceptionDashboard();
+  // Se vuelve a pedir cada vez que el tablero recarga (los cambios en vivo también).
+  const forecast = useOccupancyForecast(7, data);
   const userId = useSelector((s: RootState) => s.auth.user?.id);
 
   useReceptionLive((event) => {
@@ -219,6 +223,15 @@ export default function ReceptionDashboard({ walkInSignal = 0 }: DashboardProps)
         )}
       </ITFlex>
 
+      {data.occupancyAlert && (
+        <ITAlert variant="warning">
+          {t("home.occupancyAlert", {
+            date: fmtDay(data.occupancyAlert.date),
+            percent: Math.round(data.occupancyAlert.percent),
+          })}
+        </ITAlert>
+      )}
+
       <ITGrid container columns={12} spacing={3}>
         <ITGrid item xs={6} md={3}>
           <KpiTile
@@ -291,7 +304,19 @@ export default function ReceptionDashboard({ walkInSignal = 0 }: DashboardProps)
             hint={t("home.kpi.cleaningHint")}
           />
         </ITGrid>
+        <ITGrid item xs={6} md={3}>
+          <KpiTile
+            label={t("home.kpi.waitlist")}
+            value={data.waitlist?.waiting ?? 0}
+            icon={<FaHourglassHalf size={12} />}
+            tone={(data.waitlist?.waiting ?? 0) + (data.waitlist?.offered ?? 0) === 0 ? "neutral" : "amber"}
+            hint={t("home.kpi.waitlistHint", { offered: data.waitlist?.offered ?? 0 })}
+            onClick={() => navigate("/reception/waitlist")}
+          />
+        </ITGrid>
       </ITGrid>
+
+      {forecast && forecast.days.length > 0 && <OccupancyForecastCard forecast={forecast} />}
 
       <ExpressCheckInCard canManage={canManage} onDone={reload} onOpen={openReservation} />
 

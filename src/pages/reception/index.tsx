@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ITButton, ITFlex } from "@axzydev/axzy_ui_system";
-import { FaCalendarCheck, FaCashRegister, FaConciergeBell, FaLock, FaPlus, FaWalking } from "react-icons/fa";
+import { FaCalendarCheck, FaCashRegister, FaConciergeBell, FaHourglassHalf, FaLock, FaPlus, FaTags, FaWalking } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useCan } from "@entities/user";
@@ -12,7 +12,10 @@ import {
   useCashSession,
   ReceptionDashboard,
   ReservationDetailPanel,
+  RatesAdminPanel,
   ReservationsPanel,
+  WaitlistPanel,
+  type RatesAdminTab,
 } from "@features/reception/reservations";
 
 const pageClass = "m-0! p-0! px-8! min-w-full! pb-12!";
@@ -179,6 +182,91 @@ export function ReceptionCashPage() {
         onChanged={reload}
         onDownloadPdf={downloadCashClosePdf}
       />
+    </AppPage>
+  );
+}
+
+/** Lista de espera por tipo y fechas, con alta y cancelación. */
+export function ReceptionWaitlistPage() {
+  const { t } = useTranslation(["reception", "common"]);
+  const navigate = useNavigate();
+  const goBack = useGoBack();
+  const canManage = useCan("reception.manage");
+  const [newSignal, setNewSignal] = useState(0);
+
+  return (
+    <AppPage
+      className={pageClass}
+      noPadding
+      title={t("waitlist.title")}
+      description={t("waitlist.description")}
+      icon={<FaHourglassHalf size={20} />}
+      breadcrumbs={[
+        { label: t("common:breadcrumbs.home"), onClick: () => navigate("/") },
+        { label: t("title"), onClick: () => navigate("/reception") },
+        { label: t("waitlist.title") },
+      ]}
+      backAction={() => goBack("/reception")}
+      actions={
+        canManage ? (
+          <ITButton
+            variant="filled"
+            color="primary"
+            icon={<FaPlus size={12} />}
+            label={t("waitlist.new")}
+            onClick={() => setNewSignal((signal) => signal + 1)}
+          />
+        ) : undefined
+      }
+    >
+      <WaitlistPanel
+        newSignal={newSignal}
+        canManage={canManage}
+        onOpenReservation={(id) => navigate(`/reception/reservations/${id}`)}
+      />
+    </AppPage>
+  );
+}
+
+/** Tarifas, paquetes, políticas de cancelación, cupos y ajustes en pestañas. */
+export function ReceptionRatesPage() {
+  const { t } = useTranslation(["reception", "common"]);
+  const navigate = useNavigate();
+  const goBack = useGoBack();
+  const [tab, setTab] = useState<RatesAdminTab>("rates");
+  const [newSignal, setNewSignal] = useState(0);
+
+  const changeTab = (next: RatesAdminTab) => {
+    setTab(next);
+    setNewSignal(0);
+  };
+
+  return (
+    <AppPage
+      className={pageClass}
+      noPadding
+      title={t("admin.title")}
+      description={t("admin.description")}
+      icon={<FaTags size={20} />}
+      breadcrumbs={[
+        { label: t("common:breadcrumbs.home"), onClick: () => navigate("/") },
+        { label: t("title"), onClick: () => navigate("/reception") },
+        { label: t("admin.title") },
+      ]}
+      backAction={() => goBack("/reception")}
+      actions={
+        tab !== "settings" ? (
+          <ITButton
+            variant="filled"
+            color="primary"
+            icon={<FaPlus size={12} />}
+            label={t(`admin.new.${tab}`)}
+            onClick={() => setNewSignal((signal) => signal + 1)}
+          />
+        ) : undefined
+      }
+    >
+      <RatesAdminPanel tab={tab} onTabChange={changeTab} newSignal={newSignal} />
     </AppPage>
   );
 }

@@ -17,7 +17,9 @@
       "cleaningRooms": "En limpieza",
       "cleaningHint": "por liberar",
       "balanceDue": "Con saldo",
-      "balanceDueHint": "en casa por cobrar"
+      "balanceDueHint": "en casa por cobrar",
+      "waitlist": "Lista de espera",
+      "waitlistHint": "{{offered}} ofrecidas"
     },
     "arrivals": "Llegadas de hoy",
     "arrivalsDescription": "Reservas con llegada hoy y su check-in.",
@@ -38,7 +40,8 @@
     "cash": {
       "open": "Caja {{folio}} · TC {{rate}}",
       "none": "Sin caja abierta"
-    }
+    },
+    "occupancyAlert": "Alta ocupación: el {{date}} se llega al {{percent}}% de las habitaciones vendibles."
   },
   "status": {
     "PENDING": "Pendiente",
@@ -157,7 +160,12 @@
     "noShowAt": "No-show registrado",
     "noShowReason": "Motivo del no-show",
     "balanceDue": "No se puede hacer el check-out: la cuenta tiene un saldo pendiente de {{amount}}.",
-    "balanceDueShort": "La reserva tiene saldo pendiente: ábrela para cobrar antes del check-out."
+    "balanceDueShort": "La reserva tiene saldo pendiente: ábrela para cobrar antes del check-out.",
+    "ratePlan": "Tarifa aplicada",
+    "package": "Paquete",
+    "pricing": "Precio y política",
+    "pricingNights": "Desglose por noche",
+    "policy": "Política de cancelación"
   },
   "live": {
     "badge": "En vivo",
@@ -175,7 +183,8 @@
     "paymentRecorded": "Cobro registrado · {{folio}}",
     "paymentRefunded": "Reembolso registrado · {{folio}}",
     "chargeAdded": "Cargo agregado · {{folio}}",
-    "chargeVoided": "Cargo anulado · {{folio}}"
+    "chargeVoided": "Cargo anulado · {{folio}}",
+    "waitlistOffered": "Lista de espera: se ofreció una habitación · {{folio}}"
   },
   "tabs": {
     "summary": "Resumen",
@@ -229,7 +238,8 @@
       "CHARGE_VOIDED": "Cargo anulado",
       "PAYMENT_RECORDED": "Cobro registrado",
       "PAYMENT_REFUNDED": "Cobro reembolsado",
-      "TAX_PROFILE_UPDATED": "Datos fiscales actualizados"
+      "TAX_PROFILE_UPDATED": "Datos fiscales actualizados",
+      "WAITLIST_OFFERED": "Oferta de lista de espera"
     },
     "detail": {
       "rooms": "Habitación {{from}} → {{to}}",
@@ -421,7 +431,8 @@
       "MINIBAR": "Minibar",
       "ROOM_SERVICE": "Servicio a cuarto",
       "EXTRA": "Extra",
-      "DISCOUNT": "Descuento"
+      "DISCOUNT": "Descuento",
+      "CANCELLATION": "Penalización por cancelación"
     },
     "validation": {
       "description": "Escribe la descripción del cargo.",
@@ -549,6 +560,186 @@
       "difference": "Diferencia {{currency}}",
       "cashier": "Cajero",
       "supervisor": "Supervisor"
+    }
+  },
+  "quote": {
+    "loading": "Consultando disponibilidad…",
+    "error": "No se pudo consultar la disponibilidad; puedes usar tarifa manual.",
+    "soldOut": "Agotado.",
+    "soldOutNight": "No hay disponibilidad la noche del {{date}}.",
+    "addToWaitlist": "Agregar a lista de espera",
+    "soldOutBlock": "El tipo está agotado para esas fechas: agrégalo a la lista de espera o cambia fechas o tipo.",
+    "title": "Tarifas y paquetes disponibles",
+    "minNightsNotMet": "No cumple el mínimo de noches de esta tarifa.",
+    "breakdown": "Desglose por noche",
+    "package": "Paquete",
+    "includes": "Incluye: {{includes}}",
+    "manual": "Tarifa manual",
+    "manualHint": "Captura tú la tarifa por noche."
+  },
+  "policyText": {
+    "none": "Sin política de cancelación: la penalización y el reembolso se manejan a mano.",
+    "nonRefundable": "No reembolsable: al cancelar se cobran {{nights}} noche(s).",
+    "window": "Cancelación gratis hasta {{hours}} h antes de la llegada, con reembolso del {{percent}}% de lo pagado.",
+    "late": "Después se cobran {{nights}} noche(s).",
+    "noShow": "Si no se presenta (no-show) se cobran {{nights}} noche(s)."
+  },
+  "cancelQuote": {
+    "loading": "Calculando la política…",
+    "within": "Dentro de la ventana gratuita",
+    "outside": "Fuera de la ventana gratuita",
+    "penalty": "Penalización que se cargará",
+    "refund": "Reembolso sugerido",
+    "refundManual": "El reembolso no es automático: se hace desde la cuenta de la reserva.",
+    "noPolicy": "Esta reserva no tiene política: no se calcula penalización ni reembolso automático.",
+    "goRefund": "Ir a Cuenta para reembolsar"
+  },
+  "forecast": {
+    "title": "Ocupación próximos 7 días",
+    "description": "En rojo, los días que pasan el {{threshold}}% de ocupación.",
+    "tooltip": "{{sold}} de {{capacity}} habitaciones vendidas"
+  },
+  "waitlist": {
+    "title": "Lista de espera",
+    "description": "Huéspedes que esperan un tipo de habitación agotado; al liberarse se les ofrece automáticamente.",
+    "new": "Agregar a la lista",
+    "newTitle": "Agregar a lista de espera",
+    "newSubtitle": "Tipo, fechas y datos de contacto del huésped.",
+    "save": "Agregar",
+    "saved": "Agregado a la lista de espera",
+    "cancel": "Cancelar",
+    "cancelTitle": "Cancelar entrada",
+    "cancelMessage": "Se quitará a {{guest}} de la lista de espera.",
+    "cancelDone": "Entrada cancelada",
+    "createdAt": "Registrada",
+    "offerUntil": "Oferta hasta {{date}}",
+    "openReservation": "Ver reserva",
+    "status": {
+      "WAITING": "En espera",
+      "OFFERED": "Ofrecida",
+      "BOOKED": "Reservada",
+      "EXPIRED": "Vencida",
+      "CANCELLED": "Cancelada"
+    },
+    "validation": {
+      "roomType": "Elige el tipo de habitación."
+    }
+  },
+  "admin": {
+    "title": "Tarifas y políticas",
+    "description": "Tarifas, paquetes, políticas de cancelación, cupos y ajustes de Recepción.",
+    "tabs": {
+      "rates": "Tarifas",
+      "packages": "Paquetes",
+      "policies": "Políticas",
+      "quotas": "Cupos",
+      "settings": "Ajustes"
+    },
+    "new": {
+      "rates": "Nueva tarifa",
+      "packages": "Nuevo paquete",
+      "policies": "Nueva política",
+      "quotas": "Nuevo cupo"
+    }
+  },
+  "rates": {
+    "title": "Tarifas",
+    "description": "Precio por noche de cada tipo de habitación en un rango de fechas.",
+    "newTitle": "Nueva tarifa",
+    "editTitle": "Editar tarifa",
+    "subtitle": "Vigencia por noche; la de fin de semana aplica a viernes y sábado.",
+    "name": "Nombre",
+    "nightly": "Tarifa por noche",
+    "weekend": "Tarifa fin de semana",
+    "minNights": "Mín. noches",
+    "priority": "Prioridad",
+    "start": "Desde",
+    "end": "Hasta",
+    "validity": "Vigencia",
+    "policy": "Política de cancelación",
+    "noPolicy": "Sin política",
+    "status": "Estado",
+    "active": "Activa",
+    "activeLabel": "Activa",
+    "inactiveLabel": "Inactiva",
+    "save": "Guardar tarifa",
+    "saved": "Tarifa guardada",
+    "validation": {
+      "name": "Escribe el nombre.",
+      "amount": "Captura un monto mayor a cero.",
+      "range": "El rango de fechas no es válido: la fecha final no puede ser anterior a la inicial.",
+      "minNights": "El mínimo de noches debe ser al menos 1."
+    }
+  },
+  "packages": {
+    "title": "Paquetes",
+    "description": "Precio total por una cantidad fija de noches.",
+    "newTitle": "Nuevo paquete",
+    "editTitle": "Editar paquete",
+    "subtitle": "El precio es el total de la estancia; las llegadas válidas van en un rango.",
+    "price": "Precio total",
+    "nights": "Noches",
+    "arrivalFrom": "Llegadas desde",
+    "arrivalTo": "Llegadas hasta",
+    "arrivals": "Llegadas válidas",
+    "includes": "Incluye",
+    "descriptionLabel": "Descripción",
+    "save": "Guardar paquete",
+    "saved": "Paquete guardado",
+    "validation": {
+      "nights": "Las noches deben ser al menos 1."
+    }
+  },
+  "policies": {
+    "title": "Políticas de cancelación",
+    "description": "Reglas de penalización y reembolso; se fotografían en la reserva al crearla.",
+    "newTitle": "Nueva política",
+    "editTitle": "Editar política",
+    "subtitle": "Los cambios no afectan reservas ya creadas.",
+    "empty": "Todavía no hay políticas. Sin política, la cancelación y el no-show no cobran nada de forma automática.",
+    "nonRefundable": "No reembolsable (sin ventana gratuita)",
+    "freeHours": "Horas de cancelación gratis antes de la llegada",
+    "refundPercent": "Reembolso dentro de la ventana (%)",
+    "penaltyNights": "Noches de penalización fuera de ventana",
+    "noShowNights": "Noches por no-show",
+    "preview": "Así se aplicará",
+    "save": "Guardar política",
+    "saved": "Política guardada",
+    "validation": {
+      "percent": "El reembolso debe estar entre 0 y 100.",
+      "hours": "Las horas no pueden ser negativas.",
+      "nights": "Las noches no pueden ser negativas."
+    }
+  },
+  "quotas": {
+    "title": "Cupos por tipo",
+    "description": "Tope de habitaciones vendibles de un tipo en un rango de noches; si se traslapan, manda el menor.",
+    "newTitle": "Nuevo cupo",
+    "editTitle": "Editar cupo",
+    "subtitle": "Limita cuántas habitaciones del tipo se pueden vender cada noche.",
+    "empty": "No hay cupos definidos.",
+    "rooms": "máx. {{count}} habitaciones",
+    "maxRooms": "Máx. habitaciones",
+    "delete": "Eliminar",
+    "deleteTitle": "Eliminar cupo",
+    "deleteMessage": "El cupo se elimina por completo; el tipo vuelve a venderse con todas sus habitaciones.",
+    "deleted": "Cupo eliminado",
+    "save": "Guardar cupo",
+    "saved": "Cupo guardado",
+    "validation": {
+      "maxRooms": "Captura el máximo de habitaciones."
+    }
+  },
+  "settings": {
+    "title": "Ajustes de Recepción",
+    "description": "Umbrales y tiempos que usan el tablero y la lista de espera.",
+    "occupancyPercent": "Alerta de ocupación (%)",
+    "holdMinutes": "Minutos de apartado de la lista de espera",
+    "save": "Guardar ajustes",
+    "saved": "Ajustes guardados",
+    "validation": {
+      "percent": "El umbral debe estar entre 1 y 100.",
+      "minutes": "Los minutos deben estar entre 1 y 120."
     }
   }
 }

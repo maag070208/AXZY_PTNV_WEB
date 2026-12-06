@@ -8,3 +8,5 @@ export { receptionApi } from "./api/receptionApi";
 export * from "./model/types";
 export { default as CashPanel } from "./ui/CashPanel";
 export { useCashSession } from "./model/useCashSession";
+export { default as RatesAdminPanel, type RatesAdminTab } from "./ui/RatesAdminPanel";
+export { default as WaitlistPanel } from "./ui/WaitlistPanel";

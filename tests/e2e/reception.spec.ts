@@ -271,4 +271,97 @@ test.describe("Recepción (pantalla)", () => {
     await page.getByRole("button", { name: "Cerrar caja" }).last().click();
     await waitForToast(page, "Caja cerrada");
   });
+  test("Fase 4: tarifas y políticas, cotización en el alta, cancelación con política, agotado y lista de espera", async ({ page, ctxApi }) => {
+    // Tipo propio con una sola habitación, para no interferir con el resto de los casos.
+    const kit = await create(ctxApi, "hotel/kits", { name: `${PREFIX} F4 KIT` });
+    const building = await create(ctxApi, "hotel/zones", { name: `${PREFIX} F4 EDIFICIO`, kind: "BUILDING" });
+    const zone = await create(ctxApi, "hotel/zones", { name: `${PREFIX} F4 ZONA`, kind: "FLOOR", parentId: building.id });
+    const type = await create(ctxApi, "hotel/room-types", { name: `${PREFIX} F4 TIPO`, capacity: 2, kitId: kit.id });
+    await create(ctxApi, "hotel/rooms", {
+      zoneId: zone.id,
+      typeId: type.id,
+      number: `E4-${RUN_ID.slice(0, 8)}`,
+      status: "AVAILABLE",
+    });
+    const policy = await create(ctxApi, "reception/policies", {
+      name: `${PREFIX} POLÍTICA`,
+      freeCancellationHours: 48,
+      refundPercent: 100,
+      penaltyNights: 1,
+      noShowNights: 1,
+    });
+    const rateName = `${PREFIX} TARIFA`;
+    await create(ctxApi, "reception/rates", {
+      name: rateName,
+      roomTypeId: type.id,
+      currency: "MXN",
+      nightlyRate: 1000,
+      weekendRate: 1500,
+      startDate: day(-1),
+      endDate: day(120),
+      minNights: 1,
+      priority: 0,
+      cancellationPolicyId: policy.id,
+    });
+    // Cupo en cero: el tipo queda agotado en esas noches.
+    await create(ctxApi, "reception/quotas", { roomTypeId: type.id, startDate: day(60), endDate: day(70), maxRooms: 0 });
+
+    const pickType = async () => {
+      const select = page.locator('select[name="reservationRoomType"]');
+      const labels = await select.locator("option").allTextContents();
+      const label = labels.find((item) => item.includes(type.name));
+      expect(label, "el tipo de la Fase 4 debe aparecer en el alta").toBeTruthy();
+      await select.selectOption({ label: label! });
+    };
+
+    // 1. Administración: pestañas y lo sembrado por API.
+    await page.goto(route("/reception/rates"));
+    await expect(page.getByRole("heading", { name: "Tarifas y políticas", level: 1 })).toBeVisible();
+    await expect(page.getByText(rateName, { exact: false }).first()).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Políticas", exact: true }).click();
+    await expect(page.getByText(`${PREFIX} POLÍTICA`, { exact: false }).first()).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Cupos", exact: true }).click();
+    await expect(page.getByText("máx. 0 habitaciones", { exact: false }).first()).toBeVisible({ timeout: 15_000 });
+
+    // 2. Alta con cotización: la tarjeta de la tarifa aparece y la reserva guarda su precio.
+    const guest = `${PREFIX} F4 Huésped`;
+    await page.goto(route("/reception/reservations"));
+    await page.getByRole("button", { name: "Nueva reserva" }).click();
+    await page.locator('input[name="reservationGuest"]').fill(guest);
+    await page.locator('input[name="reservationArrival"]').fill(displayDay(day(30)));
+    await page.locator('input[name="reservationDeparture"]').fill(displayDay(day(32)));
+    await pickType();
+    await expect(page.locator('button[name="reservationQuoteRate"]').filter({ hasText: rateName })).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Guardar reserva" }).click();
+    await waitForToast(page, "Reserva guardada");
+
+    // 3. Detalle con tarifa aplicada; cancelar muestra política, penalización y reembolso sugerido.
+    await page.locator("table tbody tr").filter({ hasText: guest }).click();
+    await expect(page.getByRole("heading", { name: "Detalle de reserva", level: 1 })).toBeVisible();
+    await expect(page.getByText("Precio y política", { exact: true })).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Cancelar", exact: true }).click();
+    await expect(page.getByTestId("cancel-penalty")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("cancel-refund")).toBeVisible();
+    await page.getByRole("button", { name: "Cancelar reserva" }).click();
+    await waitForToast(page, "Reserva cancelada");
+
+    // 4. Noches con cupo cero: «Agotado» y alta en la lista de espera con los datos precargados.
+    const waiting = `${PREFIX} F4 Espera`;
+    await page.goto(route("/reception/reservations"));
+    await page.getByRole("button", { name: "Nueva reserva" }).click();
+    await page.locator('input[name="reservationGuest"]').fill(waiting);
+    await page.locator('input[name="reservationArrival"]').fill(displayDay(day(61)));
+    await page.locator('input[name="reservationDeparture"]').fill(displayDay(day(63)));
+    await pickType();
+    await expect(page.getByText("Agotado.", { exact: false })).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Agregar a lista de espera" }).click();
+    await expect(page.locator('input[name="waitlistGuest"]')).toHaveValue(waiting);
+    await page.getByRole("button", { name: "Agregar", exact: true }).click();
+    await waitForToast(page, "Agregado a la lista de espera");
+
+    await page.goto(route("/reception/waitlist"));
+    await expect(page.getByRole("heading", { name: "Lista de espera", level: 1 })).toBeVisible();
+    await expect(page.locator("table tbody tr").filter({ hasText: waiting })).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("table tbody tr").filter({ hasText: waiting }).getByText("En espera")).toBeVisible();
+  });
 });

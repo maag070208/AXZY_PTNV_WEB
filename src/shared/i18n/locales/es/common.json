@@ -127,7 +127,9 @@
     "linenSectionPurchases": "Compras",
     "linenSectionCatalogs": "Catálogos",
     "linenSectionReports": "Reportes",
-    "receptionCash": "Caja"
+    "receptionCash": "Caja",
+    "receptionWaitlist": "Lista de espera",
+    "receptionRates": "Tarifas y políticas"
   },
   "files": {
     "access": "accesos",

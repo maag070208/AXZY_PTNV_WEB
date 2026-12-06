@@ -30,7 +30,6 @@ import { useSelector } from "react-redux";
 import { useCan } from "@entities/user";
 import type { RootState } from "@app/store";
 import { useSuccessToast } from "@app/toast/useSuccessToast";
-import { ConfirmDialog } from "@shared/ui/confirm-dialog";
 import { PanelCard } from "@shared/ui/panel-card";
 import { TabBar, type TabBarItem } from "@shared/ui/tab-bar";
 import { receptionApi } from "../api/receptionApi";
@@ -51,6 +50,8 @@ import PassDialog from "./PassDialog";
 import AccountTab from "./AccountTab";
 import PaymentDialog from "./PaymentDialog";
 import EarlyCheckInDialog from "./EarlyCheckInDialog";
+import CancelDialog from "./CancelDialog";
+import PolicyLine from "./PolicyLine";
 
 type DetailTab = "summary" | "account" | "guests" | "history";
 
@@ -170,22 +171,6 @@ export default function ReservationDetailPanel({ onDownloadReceipt }: PanelProps
     try {
       await receptionApi.earlyCheckIn(data.id, false);
       notify(t("earlyCheckIn.cleared"));
-      reload();
-    } catch (err) {
-      setActionError((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const cancel = async () => {
-    if (!data) return;
-    setBusy(true);
-    setActionError(null);
-    try {
-      await receptionApi.cancel(data.id, null);
-      notify(t("detail.cancelDone"));
-      setCancelOpen(false);
       reload();
     } catch (err) {
       setActionError((err as Error).message);
@@ -451,6 +436,8 @@ export default function ReservationDetailPanel({ onDownloadReceipt }: PanelProps
                 label={t("detail.roomType")}
                 value={data.roomType?.name ?? t("detail.noRoomType")}
               />
+              {data.rate && <InfoRow label={t("detail.ratePlan")} value={data.rate.name} />}
+              {data.package && <InfoRow label={t("detail.package")} value={data.package.name} />}
               <InfoRow label={t("detail.rate")} value={moneyIn(data.nightlyRate, currency)} />
               <InfoRow label={t("detail.total")} value={moneyIn(data.totalAmount, currency)} />
               {account && <InfoRow label={t("account.balance")} value={moneyIn(account.totals.balance, currency)} />}
@@ -467,6 +454,34 @@ export default function ReservationDetailPanel({ onDownloadReceipt }: PanelProps
             </ITStack>
           </PanelCard>
         </ITGrid>
+
+        {((data.pricing?.nights?.length ?? 0) > 0 || data.cancellationPolicy) && (
+          <ITGrid item xs={12}>
+            <PanelCard title={t("detail.pricing")}>
+              <ITStack spacing={2}>
+                {(data.pricing?.nights?.length ?? 0) > 0 && (
+                  <ITStack spacing={0.5}>
+                    <ITText muted className="!text-[11.5px]">
+                      {t("detail.pricingNights")}
+                    </ITText>
+                    {data.pricing?.nights?.map((night) => (
+                      <ITFlex key={night.date} justify="between" gap={2} className="max-w-xs">
+                        <ITText className="!text-[12px] tabular-nums">{fmtDay(night.date)}</ITText>
+                        <ITText className="!text-[12px] font-semibold tabular-nums">{moneyIn(night.amount, currency)}</ITText>
+                      </ITFlex>
+                    ))}
+                  </ITStack>
+                )}
+                <ITStack spacing={0.5}>
+                  <ITText muted className="!text-[11.5px]">
+                    {t("detail.policy")}
+                  </ITText>
+                  <PolicyLine policy={data.cancellationPolicy} />
+                </ITStack>
+              </ITStack>
+            </PanelCard>
+          </ITGrid>
+        )}
       </ITGrid>
       )}
 
@@ -556,16 +571,21 @@ export default function ReservationDetailPanel({ onDownloadReceipt }: PanelProps
         onChanged={reload}
       />
 
-      <ConfirmDialog
-        isOpen={cancelOpen}
+      <CancelDialog
+        open={cancelOpen}
+        reservationId={data.id}
+        folio={data.folio}
+        hasPayments={(account?.totals.paid ?? 0) - (account?.totals.refunded ?? 0) > 0}
         onClose={() => setCancelOpen(false)}
-        onConfirm={() => void cancel()}
-        title={t("detail.cancelTitle")}
-        message={t("detail.cancelMessage", { folio: data.folio })}
-        confirmLabel={t("detail.cancelConfirm")}
-        cancelLabel={t("detail.keep")}
-        variant="danger"
-        loading={busy}
+        onDone={(goRefund) => {
+          setCancelOpen(false);
+          if (goRefund) setTab("account");
+          reload();
+        }}
+        onGoRefund={() => {
+          setCancelOpen(false);
+          setTab("account");
+        }}
       />
     </ITFlex>
   );

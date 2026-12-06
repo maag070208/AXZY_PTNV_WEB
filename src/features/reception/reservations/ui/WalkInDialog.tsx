@@ -21,9 +21,12 @@ import { DialogFooter } from "@shared/ui/dialog-footer";
 import { parseLocalDay, toDayString } from "@shared/utils/dates";
 import { receptionApi } from "../api/receptionApi";
 import { useAvailableRooms } from "../model/useAvailableRooms";
+import { useQuote } from "../model/useQuote";
 import { newId } from "@shared/lib/newId";
 import { CURRENCIES, type Currency, type ReservationDetail } from "../model/types";
 import PaymentFields, { type PaymentDraft } from "./PaymentFields";
+import { resolveChoice, resolvedTotal } from "../model/quoteChoice";
+import QuotePicker from "./QuotePicker";
 import { moneyIn, labelOf, nightsBetween, shiftDay, todayStr } from "../lib";
 
 interface CompanionDraft {
@@ -43,6 +46,8 @@ interface FormState {
   roomId: string;
   nightlyRate: number | null;
   currency: Currency;
+  /** Elección de precio: "" = automática (primera tarifa), "manual", "rate:ID" o "package:ID". */
+  choice: string;
   notes: string;
   companions: CompanionDraft[];
 }
@@ -58,6 +63,7 @@ const emptyForm = (): FormState => ({
   roomId: "",
   nightlyRate: null,
   currency: "MXN",
+  choice: "",
   notes: "",
   companions: [],
 });
@@ -112,7 +118,24 @@ export default function WalkInDialog({ open, onClose, onCreated }: Props) {
     setForm((current) => ({ ...current, [key]: value }));
 
   const maxCompanions = Math.max(0, (form.adults ?? 0) + (form.children ?? 0) - 1);
-  const total = nights > 0 ? nights * (form.nightlyRate ?? 0) : 0;
+  const roomTypeId = rooms.find((room) => room.id === form.roomId)?.type.id ?? "";
+  const { quote, loading: quoteLoading, error: quoteError } = useQuote(
+    open && roomTypeId && nights > 0 && nights <= 60
+      ? {
+          roomTypeId,
+          arrivalDate: today,
+          departureDate: form.departureDate,
+          adults: form.adults ?? 1,
+          children: form.children ?? 0,
+        }
+      : null
+  );
+  const resolved = resolveChoice(quote, form.choice);
+  const priced = resolvedTotal(resolved);
+  const manual = resolved.kind === "manual";
+  // Con tarifa o paquete la moneda y el total vienen de la cotización.
+  const currency: Currency = priced?.currency ?? form.currency;
+  const total = priced ? priced.total : nights > 0 ? nights * (form.nightlyRate ?? 0) : 0;
 
   const updateCompanion = (index: number, patch: Partial<CompanionDraft>) =>
     setForm((current) => ({
@@ -130,7 +153,9 @@ export default function WalkInDialog({ open, onClose, onCreated }: Props) {
           ? t("form.validation.adults")
           : !form.roomId
             ? t("walkIn.validation.room")
-            : form.companions.length > maxCompanions
+            : quote && !quote.available
+              ? t("quote.soldOutBlock")
+              : form.companions.length > maxCompanions
               ? t("walkIn.validation.companions", { max: maxCompanions })
               : form.companions.some((item) => !item.fullName.trim())
                 ? t("guests.validation.name")
@@ -153,9 +178,12 @@ export default function WalkInDialog({ open, onClose, onCreated }: Props) {
         children: form.children ?? 0,
         departureDate: form.departureDate,
         roomId: form.roomId,
-        nightlyRate: form.nightlyRate ?? 0,
+        ...(resolved.kind === "rate"
+          ? { rateId: resolved.rate.rateId }
+          : resolved.kind === "package"
+            ? { packageId: resolved.pkg.packageId }
+            : { nightlyRate: form.nightlyRate ?? 0, currency: form.currency }),
         notes: form.notes.trim() || null,
-        currency: form.currency,
         companions: form.companions.map((item) => ({
           fullName: item.fullName.trim(),
           document: item.document.trim() || null,
@@ -287,30 +315,34 @@ export default function WalkInDialog({ open, onClose, onCreated }: Props) {
             </ITText>
           )}
         </ITGrid>
-        <ITGrid item xs={6} md={2}>
-          <ITSelect
-            name="walkInCurrency"
-            label={t("form.currency")}
-            value={form.currency}
-            onChange={(event) => {
-              const currency = event.target.value as Currency;
-              setField("currency", currency);
-              if (!payNow) setPayment((current) => ({ ...current, currency }));
-            }}
-            options={CURRENCIES.map((currency) => ({ value: currency, label: currency }))}
-          />
-        </ITGrid>
-        <ITGrid item xs={6} md={2}>
-          <ITInputNumber
-            name="walkInRate"
-            label={t("form.nightlyRate")}
-            decimals={2}
-            min={0}
-            prefix="$"
-            value={form.nightlyRate}
-            onChange={(value) => setField("nightlyRate", value ?? null)}
-          />
-        </ITGrid>
+        {manual && (
+          <>
+            <ITGrid item xs={6} md={2}>
+              <ITSelect
+                name="walkInCurrency"
+                label={t("form.currency")}
+                value={form.currency}
+                onChange={(event) => {
+                  const next = event.target.value as Currency;
+                  setField("currency", next);
+                  if (!payNow) setPayment((current) => ({ ...current, currency: next }));
+                }}
+                options={CURRENCIES.map((item) => ({ value: item, label: item }))}
+              />
+            </ITGrid>
+            <ITGrid item xs={6} md={2}>
+              <ITInputNumber
+                name="walkInRate"
+                label={t("form.nightlyRate")}
+                decimals={2}
+                min={0}
+                prefix="$"
+                value={form.nightlyRate}
+                onChange={(value) => setField("nightlyRate", value ?? null)}
+              />
+            </ITGrid>
+          </>
+        )}
 
         <ITGrid item xs={12}>
           <ITTextarea
@@ -322,6 +354,15 @@ export default function WalkInDialog({ open, onClose, onCreated }: Props) {
           />
         </ITGrid>
       </ITGrid>
+
+      <QuotePicker
+        prefix="walkInQuote"
+        quote={quote}
+        loading={quoteLoading}
+        error={quoteError}
+        choice={form.choice}
+        onChoose={(choice) => setField("choice", choice)}
+      />
 
       <ITFlex align="center" justify="between" gap={2} className="mt-4">
         <ITText className="!text-[12.5px] font-semibold text-slate-700">{t("walkIn.companions")}</ITText>
@@ -371,7 +412,7 @@ export default function WalkInDialog({ open, onClose, onCreated }: Props) {
         checked={payNow}
         onChange={() => {
           if (!payNow) {
-            setPayment((current) => ({ ...current, currency: form.currency, amount: total > 0 ? total : null }));
+            setPayment((current) => ({ ...current, currency, amount: total > 0 ? total : null }));
           }
           setPayNow(!payNow);
         }}
@@ -385,7 +426,7 @@ export default function WalkInDialog({ open, onClose, onCreated }: Props) {
       )}
 
       <ITText className="mt-4 !text-[12.5px] font-semibold text-slate-700">
-        {t("form.summary", { nights: Math.max(nights, 0), total: moneyIn(total, form.currency) })}
+        {t("form.summary", { nights: Math.max(nights, 0), total: moneyIn(total, currency) })}
       </ITText>
       <DialogFooter
         onCancel={onClose}

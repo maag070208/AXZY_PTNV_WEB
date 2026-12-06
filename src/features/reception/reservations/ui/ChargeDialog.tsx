@@ -89,7 +89,7 @@ export default function ChargeDialog({ open, reservationId, currency, onClose, o
             label={t("charge.type")}
             value={type}
             onChange={(event) => setType(event.target.value as ChargeType)}
-            options={CHARGE_TYPES.map((item) => ({ value: item, label: tt(`charge.types.${item}`) }))}
+            options={CHARGE_TYPES.filter((item) => item !== "CANCELLATION").map((item) => ({ value: item, label: tt(`charge.types.${item}`) }))}
           />
         </ITGrid>
         <ITGrid item xs={12} md={7}>

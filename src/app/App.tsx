@@ -131,7 +131,14 @@ import { LinenAdjustmentsReportPage, LinenGuestLossesReportPage, LinenHomePage, 
 import { LinenFlowPage, LinenRestockPage } from "@pages/hotel-linen/RestockPages";
 import { LinenPurchasesPage } from "@pages/hotel-linen/PurchasePages";
 import { LinenTabletPage } from "@pages/hotel-linen/TabletPages";
-import { ReceptionCashPage, ReceptionHomePage, ReceptionReservationPage, ReceptionReservationsPage } from "@pages/reception";
+import {
+  ReceptionCashPage,
+  ReceptionHomePage,
+  ReceptionRatesPage,
+  ReceptionReservationPage,
+  ReceptionReservationsPage,
+  ReceptionWaitlistPage,
+} from "@pages/reception";
 
 export default function App() {
   return (
@@ -642,6 +649,22 @@ export default function App() {
           element={
             <RequiresPermission permission="reception.manage">
               <ReceptionCashPage />
+            </RequiresPermission>
+          }
+        />
+        <Route
+          path="/reception/waitlist"
+          element={
+            <RequiresPermission permission="reception.view">
+              <ReceptionWaitlistPage />
+            </RequiresPermission>
+          }
+        />
+        <Route
+          path="/reception/rates"
+          element={
+            <RequiresPermission permission="reception.rates">
+              <ReceptionRatesPage />
             </RequiresPermission>
           }
         />

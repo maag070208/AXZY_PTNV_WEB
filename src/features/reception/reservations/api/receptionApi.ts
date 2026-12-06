@@ -2,6 +2,21 @@ import { api } from "@shared/api/client";
 import { tableRequest, type ITDataTableFetchParamsPost } from "@shared/api/table";
 import type {
   AvailableRoom,
+  CancellationPolicy,
+  CancellationPolicyInput,
+  CancellationQuote,
+  OccupancyForecast,
+  PackageInput,
+  PackageRow,
+  QuotaInput,
+  QuotaRow,
+  Quote,
+  QuoteParams,
+  RateInput,
+  RateRow,
+  ReceptionSettings,
+  WaitlistInput,
+  WaitlistRow,
   CashCloseInput,
   CashOpenInput,
   CashSessionRow,
@@ -148,4 +163,64 @@ export const receptionApi = {
     tableRequest<CashSessionRow>(`${BASE}/cash-sessions/table`, params),
 
   cashGet: (id: string) => api.get<CashSessionSummary>(`${BASE}/cash-sessions/${id}`),
+
+  // --- Fase 4: tarifas, paquetes, políticas, cupos, ajustes y lista de espera ---
+
+  policies: (all = false) => api.get<CancellationPolicy[]>(`${BASE}/policies${all ? "?all=1" : ""}`),
+
+  createPolicy: (input: CancellationPolicyInput) => api.post<CancellationPolicy>(`${BASE}/policies`, input),
+
+  updatePolicy: (id: string, input: Partial<CancellationPolicyInput>) =>
+    api.patch<CancellationPolicy>(`${BASE}/policies/${id}`, input),
+
+  ratesTable: (params: ITDataTableFetchParamsPost) => tableRequest<RateRow>(`${BASE}/rates/table`, params),
+
+  createRate: (input: RateInput) => api.post<RateRow>(`${BASE}/rates`, input),
+
+  updateRate: (id: string, input: Partial<RateInput>) => api.patch<RateRow>(`${BASE}/rates/${id}`, input),
+
+  packagesTable: (params: ITDataTableFetchParamsPost) =>
+    tableRequest<PackageRow>(`${BASE}/packages/table`, params),
+
+  createPackage: (input: PackageInput) => api.post<PackageRow>(`${BASE}/packages`, input),
+
+  updatePackage: (id: string, input: Partial<PackageInput>) =>
+    api.patch<PackageRow>(`${BASE}/packages/${id}`, input),
+
+  quotas: () => api.get<QuotaRow[]>(`${BASE}/quotas`),
+
+  createQuota: (input: QuotaInput) => api.post<QuotaRow>(`${BASE}/quotas`, input),
+
+  updateQuota: (id: string, input: Partial<QuotaInput>) => api.patch<QuotaRow>(`${BASE}/quotas/${id}`, input),
+
+  deleteQuota: (id: string) => api.delete<unknown>(`${BASE}/quotas/${id}`),
+
+  settings: () => api.get<ReceptionSettings>(`${BASE}/settings`),
+
+  saveSettings: (input: ReceptionSettings) => api.put<ReceptionSettings>(`${BASE}/settings`, input),
+
+  /** Disponibilidad por tipo y opciones de precio (tarifas y paquetes) para las fechas. */
+  quote: (params: QuoteParams) => {
+    const query = new URLSearchParams({
+      roomTypeId: params.roomTypeId,
+      arrivalDate: params.arrivalDate,
+      departureDate: params.departureDate,
+    });
+    if (params.adults !== undefined) query.set("adults", String(params.adults));
+    if (params.children !== undefined) query.set("children", String(params.children));
+    if (params.excludeReservationId) query.set("excludeReservationId", params.excludeReservationId);
+    return api.get<Quote>(`${BASE}/quote?${query.toString()}`);
+  },
+
+  cancellationQuote: (id: string) =>
+    api.get<CancellationQuote>(`${BASE}/reservations/${id}/cancellation-quote`),
+
+  waitlistTable: (params: ITDataTableFetchParamsPost) =>
+    tableRequest<WaitlistRow>(`${BASE}/waitlist/table`, params),
+
+  createWaitlist: (input: WaitlistInput) => api.post<WaitlistRow>(`${BASE}/waitlist`, input),
+
+  cancelWaitlist: (id: string) => api.post<WaitlistRow>(`${BASE}/waitlist/${id}/cancel`, {}),
+
+  occupancyForecast: (days = 7) => api.get<OccupancyForecast>(`${BASE}/occupancy-forecast?days=${days}`),
 };

@@ -89,6 +89,8 @@ export type NavLabelKey =
   | "nav.receptionHome"
   | "nav.receptionReservations"
   | "nav.receptionCash"
+  | "nav.receptionWaitlist"
+  | "nav.receptionRates"
   | "nav.access"
   | "nav.accessLog"
   | "nav.accessReport"
@@ -334,6 +336,22 @@ const ALL_SCREENS: readonly AppScreen[] = [
         path: "/reception/cash",
         requirement: { anyOf: ["reception.manage"] },
         actions: ["reception.refund"],
+      },
+      {
+        // Lista de espera por tipo y fechas; alta y cancelar exigen `reception.manage`.
+        id: "receptionWaitlist",
+        labelKey: "nav.receptionWaitlist",
+        path: "/reception/waitlist",
+        requirement: { anyOf: ["reception.view"] },
+        actions: ["reception.manage"],
+      },
+      {
+        // Tarifas, paquetes, políticas de cancelación, cupos y ajustes.
+        id: "receptionRates",
+        labelKey: "nav.receptionRates",
+        path: "/reception/rates",
+        requirement: { anyOf: ["reception.rates"] },
+        actions: [],
       },
     ],
   },

@@ -17,8 +17,12 @@ import { DialogFooter } from "@shared/ui/dialog-footer";
 import { parseLocalDay, toDayString } from "@shared/utils/dates";
 import { receptionApi } from "../api/receptionApi";
 import { useRoomTypeOptions } from "../model/useRoomTypeOptions";
-import { CURRENCIES, type Currency, type ReservationDetail, type ReservationInput } from "../model/types";
+import { useQuote } from "../model/useQuote";
+import { CURRENCIES, type Currency, type ReservationDetail, type ReservationInput, type WaitlistInput } from "../model/types";
 import { moneyIn, nightsBetween, shiftDay, todayStr } from "../lib";
+import { resolveChoice, resolvedTotal } from "../model/quoteChoice";
+import QuotePicker from "./QuotePicker";
+import WaitlistFormDialog from "./WaitlistFormDialog";
 
 interface FormState {
   guestName: string;
@@ -32,6 +36,8 @@ interface FormState {
   roomTypeId: string;
   nightlyRate: number | null;
   currency: Currency;
+  /** Elección de precio: "" = automática (primera tarifa), "manual", "rate:ID" o "package:ID". */
+  choice: string;
 }
 
 const emptyForm = (): FormState => ({
@@ -46,6 +52,7 @@ const emptyForm = (): FormState => ({
   roomTypeId: "",
   nightlyRate: null,
   currency: "MXN",
+  choice: "",
 });
 
 const fromReservation = (reservation: ReservationDetail): FormState => ({
@@ -60,6 +67,12 @@ const fromReservation = (reservation: ReservationDetail): FormState => ({
   roomTypeId: reservation.roomType?.id ?? "",
   nightlyRate: reservation.nightlyRate,
   currency: reservation.currency ?? "MXN",
+  // Una reserva existente conserva su precio: tarifa, paquete o tarifa manual.
+  choice: reservation.rate
+    ? `rate:${reservation.rate.id}`
+    : reservation.package
+      ? `package:${reservation.package.id}`
+      : "manual",
 });
 
 interface Props {
@@ -81,6 +94,8 @@ export default function ReservationFormDialog({ open, reservation, onClose, onSa
   const [form, setForm] = useState<FormState>(emptyForm);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Foto de los datos al pasar a lista de espera (así el diálogo no se reinicia al teclear).
+  const [waitlistInitial, setWaitlistInitial] = useState<Partial<WaitlistInput> | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -92,7 +107,24 @@ export default function ReservationFormDialog({ open, reservation, onClose, onSa
     setForm((current) => ({ ...current, [key]: value }));
 
   const nights = nightsBetween(form.arrivalDate, form.departureDate);
-  const total = nights > 0 ? nights * (form.nightlyRate ?? 0) : 0;
+  const quoteParams =
+    open && form.roomTypeId && nights > 0 && nights <= 60
+      ? {
+          roomTypeId: form.roomTypeId,
+          arrivalDate: form.arrivalDate,
+          departureDate: form.departureDate,
+          adults: form.adults ?? 1,
+          children: form.children ?? 0,
+          excludeReservationId: reservation?.id,
+        }
+      : null;
+  const { quote, loading: quoteLoading, error: quoteError } = useQuote(quoteParams);
+  const resolved = resolveChoice(quote, form.choice);
+  const priced = resolvedTotal(resolved);
+  const manual = resolved.kind === "manual";
+  // Con tarifa o paquete la moneda y el total vienen de la cotización.
+  const currency: Currency = priced?.currency ?? form.currency;
+  const total = priced ? priced.total : nights > 0 ? nights * (form.nightlyRate ?? 0) : 0;
   const guests = (form.adults ?? 0) + (form.children ?? 0);
   const capacity = types.find((roomType) => roomType.id === form.roomTypeId)?.capacity ?? 0;
 
@@ -106,7 +138,9 @@ export default function ReservationFormDialog({ open, reservation, onClose, onSa
           ? t("form.validation.maxNights")
           : (form.adults ?? 0) < 1
             ? t("form.validation.adults")
-            : capacity > 0 && guests > capacity
+            : quote && !quote.available
+              ? t("quote.soldOutBlock")
+              : capacity > 0 && guests > capacity
               ? t("form.validation.capacity", { capacity })
               : null;
 
@@ -127,8 +161,16 @@ export default function ReservationFormDialog({ open, reservation, onClose, onSa
       arrivalDate: form.arrivalDate,
       departureDate: form.departureDate,
       roomTypeId: form.roomTypeId || null,
-      nightlyRate: form.nightlyRate ?? 0,
-      currency: form.currency,
+      ...(resolved.kind === "rate"
+        ? { rateId: resolved.rate.rateId }
+        : resolved.kind === "package"
+          ? { packageId: resolved.pkg.packageId }
+          : {
+              nightlyRate: form.nightlyRate ?? 0,
+              currency: form.currency,
+              // Pasar de tarifa/paquete a manual exige limpiar ambos ids.
+              ...(reservation && (reservation.rate || reservation.package) ? { rateId: null, packageId: null } : {}),
+            }),
     };
     try {
       const saved = reservation
@@ -255,26 +297,30 @@ export default function ReservationFormDialog({ open, reservation, onClose, onSa
             ]}
           />
         </ITGrid>
-        <ITGrid item xs={6} md={2}>
-          <ITSelect
-            name="reservationCurrency"
-            label={t("form.currency")}
-            value={form.currency}
-            onChange={(event) => setField("currency", event.target.value as Currency)}
-            options={CURRENCIES.map((currency) => ({ value: currency, label: currency }))}
-          />
-        </ITGrid>
-        <ITGrid item xs={6} md={3}>
-          <ITInputNumber
-            name="reservationRate"
-            label={t("form.nightlyRate")}
-            decimals={2}
-            min={0}
-            prefix="$"
-            value={form.nightlyRate}
-            onChange={(value) => setField("nightlyRate", value ?? null)}
-          />
-        </ITGrid>
+        {manual && (
+          <>
+            <ITGrid item xs={6} md={2}>
+              <ITSelect
+                name="reservationCurrency"
+                label={t("form.currency")}
+                value={form.currency}
+                onChange={(event) => setField("currency", event.target.value as Currency)}
+                options={CURRENCIES.map((item) => ({ value: item, label: item }))}
+              />
+            </ITGrid>
+            <ITGrid item xs={6} md={3}>
+              <ITInputNumber
+                name="reservationRate"
+                label={t("form.nightlyRate")}
+                decimals={2}
+                min={0}
+                prefix="$"
+                value={form.nightlyRate}
+                onChange={(value) => setField("nightlyRate", value ?? null)}
+              />
+            </ITGrid>
+          </>
+        )}
       </ITGrid>
 
       {typesLoading && (
@@ -288,14 +334,48 @@ export default function ReservationFormDialog({ open, reservation, onClose, onSa
         </ITText>
       )}
 
+      <QuotePicker
+        prefix="reservationQuote"
+        quote={quote}
+        loading={quoteLoading}
+        error={quoteError}
+        choice={form.choice}
+        onChoose={(choice) => setField("choice", choice)}
+        onWaitlist={
+          reservation
+            ? undefined
+            : () =>
+                setWaitlistInitial({
+                  roomTypeId: form.roomTypeId,
+                  arrivalDate: form.arrivalDate,
+                  departureDate: form.departureDate,
+                  guestName: form.guestName.trim(),
+                  guestPhone: form.guestPhone.trim(),
+                  guestEmail: form.guestEmail.trim(),
+                  adults: form.adults ?? 1,
+                  children: form.children ?? 0,
+                })
+        }
+      />
+
       <ITText className="mt-4 !text-[12.5px] font-semibold text-slate-700">
-        {t("form.summary", { nights, total: moneyIn(total, form.currency) })}
+        {t("form.summary", { nights, total: moneyIn(total, currency) })}
       </ITText>
       <DialogFooter
         onCancel={onClose}
         onConfirm={() => void submit()}
         confirmLabel={t("form.save")}
         busy={busy}
+      />
+
+      <WaitlistFormDialog
+        open={waitlistInitial !== null}
+        initial={waitlistInitial ?? undefined}
+        onClose={() => setWaitlistInitial(null)}
+        onSaved={() => {
+          setWaitlistInitial(null);
+          onClose();
+        }}
       />
     </ITDialog>
   );

@@ -74,6 +74,11 @@ export interface ReservationDetail extends ReservationRow {
   noShowReason?: string | null;
   taxProfile?: ReservationTaxProfile | null;
   guests?: ReservationGuest[];
+  /** Fase 4: tarifa/paquete aplicado, desglose por noche y política fotografiada. */
+  rate?: { id: string; name: string } | null;
+  package?: { id: string; name: string } | null;
+  pricing?: ReservationPricing | null;
+  cancellationPolicy?: PolicySummary | null;
 }
 
 /** Acompañante de la reserva (el titular vive en la propia reserva). */
@@ -112,6 +117,7 @@ export const RESERVATION_EVENT_TYPES = [
   "PAYMENT_RECORDED",
   "PAYMENT_REFUNDED",
   "TAX_PROFILE_UPDATED",
+  "WAITLIST_OFFERED",
 ] as const;
 
 export type ReservationEventType = (typeof RESERVATION_EVENT_TYPES)[number];
@@ -143,7 +149,10 @@ export interface WalkInInput {
   children: number;
   departureDate: string;
   roomId: string;
-  nightlyRate: number;
+  nightlyRate?: number;
+  /** Fase 4: tarifa o paquete de la cotización (excluyentes; sin ellos, `nightlyRate` manual). */
+  rateId?: string | null;
+  packageId?: string | null;
   notes?: string | null;
   companions?: ReservationGuestInput[];
   /** Fase 2: moneda de la reserva y cobro inicial opcional (con `Idempotency-Key`). */
@@ -186,6 +195,12 @@ export interface ReceptionDashboardCounts {
   balanceDue?: number;
 }
 
+/** Fase 4: lista de espera del tablero y primer día que pasa el umbral de ocupación. */
+export interface DashboardWaitlist {
+  waiting: number;
+  offered: number;
+}
+
 /** `GET /reception/dashboard`: el día y sus tres listas. */
 export interface ReceptionDashboard {
   date: string;
@@ -197,6 +212,9 @@ export interface ReceptionDashboard {
   housekeeping?: DashboardHousekeepingTask[];
   /** Fase 2: caja abierta del usuario (o `null`). */
   cashSession?: CashSessionSummary | null;
+  /** Fase 4 */
+  waitlist?: DashboardWaitlist;
+  occupancyAlert?: { date: string; percent: number } | null;
 }
 
 /** Habitación libre para el check-in (`GET /reception/rooms/available`). */
@@ -226,8 +244,11 @@ export interface ReservationInput {
   arrivalDate: string;
   departureDate: string;
   roomTypeId?: string | null;
-  nightlyRate: number;
+  nightlyRate?: number;
   currency?: Currency;
+  /** Fase 4: tarifa o paquete de la cotización (excluyentes; sin ellos, `nightlyRate` manual). */
+  rateId?: string | null;
+  packageId?: string | null;
 }
 
 // --- Fase 2: cuenta, cobros y caja (`F2_CONTRACT.md`) ---
@@ -246,6 +267,7 @@ export const CHARGE_TYPES = [
   "ROOM_SERVICE",
   "EXTRA",
   "DISCOUNT",
+  "CANCELLATION",
 ] as const;
 export type ChargeType = (typeof CHARGE_TYPES)[number];
 
@@ -409,4 +431,218 @@ export type CashSessionRow = CashSessionSummary;
 export interface ReceiptPdfPayload {
   reservation: ReservationDetail;
   account: ReservationAccount;
+}
+
+// --- Fase 4: tarifas, paquetes, políticas, cupos y lista de espera (`F4_CONTRACT.md`) ---
+
+/** Política de cancelación tal como la resumen la cotización y la reserva (fotografiada). */
+export interface PolicySummary {
+  id?: string;
+  name: string;
+  /** Horas antes de la llegada con cancelación gratis; `null` = no reembolsable. */
+  freeCancellationHours: number | null;
+  refundPercent: number;
+  penaltyNights: number;
+  noShowNights: number;
+}
+
+export interface CancellationPolicy extends PolicySummary {
+  id: string;
+  description: string | null;
+  active: boolean;
+}
+
+export interface CancellationPolicyInput {
+  name: string;
+  description?: string | null;
+  freeCancellationHours: number | null;
+  refundPercent: number;
+  penaltyNights: number;
+  noShowNights: number;
+  active?: boolean;
+}
+
+export interface PolicyRef {
+  id: string;
+  name: string;
+}
+
+export interface RateRow {
+  id: string;
+  name: string;
+  roomType: ReservationRoomTypeRef;
+  currency: Currency;
+  nightlyRate: number;
+  weekendRate: number | null;
+  startDate: string;
+  endDate: string;
+  minNights: number;
+  priority: number;
+  policy: PolicyRef | null;
+  active: boolean;
+}
+
+export interface RateInput {
+  name: string;
+  roomTypeId: string;
+  currency: Currency;
+  nightlyRate: number;
+  weekendRate?: number | null;
+  startDate: string;
+  endDate: string;
+  minNights: number;
+  priority: number;
+  cancellationPolicyId?: string | null;
+  active?: boolean;
+}
+
+export interface PackageRow {
+  id: string;
+  name: string;
+  description: string | null;
+  includes: string | null;
+  roomType: ReservationRoomTypeRef;
+  currency: Currency;
+  price: number;
+  nights: number;
+  startDate: string;
+  endDate: string;
+  policy: PolicyRef | null;
+  active: boolean;
+}
+
+export interface PackageInput {
+  name: string;
+  description?: string | null;
+  includes?: string | null;
+  roomTypeId: string;
+  currency: Currency;
+  price: number;
+  nights: number;
+  startDate: string;
+  endDate: string;
+  cancellationPolicyId?: string | null;
+  active?: boolean;
+}
+
+export interface QuotaRow {
+  id: string;
+  roomType: ReservationRoomTypeRef;
+  startDate: string;
+  endDate: string;
+  maxRooms: number;
+  notes: string | null;
+}
+
+export interface QuotaInput {
+  roomTypeId: string;
+  startDate: string;
+  endDate: string;
+  maxRooms: number;
+  notes?: string | null;
+}
+
+export interface ReceptionSettings {
+  occupancyAlertPercent: number;
+  waitlistHoldMinutes: number;
+}
+
+/** `GET /quote`: disponibilidad por tipo y opciones de precio para las fechas. */
+export interface QuoteRate {
+  rateId: string;
+  name: string;
+  currency: Currency;
+  total: number;
+  nightly: { date: string; amount: number }[];
+  minNights: number;
+  minNightsOk: boolean;
+  policy: PolicySummary | null;
+}
+
+export interface QuotePackage {
+  packageId: string;
+  name: string;
+  currency: Currency;
+  price: number;
+  nights: number;
+  includes: string | null;
+  policy: PolicySummary | null;
+}
+
+export interface Quote {
+  available: boolean;
+  /** Primera noche agotada (`AAAA-MM-DD`), solo si `available` es falso. */
+  soldOutNight?: string;
+  nights: number;
+  rates: QuoteRate[];
+  packages: QuotePackage[];
+}
+
+export interface QuoteParams {
+  roomTypeId: string;
+  arrivalDate: string;
+  departureDate: string;
+  adults?: number;
+  children?: number;
+  /** Reserva que se edita: el API no la cuenta contra sí misma. */
+  excludeReservationId?: string;
+}
+
+/** Precio calculado por el API y guardado en la reserva (desglose por noche y origen). */
+export interface ReservationPricing {
+  source: "RATE" | "PACKAGE" | "MANUAL";
+  rateId?: string | null;
+  packageId?: string | null;
+  name?: string | null;
+  currency?: Currency;
+  nights?: { date: string; amount: number }[];
+  total?: number;
+}
+
+/** `GET /reservations/:id/cancellation-quote`. */
+export interface CancellationQuote {
+  policy: PolicySummary | null;
+  withinFreeWindow: boolean;
+  penaltyAmount: number;
+  refundSuggested: number;
+  currency: Currency;
+}
+
+export const WAITLIST_STATUSES = ["WAITING", "OFFERED", "BOOKED", "EXPIRED", "CANCELLED"] as const;
+export type WaitlistStatus = (typeof WAITLIST_STATUSES)[number];
+
+export interface WaitlistRow {
+  id: string;
+  roomType: ReservationRoomTypeRef;
+  arrivalDate: string;
+  departureDate: string;
+  guestName: string;
+  guestPhone: string | null;
+  guestEmail: string | null;
+  adults: number;
+  children: number;
+  notes: string | null;
+  status: WaitlistStatus;
+  nights: number;
+  reservation: { id: string; folio: string; status: ReservationStatus } | null;
+  offerExpiresAt: string | null;
+  createdAt: string;
+}
+
+export interface WaitlistInput {
+  roomTypeId: string;
+  arrivalDate: string;
+  departureDate: string;
+  guestName: string;
+  guestPhone?: string | null;
+  guestEmail?: string | null;
+  adults: number;
+  children: number;
+  notes?: string | null;
+}
+
+/** `GET /occupancy-forecast`. */
+export interface OccupancyForecast {
+  threshold: number;
+  days: { date: string; sold: number; capacity: number; percent: number; alert: boolean }[];
 }

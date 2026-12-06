@@ -17,7 +17,9 @@
       "cleaningRooms": "Cleaning",
       "cleaningHint": "to release",
       "balanceDue": "Balance due",
-      "balanceDueHint": "in house, to collect"
+      "balanceDueHint": "in house, to collect",
+      "waitlist": "Waitlist",
+      "waitlistHint": "{{offered}} offered"
     },
     "arrivals": "Today's arrivals",
     "arrivalsDescription": "Reservations arriving today and their check-in.",
@@ -38,7 +40,8 @@
     "cash": {
       "open": "Cash {{folio}} · rate {{rate}}",
       "none": "No open cash session"
-    }
+    },
+    "occupancyAlert": "High occupancy: on {{date}} sellable rooms reach {{percent}}%."
   },
   "status": {
     "PENDING": "Pending",
@@ -157,7 +160,12 @@
     "noShowAt": "No-show recorded",
     "noShowReason": "No-show reason",
     "balanceDue": "Check-out is not possible: the account has an outstanding balance of {{amount}}.",
-    "balanceDueShort": "The reservation has an outstanding balance: open it to collect before check-out."
+    "balanceDueShort": "The reservation has an outstanding balance: open it to collect before check-out.",
+    "ratePlan": "Applied rate",
+    "package": "Package",
+    "pricing": "Pricing and policy",
+    "pricingNights": "Per-night breakdown",
+    "policy": "Cancellation policy"
   },
   "live": {
     "badge": "Live",
@@ -175,7 +183,8 @@
     "paymentRecorded": "Payment recorded · {{folio}}",
     "paymentRefunded": "Refund recorded · {{folio}}",
     "chargeAdded": "Charge added · {{folio}}",
-    "chargeVoided": "Charge voided · {{folio}}"
+    "chargeVoided": "Charge voided · {{folio}}",
+    "waitlistOffered": "Waitlist: a room was offered · {{folio}}"
   },
   "tabs": {
     "summary": "Summary",
@@ -229,7 +238,8 @@
       "CHARGE_VOIDED": "Charge voided",
       "PAYMENT_RECORDED": "Payment recorded",
       "PAYMENT_REFUNDED": "Payment refunded",
-      "TAX_PROFILE_UPDATED": "Tax data updated"
+      "TAX_PROFILE_UPDATED": "Tax data updated",
+      "WAITLIST_OFFERED": "Waitlist offer"
     },
     "detail": {
       "rooms": "Room {{from}} → {{to}}",
@@ -421,7 +431,8 @@
       "MINIBAR": "Minibar",
       "ROOM_SERVICE": "Room service",
       "EXTRA": "Extra",
-      "DISCOUNT": "Discount"
+      "DISCOUNT": "Discount",
+      "CANCELLATION": "Cancellation penalty"
     },
     "validation": {
       "description": "Enter the charge description.",
@@ -549,6 +560,186 @@
       "difference": "Difference {{currency}}",
       "cashier": "Cashier",
       "supervisor": "Supervisor"
+    }
+  },
+  "quote": {
+    "loading": "Checking availability…",
+    "error": "Availability could not be checked; you can use a manual rate.",
+    "soldOut": "Sold out.",
+    "soldOutNight": "No availability on the night of {{date}}.",
+    "addToWaitlist": "Add to waitlist",
+    "soldOutBlock": "The type is sold out for those dates: add it to the waitlist or change dates or type.",
+    "title": "Available rates and packages",
+    "minNightsNotMet": "Does not meet this rate's minimum nights.",
+    "breakdown": "Per-night breakdown",
+    "package": "Package",
+    "includes": "Includes: {{includes}}",
+    "manual": "Manual rate",
+    "manualHint": "Enter the nightly rate yourself."
+  },
+  "policyText": {
+    "none": "No cancellation policy: penalty and refund are handled by hand.",
+    "nonRefundable": "Non-refundable: {{nights}} night(s) are charged on cancellation.",
+    "window": "Free cancellation up to {{hours}} h before arrival, refunding {{percent}}% of what was paid.",
+    "late": "After that, {{nights}} night(s) are charged.",
+    "noShow": "If the guest does not show up (no-show), {{nights}} night(s) are charged."
+  },
+  "cancelQuote": {
+    "loading": "Calculating the policy…",
+    "within": "Within the free window",
+    "outside": "Outside the free window",
+    "penalty": "Penalty to be charged",
+    "refund": "Suggested refund",
+    "refundManual": "The refund is not automatic: it is done from the reservation account.",
+    "noPolicy": "This reservation has no policy: no penalty or refund is calculated automatically.",
+    "goRefund": "Go to Account to refund"
+  },
+  "forecast": {
+    "title": "Occupancy next 7 days",
+    "description": "Days above {{threshold}}% occupancy are shown in red.",
+    "tooltip": "{{sold}} of {{capacity}} rooms sold"
+  },
+  "waitlist": {
+    "title": "Waitlist",
+    "description": "Guests waiting for a sold-out room type; when inventory frees up they are offered a room automatically.",
+    "new": "Add to list",
+    "newTitle": "Add to waitlist",
+    "newSubtitle": "Room type, dates and guest contact details.",
+    "save": "Add",
+    "saved": "Added to the waitlist",
+    "cancel": "Cancel",
+    "cancelTitle": "Cancel entry",
+    "cancelMessage": "{{guest}} will be removed from the waitlist.",
+    "cancelDone": "Entry cancelled",
+    "createdAt": "Registered",
+    "offerUntil": "Offer until {{date}}",
+    "openReservation": "View reservation",
+    "status": {
+      "WAITING": "Waiting",
+      "OFFERED": "Offered",
+      "BOOKED": "Booked",
+      "EXPIRED": "Expired",
+      "CANCELLED": "Cancelled"
+    },
+    "validation": {
+      "roomType": "Choose the room type."
+    }
+  },
+  "admin": {
+    "title": "Rates and policies",
+    "description": "Rates, packages, cancellation policies, quotas and Reception settings.",
+    "tabs": {
+      "rates": "Rates",
+      "packages": "Packages",
+      "policies": "Policies",
+      "quotas": "Quotas",
+      "settings": "Settings"
+    },
+    "new": {
+      "rates": "New rate",
+      "packages": "New package",
+      "policies": "New policy",
+      "quotas": "New quota"
+    }
+  },
+  "rates": {
+    "title": "Rates",
+    "description": "Nightly price of each room type over a date range.",
+    "newTitle": "New rate",
+    "editTitle": "Edit rate",
+    "subtitle": "Valid per night; the weekend rate applies to Friday and Saturday.",
+    "name": "Name",
+    "nightly": "Nightly rate",
+    "weekend": "Weekend rate",
+    "minNights": "Min. nights",
+    "priority": "Priority",
+    "start": "From",
+    "end": "To",
+    "validity": "Validity",
+    "policy": "Cancellation policy",
+    "noPolicy": "No policy",
+    "status": "Status",
+    "active": "Active",
+    "activeLabel": "Active",
+    "inactiveLabel": "Inactive",
+    "save": "Save rate",
+    "saved": "Rate saved",
+    "validation": {
+      "name": "Enter the name.",
+      "amount": "Enter an amount greater than zero.",
+      "range": "The date range is not valid: the end date cannot be before the start date.",
+      "minNights": "The minimum nights must be at least 1."
+    }
+  },
+  "packages": {
+    "title": "Packages",
+    "description": "Total price for a fixed number of nights.",
+    "newTitle": "New package",
+    "editTitle": "Edit package",
+    "subtitle": "The price is the total for the stay; valid arrivals fall within a range.",
+    "price": "Total price",
+    "nights": "Nights",
+    "arrivalFrom": "Arrivals from",
+    "arrivalTo": "Arrivals to",
+    "arrivals": "Valid arrivals",
+    "includes": "Includes",
+    "descriptionLabel": "Description",
+    "save": "Save package",
+    "saved": "Package saved",
+    "validation": {
+      "nights": "Nights must be at least 1."
+    }
+  },
+  "policies": {
+    "title": "Cancellation policies",
+    "description": "Penalty and refund rules; they are snapshotted on the reservation when it is created.",
+    "newTitle": "New policy",
+    "editTitle": "Edit policy",
+    "subtitle": "Changes do not affect existing reservations.",
+    "empty": "There are no policies yet. Without a policy, cancellation and no-show charge nothing automatically.",
+    "nonRefundable": "Non-refundable (no free window)",
+    "freeHours": "Free-cancellation hours before arrival",
+    "refundPercent": "Refund inside the window (%)",
+    "penaltyNights": "Penalty nights outside the window",
+    "noShowNights": "No-show nights",
+    "preview": "How it will apply",
+    "save": "Save policy",
+    "saved": "Policy saved",
+    "validation": {
+      "percent": "The refund must be between 0 and 100.",
+      "hours": "Hours cannot be negative.",
+      "nights": "Nights cannot be negative."
+    }
+  },
+  "quotas": {
+    "title": "Quotas by type",
+    "description": "Cap of sellable rooms of a type over a night range; when they overlap, the lowest wins.",
+    "newTitle": "New quota",
+    "editTitle": "Edit quota",
+    "subtitle": "Limits how many rooms of the type can be sold each night.",
+    "empty": "No quotas defined.",
+    "rooms": "max. {{count}} rooms",
+    "maxRooms": "Max. rooms",
+    "delete": "Delete",
+    "deleteTitle": "Delete quota",
+    "deleteMessage": "The quota is removed entirely; the type sells with all of its rooms again.",
+    "deleted": "Quota deleted",
+    "save": "Save quota",
+    "saved": "Quota saved",
+    "validation": {
+      "maxRooms": "Enter the maximum rooms."
+    }
+  },
+  "settings": {
+    "title": "Reception settings",
+    "description": "Thresholds and times used by the dashboard and the waitlist.",
+    "occupancyPercent": "Occupancy alert (%)",
+    "holdMinutes": "Waitlist hold minutes",
+    "save": "Save settings",
+    "saved": "Settings saved",
+    "validation": {
+      "percent": "The threshold must be between 1 and 100.",
+      "minutes": "Minutes must be between 1 and 120."
     }
   }
 }
