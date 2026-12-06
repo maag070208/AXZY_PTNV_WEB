@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { ITButton } from "@axzydev/axzy_ui_system";
-import { FaCalendarCheck, FaConciergeBell, FaPlus } from "react-icons/fa";
+import { ITButton, ITFlex } from "@axzydev/axzy_ui_system";
+import { FaCalendarCheck, FaConciergeBell, FaPlus, FaWalking } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useCan } from "@entities/user";
@@ -19,6 +19,8 @@ export function ReceptionHomePage() {
   const { t } = useTranslation(["reception", "common"]);
   const navigate = useNavigate();
   const goBack = useGoBack();
+  const canManage = useCan("reception.manage");
+  const [walkInSignal, setWalkInSignal] = useState(0);
 
   return (
     <AppPage
@@ -32,8 +34,19 @@ export function ReceptionHomePage() {
         { label: t("title") },
       ]}
       backAction={() => goBack("/")}
+      actions={
+        canManage ? (
+          <ITButton
+            variant="filled"
+            color="success"
+            icon={<FaWalking size={12} />}
+            label={t("walkIn.button")}
+            onClick={() => setWalkInSignal((signal) => signal + 1)}
+          />
+        ) : undefined
+      }
     >
-      <ReceptionDashboard />
+      <ReceptionDashboard walkInSignal={walkInSignal} />
     </AppPage>
   );
 }
@@ -45,6 +58,7 @@ export function ReceptionReservationsPage() {
   const goBack = useGoBack();
   const canManage = useCan("reception.manage");
   const [newSignal, setNewSignal] = useState(0);
+  const [walkInSignal, setWalkInSignal] = useState(0);
 
   return (
     <AppPage
@@ -61,17 +75,26 @@ export function ReceptionReservationsPage() {
       backAction={() => goBack("/reception")}
       actions={
         canManage ? (
-          <ITButton
-            variant="filled"
-            color="primary"
-            icon={<FaPlus size={12} />}
-            label={t("list.new")}
-            onClick={() => setNewSignal((signal) => signal + 1)}
-          />
+          <ITFlex gap={2}>
+            <ITButton
+              variant="outlined"
+              color="success"
+              icon={<FaWalking size={12} />}
+              label={t("walkIn.button")}
+              onClick={() => setWalkInSignal((signal) => signal + 1)}
+            />
+            <ITButton
+              variant="filled"
+              color="primary"
+              icon={<FaPlus size={12} />}
+              label={t("list.new")}
+              onClick={() => setNewSignal((signal) => signal + 1)}
+            />
+          </ITFlex>
         ) : undefined
       }
     >
-      <ReservationsPanel newSignal={newSignal} onOpen={(id) => navigate(`/reception/reservations/${id}`)} />
+      <ReservationsPanel newSignal={newSignal} walkInSignal={walkInSignal} onOpen={(id) => navigate(`/reception/reservations/${id}`)} />
     </AppPage>
   );
 }

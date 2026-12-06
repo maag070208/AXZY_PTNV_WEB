@@ -2,6 +2,11 @@ import { api } from "@shared/api/client";
 import { tableRequest, type ITDataTableFetchParamsPost } from "@shared/api/table";
 import type {
   AvailableRoom,
+  ReservationEvent,
+  ReservationGuest,
+  ReservationGuestInput,
+  ReservationPass,
+  WalkInInput,
   ReceptionDashboard,
   ReservationDetail,
   ReservationInput,
@@ -59,4 +64,36 @@ export const receptionApi = {
 
   /** Tipos de habitación activos para el alta (mismo permiso de Recepción). */
   roomTypes: () => api.get<RoomTypeOption[]>(`${BASE}/room-types`),
+
+  // --- Fase 1 (mostrador) ---
+
+  walkIn: (input: WalkInInput) => api.post<ReservationDetail>(`${BASE}/walk-in`, input),
+
+  guests: (id: string) => api.get<ReservationGuest[]>(`${BASE}/reservations/${id}/guests`),
+
+  addGuest: (id: string, input: ReservationGuestInput) =>
+    api.post<ReservationGuest>(`${BASE}/reservations/${id}/guests`, input),
+
+  removeGuest: (id: string, guestId: string) =>
+    api.delete<unknown>(`${BASE}/reservations/${id}/guests/${guestId}`),
+
+  noShow: (id: string, reason?: string | null) =>
+    api.post<ReservationDetail>(`${BASE}/reservations/${id}/no-show`, { reason: reason || undefined }),
+
+  moveRoom: (id: string, roomId: string, reason?: string | null) =>
+    api.post<ReservationDetail>(`${BASE}/reservations/${id}/move-room`, { roomId, reason: reason || undefined }),
+
+  earlyCheckIn: (id: string, enabled: boolean) =>
+    api.post<ReservationDetail>(`${BASE}/reservations/${id}/early-check-in`, { enabled }),
+
+  lateCheckOut: (id: string, time: string | null) =>
+    api.post<ReservationDetail>(`${BASE}/reservations/${id}/late-checkout`, { time }),
+
+  /** Genera (o regenera) el pase exprés de la reserva. */
+  pass: (id: string) => api.post<ReservationPass>(`${BASE}/reservations/${id}/pass`, {}),
+
+  /** Busca la reserva por el código del pase (404 `PASS_NOT_FOUND`, 410 `PASS_EXPIRED`). */
+  passLookup: (code: string) => api.get<ReservationDetail>(`${BASE}/passes/${encodeURIComponent(code)}`),
+
+  events: (id: string) => api.get<ReservationEvent[]>(`${BASE}/reservations/${id}/events`),
 };

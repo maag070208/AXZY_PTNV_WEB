@@ -44,3 +44,9 @@ export const labelOf = (value: string | { name?: string } | null | undefined): s
   if (!value) return "";
   return typeof value === "string" ? value : value.name ?? "";
 };
+
+/** Código HTTP de un error del API (`ApiError.status`), 0 si no lo trae. */
+export const errorStatus = (err: unknown): number => (err as { status?: number }).status ?? 0;
+
+/** Código de negocio de un error del API (`ApiError.code`). */
+export const errorCode = (err: unknown): string | undefined => (err as { code?: string }).code;

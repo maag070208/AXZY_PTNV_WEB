@@ -11,7 +11,11 @@
       "arrivalsHint": "por recibir",
       "departuresHint": "por salir",
       "inHouseHint": "huéspedes",
-      "availableHint": "de {{total}}"
+      "availableHint": "de {{total}}",
+      "readyRooms": "Listas para vender",
+      "readyHint": "disponibles y limpias",
+      "cleaningRooms": "En limpieza",
+      "cleaningHint": "por liberar"
     },
     "arrivals": "Llegadas de hoy",
     "arrivalsDescription": "Reservas con llegada hoy y su check-in.",
@@ -136,7 +140,15 @@
     "actionError": "No se pudo completar la acción.",
     "confirm": "Confirmar",
     "confirmDone": "Reserva confirmada",
-    "holdUntil": "Apartada hasta {{date}}"
+    "holdUntil": "Apartada hasta {{date}}",
+    "moveRoom": "Cambiar habitación",
+    "earlyCheckIn": "Early check-in",
+    "lateCheckOut": "Late check-out",
+    "pass": "Pase exprés",
+    "noShow": "No-show",
+    "yes": "Sí",
+    "noShowAt": "No-show registrado",
+    "noShowReason": "Motivo del no-show"
   },
   "live": {
     "badge": "En vivo",
@@ -148,6 +160,157 @@
     "expired": "Apartado vencido · {{folio}}",
     "updated": "Reserva actualizada · {{folio}}",
     "checkedIn": "Check-in · {{folio}}",
-    "checkedOut": "Check-out · {{folio}}"
+    "checkedOut": "Check-out · {{folio}}",
+    "noShow": "No-show · {{folio}}",
+    "roomMoved": "Cambio de habitación · {{folio}}"
+  },
+  "tabs": {
+    "summary": "Resumen",
+    "guests": "Huéspedes",
+    "history": "Historial"
+  },
+  "guests": {
+    "holder": "Titular",
+    "holderHint": "Los datos del titular se editan en la reserva.",
+    "companions": "Acompañantes",
+    "companionsHint": "{{count}} de {{max}} permitidos",
+    "empty": "No hay acompañantes registrados.",
+    "noDocument": "Sin documento",
+    "minor": "Menor",
+    "add": "Agregar",
+    "remove": "Quitar",
+    "addTitle": "Agregar acompañante",
+    "addSubtitle": "Persona que se hospeda con el titular.",
+    "fullName": "Nombre completo",
+    "isMinor": "Es menor de edad",
+    "added": "Acompañante agregado",
+    "removed": "Acompañante quitado",
+    "validation": {
+      "name": "Escribe el nombre del acompañante."
+    }
+  },
+  "events": {
+    "title": "Historial",
+    "description": "Todo lo que ha pasado con la reserva.",
+    "loading": "Cargando historial…",
+    "empty": "Sin movimientos todavía.",
+    "system": "Sistema",
+    "type": {
+      "CREATED": "Reserva creada",
+      "UPDATED": "Reserva actualizada",
+      "HELD": "Habitación apartada",
+      "CONFIRMED": "Reserva confirmada",
+      "CHECKED_IN": "Check-in",
+      "CHECKED_OUT": "Check-out",
+      "CANCELLED": "Reserva cancelada",
+      "EXPIRED": "Apartado vencido",
+      "NO_SHOW": "No-show",
+      "ROOM_MOVED": "Cambio de habitación",
+      "EARLY_CHECK_IN": "Early check-in",
+      "LATE_CHECK_OUT": "Late check-out",
+      "GUEST_ADDED": "Acompañante agregado",
+      "GUEST_REMOVED": "Acompañante quitado",
+      "PASS_ISSUED": "Pase exprés emitido"
+    },
+    "detail": {
+      "rooms": "Habitación {{from}} → {{to}}",
+      "guest": "{{name}}",
+      "time": "Hora: {{time}}",
+      "reason": "Motivo: {{reason}}"
+    }
+  },
+  "noShow": {
+    "title": "Registrar no-show",
+    "subtitle": "Reserva {{folio}}",
+    "message": "La reserva quedará como No llegó y la habitación se libera. No se puede deshacer.",
+    "reason": "Motivo (opcional)",
+    "confirm": "Registrar no-show",
+    "done": "No-show registrado",
+    "notDue": "Todavía no es la fecha de llegada de la reserva."
+  },
+  "moveRoom": {
+    "title": "Cambiar habitación",
+    "subtitle": "Elige la nueva habitación para {{guest}}.",
+    "room": "Nueva habitación",
+    "reason": "Motivo (opcional)",
+    "confirm": "Cambiar habitación",
+    "done": "Habitación cambiada",
+    "sameRoom": "Elige una habitación distinta a la actual."
+  },
+  "earlyCheckIn": {
+    "done": "Early check-in marcado",
+    "cleared": "Early check-in quitado"
+  },
+  "lateCheckOut": {
+    "title": "Late check-out",
+    "subtitle": "Hora de salida extendida.",
+    "time": "Hora de salida",
+    "hint": "Déjala vacía para quitar la marca. El cargo llega en una fase posterior.",
+    "save": "Guardar",
+    "done": "Late check-out guardado",
+    "cleared": "Late check-out quitado",
+    "none": "Sin late check-out"
+  },
+  "pass": {
+    "title": "Pase exprés",
+    "subtitle": "Reserva {{folio}}",
+    "code": "Código del pase",
+    "qrAlt": "QR del pase exprés",
+    "validity": "Válido del {{from}} al {{to}}",
+    "hint": "El huésped lo muestra o dicta en recepción para hacer check-in rápido.",
+    "regenerate": "Regenerar",
+    "regenerated": "Pase regenerado",
+    "close": "Cerrar"
+  },
+  "walkIn": {
+    "button": "Walk-in",
+    "title": "Walk-in",
+    "subtitle": "Huésped sin reserva: llega hoy y queda en casa.",
+    "room": "Habitación disponible",
+    "companions": "Acompañantes (opcional)",
+    "confirm": "Registrar walk-in",
+    "done": "Walk-in registrado",
+    "validation": {
+      "room": "Elige una habitación disponible.",
+      "companions": "Máximo {{max}} acompañantes."
+    }
+  },
+  "express": {
+    "title": "Check-in exprés",
+    "description": "Captura el código de 6 dígitos del pase del huésped.",
+    "code": "Código del pase",
+    "search": "Buscar",
+    "notFound": "No existe un pase con ese código.",
+    "expired": "El pase ya no es válido hoy (vencido o la reserva no está activa)."
+  },
+  "rooms": {
+    "title": "Habitaciones",
+    "description": "Estado actual por número; haz clic en una ocupada para abrir su reserva.",
+    "empty": "No hay habitaciones registradas.",
+    "until": "Sale {{date}}",
+    "status": {
+      "AVAILABLE": "Disponible",
+      "OCCUPIED": "Ocupada",
+      "CLEANING": "En limpieza",
+      "MAINTENANCE": "Mantenimiento",
+      "BLOCKED": "Bloqueada"
+    }
+  },
+  "housekeeping": {
+    "title": "Limpieza pendiente",
+    "description": "Limpiezas sin terminar.",
+    "empty": "No hay limpiezas pendientes.",
+    "unassigned": "Sin asignar",
+    "type": {
+      "CHECKOUT": "Salida",
+      "STAY": "Estancia",
+      "TURNDOWN": "Cobertura"
+    },
+    "status": {
+      "PENDING": "Pendiente",
+      "IN_PROGRESS": "En proceso",
+      "FINISHED": "Terminada",
+      "CANCELLED": "Cancelada"
+    }
   }
 }

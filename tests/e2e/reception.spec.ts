@@ -17,6 +17,7 @@ const GUEST = `${PREFIX} Huésped`;
 
 let roomTypeName = "";
 let roomNumber = "";
+let walkInRoomNumber = "";
 
 /** Día local `AAAA-MM-DD` desplazado, sin pasar por UTC. */
 const day = (offset: number): string => {
@@ -62,6 +63,15 @@ test.describe("Recepción (pantalla)", () => {
       zoneId: zone.id,
       typeId: roomType.id,
       number: roomNumber,
+      status: "AVAILABLE",
+    });
+
+    // Segunda habitación, solo para el walk-in.
+    walkInRoomNumber = `E2W-${RUN_ID.slice(0, 8)}`;
+    await create(ctxApi, "hotel/rooms", {
+      zoneId: zone.id,
+      typeId: roomType.id,
+      number: walkInRoomNumber,
       status: "AVAILABLE",
     });
   });
@@ -132,5 +142,50 @@ test.describe("Recepción (pantalla)", () => {
     await page.getByRole("button", { name: "Hacer check-in" }).click();
     await waitForToast(page, "Check-in registrado");
     await expect(page.getByText("En casa", { exact: true }).first()).toBeVisible({ timeout: 15_000 });
+  });
+  test("Fase 1: walk-in, pestañas del detalle, acompañante, pase exprés y no-show bloqueado", async ({ page }) => {
+    // 1. Walk-in desde la lista: queda en casa y navega al detalle.
+    await page.goto(route("/reception/reservations"));
+    await page.getByRole("button", { name: "Walk-in" }).first().click();
+    await page.locator('input[name="walkInGuest"]').fill(`${PREFIX} Walk-in`);
+    await page.locator('input[name="walkInAdults"]').fill("2");
+    await page.locator('input[name="walkInRate"]').fill("900");
+
+    const walkInRoomSelect = page.locator('select[name="walkInRoom"]');
+    await expect
+      .poll(async () => (await walkInRoomSelect.locator("option").allTextContents()).some((l) => l.includes(walkInRoomNumber)), {
+        timeout: 15_000,
+      })
+      .toBe(true);
+    const walkInLabels = await walkInRoomSelect.locator("option").allTextContents();
+    await walkInRoomSelect.selectOption({ label: walkInLabels.find((l) => l.includes(walkInRoomNumber))! });
+
+    await page.getByRole("button", { name: "Registrar walk-in" }).click();
+    await waitForToast(page, "Walk-in registrado");
+    await expect(page.getByRole("heading", { name: "Detalle de reserva", level: 1 })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("En casa", { exact: true }).first()).toBeVisible();
+
+    // 2. Huéspedes: alta de un acompañante (adultos 2 → máximo 1).
+    await page.getByRole("button", { name: "Huéspedes" }).click();
+    await page.getByRole("button", { name: "Agregar" }).first().click();
+    await page.locator('input[name="companionName"]').fill(`${PREFIX} Acompañante`);
+    await page.getByRole("button", { name: "Agregar" }).last().click();
+    await waitForToast(page, "Acompañante agregado");
+    await expect(page.getByText(`${PREFIX} Acompañante`)).toBeVisible();
+
+    // 3. Historial: el walk-in y el acompañante quedan registrados.
+    await page.getByRole("button", { name: "Historial" }).click();
+    await expect(page.getByText("Acompañante agregado", { exact: true }).first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("Check-in", { exact: true }).first()).toBeVisible();
+
+    // 4. Una reserva en casa no ofrece No-show ni pase exprés.
+    await expect(page.getByRole("button", { name: "No-show" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Pase exprés" })).toHaveCount(0);
+
+    // 5. Check-in exprés: un código inexistente muestra el mensaje claro.
+    await page.goto(route("/reception"));
+    await page.locator('input[name="expressCode"]').fill("000000");
+    await page.getByRole("button", { name: "Buscar" }).click();
+    await expect(page.getByText("No existe un pase con ese código.")).toBeVisible({ timeout: 15_000 });
   });
 });

@@ -25,6 +25,8 @@ export const LIVE_LABEL_KEY: Record<string, string> = {
   UPDATED: "live.updated",
   CHECKED_IN: "live.checkedIn",
   CHECKED_OUT: "live.checkedOut",
+  NO_SHOW: "live.noShow",
+  ROOM_MOVED: "live.roomMoved",
 };
 
 const EVENTS = Object.keys(LIVE_LABEL_KEY);

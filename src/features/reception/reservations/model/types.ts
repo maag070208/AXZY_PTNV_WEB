@@ -63,6 +63,101 @@ export interface ReservationDetail extends ReservationRow {
   cancelledAt?: string | null;
   cancelReason?: string | null;
   createdBy?: { id: string; name: string } | null;
+  /** Fase 1: pase exprés (6 dígitos), marcas y acompañantes. */
+  passCode?: string | null;
+  earlyCheckIn?: boolean;
+  lateCheckOutTime?: string | null;
+  noShowAt?: string | null;
+  noShowReason?: string | null;
+  guests?: ReservationGuest[];
+}
+
+/** Acompañante de la reserva (el titular vive en la propia reserva). */
+export interface ReservationGuest {
+  id: string;
+  fullName: string;
+  document: string | null;
+  isMinor: boolean;
+  createdAt?: string;
+}
+
+export interface ReservationGuestInput {
+  fullName: string;
+  document?: string | null;
+  isMinor?: boolean;
+}
+
+export const RESERVATION_EVENT_TYPES = [
+  "CREATED",
+  "UPDATED",
+  "HELD",
+  "CONFIRMED",
+  "CHECKED_IN",
+  "CHECKED_OUT",
+  "CANCELLED",
+  "EXPIRED",
+  "NO_SHOW",
+  "ROOM_MOVED",
+  "EARLY_CHECK_IN",
+  "LATE_CHECK_OUT",
+  "GUEST_ADDED",
+  "GUEST_REMOVED",
+  "PASS_ISSUED",
+] as const;
+
+export type ReservationEventType = (typeof RESERVATION_EVENT_TYPES)[number];
+
+/** Línea del historial (`GET /reservations/:id/events`, más reciente primero). */
+export interface ReservationEvent {
+  id: string;
+  type: ReservationEventType;
+  detail: Record<string, unknown> | null;
+  actor: { id: string; name: string } | null;
+  createdAt: string;
+}
+
+/** Respuesta de `POST /reservations/:id/pass`. */
+export interface ReservationPass {
+  code: string;
+  folio: string;
+  validFrom: string;
+  validTo: string;
+}
+
+/** Cuerpo de `POST /walk-in`. */
+export interface WalkInInput {
+  guestName: string;
+  guestPhone?: string | null;
+  guestEmail?: string | null;
+  guestDocument?: string | null;
+  adults: number;
+  children: number;
+  departureDate: string;
+  roomId: string;
+  nightlyRate: number;
+  notes?: string | null;
+  companions?: ReservationGuestInput[];
+}
+
+export type RoomStatus = "AVAILABLE" | "OCCUPIED" | "CLEANING" | "MAINTENANCE" | "BLOCKED" | string;
+
+/** Habitación del tablero (`dashboard.rooms`). */
+export interface DashboardRoom {
+  id: string;
+  number: string;
+  type: string | { id?: string; name?: string };
+  zone: string | { id?: string; name?: string };
+  status: RoomStatus;
+  reservation: { id: string; folio: string; guestName: string; departureDate: string } | null;
+}
+
+/** Tarea de limpieza pendiente de hoy (`dashboard.housekeeping`). */
+export interface DashboardHousekeepingTask {
+  id: string;
+  roomNumber: string;
+  status: string;
+  cleaningType: string;
+  assignedTo: { id: string; name: string } | null;
 }
 
 export interface ReceptionDashboardCounts {
@@ -72,6 +167,9 @@ export interface ReceptionDashboardCounts {
   availableRooms: number;
   occupiedRooms: number;
   totalRooms: number;
+  /** Fase 1 */
+  cleaningRooms?: number;
+  readyRooms?: number;
 }
 
 /** `GET /reception/dashboard`: el día y sus tres listas. */
@@ -81,6 +179,8 @@ export interface ReceptionDashboard {
   arrivals: ReservationRow[];
   departures: ReservationRow[];
   inHouse: ReservationRow[];
+  rooms?: DashboardRoom[];
+  housekeeping?: DashboardHousekeepingTask[];
 }
 
 /** Habitación libre para el check-in (`GET /reception/rooms/available`). */

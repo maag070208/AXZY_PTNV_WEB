@@ -18,10 +18,13 @@ import {
 import { fmtDay, labelOf, money } from "../lib";
 import ReservationStatusChip from "./ReservationStatusChip";
 import ReservationFormDialog from "./ReservationFormDialog";
+import WalkInDialog from "./WalkInDialog";
 
 interface Props {
   /** Cada incremento abre el diálogo de alta (el botón vive en la cabecera de la página). */
   newSignal?: number;
+  /** Cada incremento abre el Walk-in. */
+  walkInSignal?: number;
   onOpen: (id: string) => void;
 }
 
@@ -30,7 +33,7 @@ interface Props {
  * filtros de las columnas viajan con `tableRequest` (folio, huésped, estado,
  * rango de llegada/salida y habitación).
  */
-export default function ReservationsPanel({ newSignal = 0, onOpen }: Props) {
+export default function ReservationsPanel({ newSignal = 0, walkInSignal = 0, onOpen }: Props) {
   const { t } = useTranslation("reception");
   const tt = dyn(t);
   const { fetchData } = useReceptionReservations();
@@ -44,6 +47,7 @@ export default function ReservationsPanel({ newSignal = 0, onOpen }: Props) {
     notify(tt(liveLabelKey(event), { folio: event.folio, guest: event.guestName }));
     reload();
   });
+  const [walkInOpen, setWalkInOpen] = useState(false);
   const [dialog, setDialog] = useState<{ open: boolean; reservation: ReservationDetail | null }>({
     open: false,
     reservation: null,
@@ -52,6 +56,10 @@ export default function ReservationsPanel({ newSignal = 0, onOpen }: Props) {
   useEffect(() => {
     if (newSignal > 0) setDialog({ open: true, reservation: null });
   }, [newSignal]);
+
+  useEffect(() => {
+    if (walkInSignal > 0) setWalkInOpen(true);
+  }, [walkInSignal]);
 
   const columns: Column<ReservationRow>[] = useMemo(() => {
     const tt = dyn(t);
@@ -165,6 +173,15 @@ export default function ReservationsPanel({ newSignal = 0, onOpen }: Props) {
           rowHeight={56}
         />
       </PanelCard>
+
+      <WalkInDialog
+        open={walkInOpen}
+        onClose={() => setWalkInOpen(false)}
+        onCreated={(reservation) => {
+          setWalkInOpen(false);
+          onOpen(reservation.id);
+        }}
+      />
 
       <ReservationFormDialog
         open={dialog.open}

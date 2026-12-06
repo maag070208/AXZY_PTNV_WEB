@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import {
   ITAlert,
@@ -10,7 +10,7 @@ import {
   ITStack,
   ITText,
 } from "@axzydev/axzy_ui_system";
-import { FaDoorClosed, FaDoorOpen, FaKey, FaUserCheck, FaUsers } from "react-icons/fa";
+import { FaBroom, FaDoorClosed, FaDoorOpen, FaKey, FaTag, FaUserCheck, FaUsers } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { dyn } from "@shared/i18n/dyn";
 import { useNavigate } from "react-router-dom";
@@ -25,6 +25,10 @@ import type { ReservationRow } from "../model/types";
 import { labelOf } from "../lib";
 import ReservationStatusChip from "./ReservationStatusChip";
 import CheckInDialog from "./CheckInDialog";
+import ExpressCheckInCard from "./ExpressCheckInCard";
+import HousekeepingPanel from "./HousekeepingPanel";
+import RoomsGridPanel from "./RoomsGridPanel";
+import WalkInDialog from "./WalkInDialog";
 import { liveLabelKey, useReceptionLive } from "../model/useReceptionLive";
 
 interface RowActionProps {
@@ -125,8 +129,13 @@ function RowList({ rows, empty, canManage, busyId, onCheckIn, onCheckOut, onOpen
   );
 }
 
+interface DashboardProps {
+  /** Cada incremento abre el Walk-in (el botón vive en la cabecera de la página). */
+  walkInSignal?: number;
+}
+
 /** Tablero de recepción: cifras del día y las tres listas de trabajo. */
-export default function ReceptionDashboard() {
+export default function ReceptionDashboard({ walkInSignal = 0 }: DashboardProps) {
   const { t } = useTranslation("reception");
   const tt = dyn(t);
   const navigate = useNavigate();
@@ -141,6 +150,12 @@ export default function ReceptionDashboard() {
     reload();
   });
   const [checkIn, setCheckIn] = useState<ReservationRow | null>(null);
+  const [walkInOpen, setWalkInOpen] = useState(false);
+
+  useEffect(() => {
+    if (walkInSignal > 0) setWalkInOpen(true);
+  }, [walkInSignal]);
+
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -224,6 +239,29 @@ export default function ReceptionDashboard() {
         </ITGrid>
       </ITGrid>
 
+      <ITGrid container columns={12} spacing={3}>
+        <ITGrid item xs={6} md={3}>
+          <KpiTile
+            label={t("home.kpi.readyRooms")}
+            value={counts.readyRooms ?? 0}
+            icon={<FaTag size={12} />}
+            tone={(counts.readyRooms ?? 0) === 0 ? "neutral" : "emerald"}
+            hint={t("home.kpi.readyHint")}
+          />
+        </ITGrid>
+        <ITGrid item xs={6} md={3}>
+          <KpiTile
+            label={t("home.kpi.cleaningRooms")}
+            value={counts.cleaningRooms ?? 0}
+            icon={<FaBroom size={12} />}
+            tone={(counts.cleaningRooms ?? 0) === 0 ? "neutral" : "amber"}
+            hint={t("home.kpi.cleaningHint")}
+          />
+        </ITGrid>
+      </ITGrid>
+
+      <ExpressCheckInCard canManage={canManage} onDone={reload} onOpen={openReservation} />
+
       <PanelCard title={t("home.arrivals")} description={t("home.arrivalsDescription")} icon={<FaUserCheck size={14} />}>
         <RowList
           rows={data.arrivals}
@@ -264,6 +302,25 @@ export default function ReceptionDashboard() {
           </PanelCard>
         </ITGrid>
       </ITGrid>
+
+      <ITGrid container columns={12} spacing={3}>
+        <ITGrid item xs={12} md={8}>
+          <RoomsGridPanel rooms={data.rooms ?? []} onOpen={openReservation} />
+        </ITGrid>
+        <ITGrid item xs={12} md={4}>
+          <HousekeepingPanel tasks={data.housekeeping ?? []} />
+        </ITGrid>
+      </ITGrid>
+
+      <WalkInDialog
+        open={walkInOpen}
+        onClose={() => setWalkInOpen(false)}
+        onCreated={(reservation) => {
+          setWalkInOpen(false);
+          reload();
+          openReservation(reservation.id);
+        }}
+      />
 
       <CheckInDialog
         open={checkIn !== null}

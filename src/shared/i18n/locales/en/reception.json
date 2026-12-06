@@ -11,7 +11,11 @@
       "arrivalsHint": "to check in",
       "departuresHint": "to check out",
       "inHouseHint": "guests",
-      "availableHint": "of {{total}}"
+      "availableHint": "of {{total}}",
+      "readyRooms": "Ready to sell",
+      "readyHint": "available and clean",
+      "cleaningRooms": "Cleaning",
+      "cleaningHint": "to release"
     },
     "arrivals": "Today's arrivals",
     "arrivalsDescription": "Reservations arriving today and their check-in.",
@@ -136,7 +140,15 @@
     "actionError": "The action could not be completed.",
     "confirm": "Confirm",
     "confirmDone": "Reservation confirmed",
-    "holdUntil": "Held until {{date}}"
+    "holdUntil": "Held until {{date}}",
+    "moveRoom": "Change room",
+    "earlyCheckIn": "Early check-in",
+    "lateCheckOut": "Late check-out",
+    "pass": "Express pass",
+    "noShow": "No-show",
+    "yes": "Yes",
+    "noShowAt": "No-show recorded",
+    "noShowReason": "No-show reason"
   },
   "live": {
     "badge": "Live",
@@ -148,6 +160,157 @@
     "expired": "Hold expired · {{folio}}",
     "updated": "Reservation updated · {{folio}}",
     "checkedIn": "Check-in · {{folio}}",
-    "checkedOut": "Check-out · {{folio}}"
+    "checkedOut": "Check-out · {{folio}}",
+    "noShow": "No-show · {{folio}}",
+    "roomMoved": "Room change · {{folio}}"
+  },
+  "tabs": {
+    "summary": "Summary",
+    "guests": "Guests",
+    "history": "History"
+  },
+  "guests": {
+    "holder": "Primary guest",
+    "holderHint": "The primary guest's data is edited on the reservation.",
+    "companions": "Companions",
+    "companionsHint": "{{count}} of {{max}} allowed",
+    "empty": "No companions registered.",
+    "noDocument": "No document",
+    "minor": "Minor",
+    "add": "Add",
+    "remove": "Remove",
+    "addTitle": "Add companion",
+    "addSubtitle": "Person staying with the primary guest.",
+    "fullName": "Full name",
+    "isMinor": "Is a minor",
+    "added": "Companion added",
+    "removed": "Companion removed",
+    "validation": {
+      "name": "Enter the companion's name."
+    }
+  },
+  "events": {
+    "title": "History",
+    "description": "Everything that has happened with the reservation.",
+    "loading": "Loading history…",
+    "empty": "No activity yet.",
+    "system": "System",
+    "type": {
+      "CREATED": "Reservation created",
+      "UPDATED": "Reservation updated",
+      "HELD": "Room held",
+      "CONFIRMED": "Reservation confirmed",
+      "CHECKED_IN": "Check-in",
+      "CHECKED_OUT": "Check-out",
+      "CANCELLED": "Reservation cancelled",
+      "EXPIRED": "Hold expired",
+      "NO_SHOW": "No-show",
+      "ROOM_MOVED": "Room change",
+      "EARLY_CHECK_IN": "Early check-in",
+      "LATE_CHECK_OUT": "Late check-out",
+      "GUEST_ADDED": "Companion added",
+      "GUEST_REMOVED": "Companion removed",
+      "PASS_ISSUED": "Express pass issued"
+    },
+    "detail": {
+      "rooms": "Room {{from}} → {{to}}",
+      "guest": "{{name}}",
+      "time": "Time: {{time}}",
+      "reason": "Reason: {{reason}}"
+    }
+  },
+  "noShow": {
+    "title": "Record no-show",
+    "subtitle": "Reservation {{folio}}",
+    "message": "The reservation will be marked as No-show and the room released. This cannot be undone.",
+    "reason": "Reason (optional)",
+    "confirm": "Record no-show",
+    "done": "No-show recorded",
+    "notDue": "The arrival date has not been reached yet."
+  },
+  "moveRoom": {
+    "title": "Change room",
+    "subtitle": "Pick the new room for {{guest}}.",
+    "room": "New room",
+    "reason": "Reason (optional)",
+    "confirm": "Change room",
+    "done": "Room changed",
+    "sameRoom": "Pick a room different from the current one."
+  },
+  "earlyCheckIn": {
+    "done": "Early check-in marked",
+    "cleared": "Early check-in removed"
+  },
+  "lateCheckOut": {
+    "title": "Late check-out",
+    "subtitle": "Extended departure time.",
+    "time": "Departure time",
+    "hint": "Leave it empty to remove the mark. The charge arrives in a later phase.",
+    "save": "Save",
+    "done": "Late check-out saved",
+    "cleared": "Late check-out removed",
+    "none": "No late check-out"
+  },
+  "pass": {
+    "title": "Express pass",
+    "subtitle": "Reservation {{folio}}",
+    "code": "Pass code",
+    "qrAlt": "Express pass QR",
+    "validity": "Valid {{from}} to {{to}}",
+    "hint": "The guest shows or reads it out at the front desk for a quick check-in.",
+    "regenerate": "Regenerate",
+    "regenerated": "Pass regenerated",
+    "close": "Close"
+  },
+  "walkIn": {
+    "button": "Walk-in",
+    "title": "Walk-in",
+    "subtitle": "Guest without a reservation: arrives today and is checked in.",
+    "room": "Available room",
+    "companions": "Companions (optional)",
+    "confirm": "Register walk-in",
+    "done": "Walk-in registered",
+    "validation": {
+      "room": "Pick an available room.",
+      "companions": "At most {{max}} companions."
+    }
+  },
+  "express": {
+    "title": "Express check-in",
+    "description": "Enter the guest's 6-digit pass code.",
+    "code": "Pass code",
+    "search": "Search",
+    "notFound": "No pass exists with that code.",
+    "expired": "The pass is no longer valid today (expired or the reservation is not active)."
+  },
+  "rooms": {
+    "title": "Rooms",
+    "description": "Current status by number; click an occupied one to open its reservation.",
+    "empty": "No rooms registered.",
+    "until": "Leaves {{date}}",
+    "status": {
+      "AVAILABLE": "Available",
+      "OCCUPIED": "Occupied",
+      "CLEANING": "Cleaning",
+      "MAINTENANCE": "Maintenance",
+      "BLOCKED": "Blocked"
+    }
+  },
+  "housekeeping": {
+    "title": "Pending housekeeping",
+    "description": "Unfinished cleanings.",
+    "empty": "No pending cleaning.",
+    "unassigned": "Unassigned",
+    "type": {
+      "CHECKOUT": "Check-out",
+      "STAY": "Stay",
+      "TURNDOWN": "Turndown"
+    },
+    "status": {
+      "PENDING": "Pending",
+      "IN_PROGRESS": "In progress",
+      "FINISHED": "Finished",
+      "CANCELLED": "Cancelled"
+    }
   }
 }

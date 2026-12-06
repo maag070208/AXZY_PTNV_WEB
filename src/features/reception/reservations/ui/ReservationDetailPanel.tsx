@@ -8,7 +8,19 @@ import {
   ITStack,
   ITText,
 } from "@axzydev/axzy_ui_system";
-import { FaBan, FaCheck, FaConciergeBell, FaDoorClosed, FaDoorOpen, FaPen } from "react-icons/fa";
+import {
+  FaBan,
+  FaCheck,
+  FaClock,
+  FaConciergeBell,
+  FaDoorClosed,
+  FaDoorOpen,
+  FaExchangeAlt,
+  FaPen,
+  FaQrcode,
+  FaSun,
+  FaUserSlash,
+} from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { dyn } from "@shared/i18n/dyn";
 import { useParams } from "react-router-dom";
@@ -18,6 +30,7 @@ import type { RootState } from "@app/store";
 import { useSuccessToast } from "@app/toast/useSuccessToast";
 import { ConfirmDialog } from "@shared/ui/confirm-dialog";
 import { PanelCard } from "@shared/ui/panel-card";
+import { TabBar, type TabBarItem } from "@shared/ui/tab-bar";
 import { receptionApi } from "../api/receptionApi";
 import { useReservationDetail } from "../model/useReservationDetail";
 import { liveLabelKey, useReceptionLive } from "../model/useReceptionLive";
@@ -26,6 +39,14 @@ import { fmtDateTime, fmtDay, labelOf, money } from "../lib";
 import ReservationStatusChip from "./ReservationStatusChip";
 import CheckInDialog from "./CheckInDialog";
 import ReservationFormDialog from "./ReservationFormDialog";
+import GuestsTab from "./GuestsTab";
+import HistoryTab from "./HistoryTab";
+import NoShowDialog from "./NoShowDialog";
+import MoveRoomDialog from "./MoveRoomDialog";
+import LateCheckOutDialog from "./LateCheckOutDialog";
+import PassDialog from "./PassDialog";
+
+type DetailTab = "summary" | "guests" | "history";
 
 function InfoRow({ label, value }: { label: string; value: ReactNode }) {
   return (
@@ -57,6 +78,11 @@ export default function ReservationDetailPanel() {
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [noShowOpen, setNoShowOpen] = useState(false);
+  const [moveOpen, setMoveOpen] = useState(false);
+  const [lateOpen, setLateOpen] = useState(false);
+  const [passOpen, setPassOpen] = useState(false);
+  const [tab, setTab] = useState<DetailTab>("summary");
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -110,6 +136,21 @@ export default function ReservationDetailPanel() {
     }
   };
 
+  const toggleEarly = async () => {
+    if (!data) return;
+    setBusy(true);
+    setActionError(null);
+    try {
+      await receptionApi.earlyCheckIn(data.id, !data.earlyCheckIn);
+      notify(data.earlyCheckIn ? t("earlyCheckIn.cleared") : t("earlyCheckIn.done"));
+      reload();
+    } catch (err) {
+      setActionError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const cancel = async () => {
     if (!data) return;
     setBusy(true);
@@ -133,6 +174,17 @@ export default function ReservationDetailPanel() {
 
   const editable = canManage && RESERVATION_OPEN_STATUSES.includes(data.status);
   const canCheckOut = canManage && data.status === "CHECKED_IN";
+  // Marcas y acciones de Fase 1 según el estado de la reserva.
+  const canMove = canManage && ["PENDING", "CONFIRMED", "CHECKED_IN"].includes(data.status);
+  const canEarly = canMove;
+  const canLate = canManage && ["CONFIRMED", "CHECKED_IN"].includes(data.status);
+  const canPass = canManage && RESERVATION_OPEN_STATUSES.includes(data.status);
+  const canNoShow = editable;
+  const tabs: TabBarItem<DetailTab>[] = [
+    { id: "summary", label: t("tabs.summary") },
+    { id: "guests", label: t("tabs.guests"), count: data.guests?.length },
+    { id: "history", label: t("tabs.history") },
+  ];
   const guests = [t("detail.adults", { count: data.adults }), t("detail.children", { count: data.children })].join(
     " · "
   );
@@ -214,6 +266,57 @@ export default function ReservationDetailPanel() {
                 onClick={() => void checkOut()}
               />
             )}
+            {canMove && (
+              <ITButton
+                size="sm"
+                variant="outlined"
+                color="gray"
+                icon={<FaExchangeAlt size={11} />}
+                label={t("detail.moveRoom")}
+                onClick={() => setMoveOpen(true)}
+              />
+            )}
+            {canEarly && (
+              <ITButton
+                size="sm"
+                variant={data.earlyCheckIn ? "filled" : "outlined"}
+                color="gray"
+                icon={<FaSun size={11} />}
+                label={t("detail.earlyCheckIn")}
+                disabled={busy}
+                onClick={() => void toggleEarly()}
+              />
+            )}
+            {canLate && (
+              <ITButton
+                size="sm"
+                variant={data.lateCheckOutTime ? "filled" : "outlined"}
+                color="gray"
+                icon={<FaClock size={11} />}
+                label={t("detail.lateCheckOut")}
+                onClick={() => setLateOpen(true)}
+              />
+            )}
+            {canPass && (
+              <ITButton
+                size="sm"
+                variant="outlined"
+                color="gray"
+                icon={<FaQrcode size={11} />}
+                label={t("detail.pass")}
+                onClick={() => setPassOpen(true)}
+              />
+            )}
+            {canNoShow && (
+              <ITButton
+                size="sm"
+                variant="outlined"
+                color="gray"
+                icon={<FaUserSlash size={11} />}
+                label={t("detail.noShow")}
+                onClick={() => setNoShowOpen(true)}
+              />
+            )}
             {editable && (
               <ITButton
                 size="sm"
@@ -228,6 +331,12 @@ export default function ReservationDetailPanel() {
         </ITFlex>
       </ITCard>
 
+      <TabBar items={tabs} value={tab} onChange={setTab} />
+
+      {tab === "guests" && <GuestsTab reservation={data} canManage={canManage} onChanged={reload} />}
+      {tab === "history" && <HistoryTab reservationId={data.id} refreshKey={data} />}
+
+      {tab === "summary" && (
       <ITGrid container columns={12} spacing={3}>
         <ITGrid item xs={12} md={4}>
           <PanelCard title={t("detail.contact")}>
@@ -271,10 +380,15 @@ export default function ReservationDetailPanel() {
               {data.checkedInAt && <InfoRow label={t("detail.checkedInAt")} value={fmtDateTime(data.checkedInAt)} />}
               {data.checkedOutAt && <InfoRow label={t("detail.checkedOutAt")} value={fmtDateTime(data.checkedOutAt)} />}
               {data.cancelledAt && <InfoRow label={t("detail.cancelledAt")} value={fmtDateTime(data.cancelledAt)} />}
+              {data.earlyCheckIn && <InfoRow label={t("detail.earlyCheckIn")} value={t("detail.yes")} />}
+              {data.lateCheckOutTime && <InfoRow label={t("detail.lateCheckOut")} value={data.lateCheckOutTime} />}
+              {data.noShowAt && <InfoRow label={t("detail.noShowAt")} value={fmtDateTime(data.noShowAt)} />}
+              {data.noShowReason && <InfoRow label={t("detail.noShowReason")} value={data.noShowReason} />}
             </ITStack>
           </PanelCard>
         </ITGrid>
       </ITGrid>
+      )}
 
       <CheckInDialog
         open={checkInOpen}
@@ -294,6 +408,47 @@ export default function ReservationDetailPanel() {
           setFormOpen(false);
           reload();
         }}
+      />
+
+      <NoShowDialog
+        open={noShowOpen}
+        reservationId={data.id}
+        folio={data.folio}
+        onClose={() => setNoShowOpen(false)}
+        onDone={() => {
+          setNoShowOpen(false);
+          reload();
+        }}
+      />
+
+      <MoveRoomDialog
+        open={moveOpen}
+        reservation={data}
+        onClose={() => setMoveOpen(false)}
+        onDone={() => {
+          setMoveOpen(false);
+          reload();
+        }}
+      />
+
+      <LateCheckOutDialog
+        open={lateOpen}
+        reservationId={data.id}
+        current={data.lateCheckOutTime ?? null}
+        onClose={() => setLateOpen(false)}
+        onDone={() => {
+          setLateOpen(false);
+          reload();
+        }}
+      />
+
+      <PassDialog
+        open={passOpen}
+        reservationId={data.id}
+        folio={data.folio}
+        passCode={data.passCode}
+        onClose={() => setPassOpen(false)}
+        onChanged={reload}
       />
 
       <ConfirmDialog
