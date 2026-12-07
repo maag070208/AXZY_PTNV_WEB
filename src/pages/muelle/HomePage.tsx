@@ -86,15 +86,24 @@ const normalize = (value: string): string =>
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, "");
 
-/** Módulo principal por área. Solo se usa si la persona tiene ese permiso. */
-const AREA_ROUTES: { match: RegExp; path: string }[] = [
-  { match: /RECEPCION/, path: "/reception" },
-  { match: /RECURSOSHUMANOS|RH/, path: "/hr" },
-  { match: /ALMACEN/, path: "/inventory" },
-  { match: /MANTENIMIENTO/, path: "/inventory" },
-  { match: /SISTEMAS/, path: "/tickets" },
-  { match: /AYB|ALIMENTOS|RESTAURANTE/, path: "/kitchen" },
-  { match: /DIRECCION|ADMINISTRACION|CONTABILIDAD/, path: "/muelle/purchase-orders" },
+/**
+ * Módulo principal por área, en orden de preferencia. Se usa la primera ruta
+ * que exista y que la persona pueda ver; si no, cae a Mi tablero.
+ */
+const AREA_ROUTES: { match: RegExp; paths: string[] }[] = [
+  { match: /RECEPCION/, paths: ["/reception"] },
+  { match: /RECURSOSHUMANOS|RH/, paths: ["/hr"] },
+  { match: /ALMACEN/, paths: ["/inventory"] },
+  { match: /MANTENIMIENTO/, paths: ["/inventory"] },
+  { match: /SISTEMAS/, paths: ["/tickets"] },
+  { match: /^AB$|ALIMENTOS|RESTAURANTE/, paths: ["/kitchen", "/tickets"] },
+  { match: /OPERACIONES|HOTEL/, paths: ["/linen", "/inventory", "/tickets"] },
+  { match: /BODAS|RESERVACIONES|CALLCENTER/, paths: ["/reception", "/tickets"] },
+  { match: /MARKETING|CABALLERIZAS|SPA/, paths: ["/dashboard"] },
+  {
+    match: /DIRECCION|ADMINISTRACION|CONTABILIDAD/,
+    paths: ["/muelle/purchase-orders"],
+  },
 ];
 
 /** Hojas de una pantalla del menú, en orden, con su ruta. */
@@ -172,20 +181,46 @@ export default function MuelleHomePage() {
   }, [permissions, role, tr]);
 
   const hasDepartment = Boolean(me?.person.departmentId);
+
+  const dashboardArea = useMemo<AccessCard>(
+    () => ({
+      id: "dashboard",
+      label: t("home.dashboard"),
+      path: "/dashboard",
+      icon: <FaRegClock size={15} />,
+      hint: t("home.yourAreaHint"),
+    }),
+    [t]
+  );
+
+  const ordersArea = useMemo<AccessCard>(
+    () => ({
+      id: "orders",
+      label: tr("common:nav.muelleOrders"),
+      path: "/muelle/purchase-orders",
+      icon: MUELLE_ICONS.orders,
+      hint: t("home.hintOrders"),
+    }),
+    [t, tr]
+  );
+
   const area = useMemo<AccessCard | null>(() => {
     if (!hasDepartment) return null;
     const department = normalize(me?.person.departmentName ?? "");
-    if (department) {
-      const match = AREA_ROUTES.find((route) => route.match.test(department));
-      if (match) {
-        const card = moduleCards.find(
-          (candidate) => candidate.path === match.path || candidate.path.startsWith(match.path)
-        );
-        if (card) return card;
-      }
+    const match = department
+      ? AREA_ROUTES.find((route) => route.match.test(department))
+      : undefined;
+
+    for (const path of match?.paths ?? []) {
+      if (path === "/dashboard") return dashboardArea;
+      if (path === "/muelle/purchase-orders") return ordersArea;
+      const card = moduleCards.find(
+        (candidate) => candidate.path === path || candidate.path.startsWith(path)
+      );
+      if (card) return card;
     }
-    return moduleCards[0] ?? null;
-  }, [hasDepartment, me?.person.departmentName, moduleCards]);
+    return moduleCards[0] ?? dashboardArea;
+  }, [hasDepartment, me?.person.departmentName, moduleCards, dashboardArea, ordersArea]);
 
   const muelleCards: AccessCard[] = [
     {
@@ -329,16 +364,7 @@ export default function MuelleHomePage() {
               </ITGrid>
             ))}
             <ITGrid item xs={12} sm={6} lg={3}>
-              <AccessTile
-                card={{
-                  id: "dashboard",
-                  label: t("home.dashboard"),
-                  path: "/dashboard",
-                  icon: <FaRegClock size={15} />,
-                  hint: t("home.yourAreaHint"),
-                }}
-                onOpen={() => navigate("/dashboard")}
-              />
+              <AccessTile card={dashboardArea} onOpen={() => navigate(dashboardArea.path)} />
             </ITGrid>
             {me?.roles.isAdmin && (
               <ITGrid item xs={12} sm={6} lg={3}>
