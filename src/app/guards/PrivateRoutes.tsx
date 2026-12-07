@@ -215,8 +215,9 @@ export default function PrivateRoutes() {
 
   const handleLogout = () => {
     dispatch(logout());
-    // `replace`: tras salir, "atrás" no debe devolver a la pantalla protegida.
-    navigate("/login", { replace: true });
+    // Tras salir se vuelve a la intranet pública; `replace`: "atrás" no debe
+    // devolver a la pantalla protegida.
+    navigate("/", { replace: true });
   };
 
   const sidebar: ITSidebarProps = {

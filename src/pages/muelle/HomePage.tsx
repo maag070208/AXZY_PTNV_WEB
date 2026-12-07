@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ITAlert, ITFlex, ITGrid, ITText } from "@axzydev/axzy_ui_system";
+import { ITAlert } from "@axzydev/axzy_ui_system";
 import {
   FaArrowRight,
   FaBook,
@@ -9,15 +9,19 @@ import {
   FaInbox,
   FaPlus,
   FaRegCheckSquare,
+  FaSearch,
   FaShoppingCart,
+  FaSignInAlt,
+  FaTh,
   FaTicketAlt,
 } from "react-icons/fa";
-import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { Navigate, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { RootState } from "@app/store";
+import type { AppDispatch, RootState } from "@app/store";
 import { APP_SCREENS, isScreenVisible, type AppScreen } from "@entities/permission";
-import { useCurrentRole, usePermissions } from "@entities/user";
+import { logout, useCurrentRole, usePermissions } from "@entities/user";
+import { ticketsApi, type Ticket } from "@entities/ticket";
 import {
   muelleApi,
   type MuelleAnnouncement,
@@ -26,6 +30,8 @@ import {
   type MuelleSummary,
 } from "@entities/muelle";
 import { dyn } from "@shared/i18n/dyn";
+import { blobatarDataUri } from "@shared/lib/blobatar";
+import { API_CONSTANTS } from "@shared/api/constants/API_CONSTANTS";
 import {
   MuelleQuotationStatusBadge,
   MuelleStatusBadge,
@@ -61,30 +67,51 @@ const leavesOf = (screen: AppScreen): AppScreen[] =>
 const greetingKey = (hour: number): string =>
   hour < 12 ? "home.goodMorning" : hour < 19 ? "home.goodAfternoon" : "home.goodEvening";
 
+const matches = (query: string, ...values: (string | null | undefined)[]): boolean => {
+  if (!query) return true;
+  const needle = normalize(query);
+  return values.some((value) => value && normalize(value).includes(needle));
+};
+
+/** Ancho del contenido del portal (barra, encabezado y secciones alineados). */
+const CONTAINER = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
+
 interface Tile {
   id: string;
   label: string;
   hint: string;
   icon: ReactNode;
-  path: string;
+  onOpen: () => void;
   badge?: number;
 }
 
+/** Marca del portal: muelle sobre el agua. */
+function MuelleMark() {
+  return (
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#5fb4bf] text-[#0b3a4c] shadow-sm">
+      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+        <path d="M3 7h18M6 7v7M12 7v7M18 7v7" />
+        <path d="M3 17c1.5 1.2 3 1.2 4.5 0s3-1.2 4.5 0 3 1.2 4.5 0 3-1.2 4.5 0" />
+      </svg>
+    </span>
+  );
+}
+
 /** Tarjeta blanca sobre el encabezado de color (accesos del portal). */
-function HeroTile({ tile, onOpen }: { tile: Tile; onOpen: () => void }) {
+function HeroTile({ tile }: { tile: Tile }) {
   return (
     <button
       type="button"
-      onClick={onOpen}
-      className="relative flex h-full w-full cursor-pointer flex-col items-start gap-2 rounded-2xl bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+      onClick={tile.onOpen}
+      className="relative flex h-full w-full cursor-pointer flex-col items-start rounded-2xl bg-white! p-5 text-left shadow-[0_6px_20px_-12px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(0,0,0,0.5)]"
     >
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[color:color-mix(in_srgb,var(--color-primary)_12%,white)] text-[color:var(--color-primary)]!">
+      <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#e6eef1]! text-[#244b5e]!">
         {tile.icon}
       </span>
-      <span className="text-[13px] font-bold text-slate-800">{tile.label}</span>
-      <span className="text-[11px] text-slate-500">{tile.hint}</span>
+      <span className="text-[16px] font-bold text-slate-900">{tile.label}</span>
+      <span className="mt-1 text-[13px] text-slate-500">{tile.hint}</span>
       {tile.badge ? (
-        <span className="absolute right-3 top-3 rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-bold text-amber-950">
+        <span className="absolute right-4 top-4 rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-bold text-amber-950">
           {tile.badge}
         </span>
       ) : null}
@@ -92,127 +119,165 @@ function HeroTile({ tile, onOpen }: { tile: Tile; onOpen: () => void }) {
   );
 }
 
-function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+function SectionTitle({ id, title, action, onAction }: { id?: string; title: string; action?: string; onAction?: () => void }) {
   return (
-    <ITFlex justify="between" align="center" className="mb-3">
-      <ITText className="font-serif text-[22px] text-slate-800!">{title}</ITText>
+    <div id={id} className="mb-4 flex scroll-mt-6 items-end justify-between gap-3">
+      <h2 className="font-serif text-[28px]! font-normal leading-none text-slate-900!">{title}</h2>
       {action && (
         <button
           type="button"
           onClick={onAction}
-          className="cursor-pointer text-[12px] font-semibold text-[color:var(--color-primary)]! hover:underline"
+          className="cursor-pointer text-[13px] font-semibold text-[#1f5a73]! hover:underline"
         >
           {action}
         </button>
       )}
-    </ITFlex>
+    </div>
+  );
+}
+
+function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={`rounded-2xl border border-[#e7e3da]! bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] ${className}`}>
+      {children}
+    </div>
   );
 }
 
 function AnnouncementCard({ row }: { row: MuelleAnnouncement }) {
   const { t, i18n } = useTranslation("muelle");
   return (
-    <div
-      className={`flex h-full flex-col gap-1.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm ${
-        row.pinned ? "border-t-[3px] border-t-rose-700" : ""
-      }`}
-    >
-      <ITText className="text-[10px] font-bold uppercase tracking-wider text-[color:var(--color-primary)]!">
-        {row.pinned && <span className="text-rose-700">{t("home.important")} · </span>}
+    <Card className={`flex h-full flex-col gap-2 ${row.pinned ? "border-t-[3px] border-t-[#8c2f2b]!" : ""}`}>
+      <span
+        className={`text-[11px] font-bold uppercase tracking-[0.08em] ${row.pinned ? "text-[#8c2f2b]" : "text-[#1f5a73]"}`}
+      >
+        {row.pinned && `${t("home.important")} · `}
         {row.departmentName ?? t("home.allHotel")}
-      </ITText>
-      <ITText className="text-[14px] font-bold text-slate-800">{row.title}</ITText>
-      <ITText className="line-clamp-3 text-[12px] text-slate-600">{row.body}</ITText>
-      <ITText className="mt-auto text-[10px] text-slate-400">
+      </span>
+      <span className="text-[17px] font-bold leading-snug text-slate-900">{row.title}</span>
+      <span className="line-clamp-3 text-[14px] leading-relaxed text-slate-600">{row.body}</span>
+      <span className="mt-auto pt-1 text-[11px] text-slate-400">
         {row.authorName} · {formatDate(row.createdAt, i18n.language)}
-      </ITText>
-    </div>
+      </span>
+    </Card>
   );
 }
 
 function ManualList({
   label,
+  detail,
   tone,
   rows,
   empty,
+  onOpen,
 }: {
   label: string;
+  detail: string;
   tone: "primary" | "sand";
   rows: MuelleManual[];
   empty: string;
+  onOpen: (row: MuelleManual) => void;
 }) {
   const { t } = useTranslation("muelle");
   const tr = dyn(t);
-  const pill =
-    tone === "primary"
-      ? "bg-[color:var(--color-primary)] text-white"
-      : "bg-amber-100 text-amber-900";
+  const pill = tone === "primary" ? "bg-[#1f4b5f]! text-white" : "bg-[#f6e3cf] text-[#7a4a1d]";
   return (
-    <div className="flex h-full flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <span className={`w-fit rounded-full px-2.5 py-0.5 text-[10px] font-bold ${pill}`}>{label}</span>
-      {rows.length === 0 && <ITText className="text-[12px] text-slate-400">{empty}</ITText>}
+    <Card className="flex h-full flex-col gap-3">
+      <div className="flex items-center gap-2">
+        <span className={`rounded-full px-3 py-1 text-[11px] font-bold ${pill}`}>{label}</span>
+        <span className="text-[12px] text-slate-500">{detail}</span>
+      </div>
+      {rows.length === 0 && <span className="text-[13px] text-slate-400">{empty}</span>}
       {rows.map((row) => (
         <button
           key={row.id}
           type="button"
-          onClick={() => void muelleApi.downloadManual(row.id, row.fileName)}
-          className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-2.5 text-left transition hover:border-slate-200 hover:bg-slate-50"
+          onClick={() => onOpen(row)}
+          className="flex cursor-pointer items-center gap-3 rounded-xl bg-[#f6f4ef]! p-3 text-left transition hover:bg-[#efece4]!"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[9px] font-bold text-slate-500 shadow-sm">
-            PDF
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[10px] font-bold text-slate-500 shadow-sm">
+            {(row.fileName.split(".").pop() ?? "PDF").toUpperCase().slice(0, 4)}
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[12px] font-bold text-slate-800">{row.title}</span>
-            <span className="block truncate text-[10px] text-slate-500">
+            <span className="block truncate text-[14px] font-bold text-slate-800">{row.title}</span>
+            <span className="block truncate text-[12px] text-slate-500">
               {tr(`kind.${row.kind}`)}
               {row.departmentName ? ` · ${row.departmentName}` : ""}
             </span>
           </span>
         </button>
       ))}
-    </div>
+    </Card>
   );
 }
 
 function SideCard({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <ITFlex justify="between" align="center" className="mb-2">
-        <ITText className="text-[14px] font-bold text-slate-800">{title}</ITText>
+    <Card>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <span className="text-[16px] font-bold text-slate-900">{title}</span>
         {action}
-      </ITFlex>
+      </div>
       {children}
-    </div>
+    </Card>
   );
 }
 
+const TICKET_TONE: Record<Ticket["status"], string> = {
+  OPEN: "bg-amber-100 text-amber-800",
+  IN_PROGRESS: "bg-[#e3edf2] text-[#1f5a73]",
+  CLOSED: "bg-emerald-100 text-emerald-800",
+};
+
+/**
+ * Portal de Muelle: la página principal de la intranet. Sin sesión muestra los
+ * avisos y manuales para todo el hotel; con sesión agrega lo de la persona
+ * (compras de su área, cotizaciones, tickets y accesos según sus roles).
+ */
 export default function MuelleHomePage() {
-  const { t, i18n } = useTranslation(["muelle", "common"]);
+  const { t, i18n } = useTranslation(["muelle", "common", "tickets"]);
   const navigate = useNavigate();
-  const user = useSelector((s: RootState) => s.auth.user);
+  const dispatch = useDispatch<AppDispatch>();
+  const { token, user } = useSelector((s: RootState) => s.auth);
   const permissions = usePermissions();
   const role = useCurrentRole();
   const tr = dyn(t);
+  const signedIn = Boolean(token);
 
   const [summary, setSummary] = useState<MuelleSummary | null>(null);
   const [me, setMe] = useState<MuelleMe | null>(null);
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [guest, setGuest] = useState<{ announcements: MuelleAnnouncement[]; manuals: MuelleManual[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    Promise.all([muelleApi.summary(), muelleApi.me()])
-      .then(([summaryData, meData]) => {
-        if (!alive) return;
-        setSummary(summaryData);
-        setMe(meData);
-      })
+    setLoading(true);
+    setError(null);
+    const load = signedIn
+      ? Promise.all([
+          muelleApi.summary(),
+          muelleApi.me(),
+          ticketsApi.list().catch(() => ({ data: [] as Ticket[], total: 0 })),
+        ]).then(([summaryData, meData, ticketData]) => {
+          if (!alive) return;
+          setSummary(summaryData);
+          setMe(meData);
+          setTickets(ticketData.data);
+        })
+      : muelleApi.publicPortal().then((data) => {
+          if (alive) setGuest(data);
+        });
+    load
       .catch((err) => alive && setError(errorMessage(err)))
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [signedIn]);
 
   // "Tu área": el módulo principal del departamento que la persona puede ver.
   const areaShortcut = useMemo(() => {
@@ -234,7 +299,8 @@ export default function MuelleHomePage() {
   const perms = me?.permissions;
   const area = summary?.area ?? null;
   const departmentName = me?.person.departmentName ?? null;
-  const firstName = user?.name?.trim().split(/\s+/)[0] ?? me?.person.name.split(/\s+/)[0] ?? "";
+  const displayName = user?.name ?? me?.person.name ?? "";
+  const firstName = displayName.trim().split(/\s+/)[0] ?? "";
 
   const roleLabel = useMemo(() => {
     if (!me) return "";
@@ -246,27 +312,47 @@ export default function MuelleHomePage() {
     return dept || t("home.noDepartment");
   }, [me, departmentName, t]);
 
+  const announcements = (signedIn ? summary?.announcements : guest?.announcements) ?? [];
+  const publicManuals = (signedIn ? summary?.manuals.public : guest?.manuals) ?? [];
+  const areaManuals = summary?.manuals.area ?? [];
+  const shownAnnouncements = announcements.filter((row) => matches(query, row.title, row.body, row.departmentName));
+  const shownPublic = publicManuals.filter((row) => matches(query, row.title, row.description, row.departmentName));
+  const shownArea = areaManuals.filter((row) => matches(query, row.title, row.description));
+  const myTickets = tickets.filter((ticket) => ticket.createdById === user?.id).slice(0, 3);
+
+  // Contraseña provisional: el cambio obligatorio vive en la zona privada.
+  if (signedIn && user?.mustChangePassword) return <Navigate to="/dashboard" replace />;
+
+  const goLogin = () => navigate("/login");
+  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const requireLogin = (path: string) => () => (signedIn ? navigate(path) : goLogin());
+  const openManual = (row: MuelleManual) =>
+    void (signedIn
+      ? muelleApi.downloadManual(row.id, row.fileName)
+      : muelleApi.downloadPublicManual(row.id, row.fileName)
+    ).catch((err) => setError(errorMessage(err)));
+
   const tiles: Tile[] = [
     {
       id: "announcements",
       label: t("home.tiles.announcements"),
       hint: t("home.tiles.announcementsHint"),
-      icon: <FaBullhorn size={14} />,
-      path: "/muelle/announcements",
+      icon: <FaBullhorn size={16} />,
+      onOpen: signedIn ? () => navigate("/muelle/announcements") : () => scrollTo("portal-announcements"),
     },
     {
       id: "manuals",
       label: t("home.tiles.manuals"),
       hint: t("home.tiles.manualsHint"),
-      icon: <FaBook size={14} />,
-      path: "/muelle/manuals",
+      icon: <FaBook size={16} />,
+      onOpen: signedIn ? () => navigate("/muelle/manuals") : () => scrollTo("portal-manuals"),
     },
     {
       id: "tickets",
       label: t("home.tiles.tickets"),
-      hint: t("home.tiles.ticketsHint"),
-      icon: <FaRegCheckSquare size={14} />,
-      path: "/tickets",
+      hint: signedIn ? t("home.tiles.ticketsHint") : t("home.signInToSee"),
+      icon: <FaRegCheckSquare size={16} />,
+      onOpen: requireLogin("/tickets"),
     },
   ];
   if (perms?.canCreateOrder) {
@@ -274,8 +360,8 @@ export default function MuelleHomePage() {
       id: "newOrder",
       label: t("home.tiles.newOrder"),
       hint: t("home.tiles.newOrderHint"),
-      icon: <FaShoppingCart size={14} />,
-      path: "/muelle/purchase-orders/new",
+      icon: <FaShoppingCart size={16} />,
+      onOpen: () => navigate("/muelle/purchase-orders/new"),
     });
   }
   if (perms?.canRequestQuotation) {
@@ -283,8 +369,8 @@ export default function MuelleHomePage() {
       id: "quotation",
       label: t("home.tiles.quotation"),
       hint: t("home.tiles.quotationHint"),
-      icon: <FaFileInvoiceDollar size={14} />,
-      path: "/muelle/quotations/new",
+      icon: <FaFileInvoiceDollar size={16} />,
+      onOpen: () => navigate("/muelle/quotations/new"),
     });
   }
   if (perms?.canAttendQuotation) {
@@ -292,8 +378,8 @@ export default function MuelleHomePage() {
       id: "toAttend",
       label: t("home.tiles.toAttend"),
       hint: t("home.tiles.toAttendHint"),
-      icon: <FaInbox size={14} />,
-      path: "/muelle/quotations?view=to_attend",
+      icon: <FaInbox size={16} />,
+      onOpen: () => navigate("/muelle/quotations?view=to_attend"),
       badge: summary?.counts.toAttendQuotations ?? 0,
     });
   }
@@ -302,8 +388,8 @@ export default function MuelleHomePage() {
       id: "config",
       label: t("home.tiles.config"),
       hint: t("home.tiles.configHint"),
-      icon: <FaCog size={14} />,
-      path: "/muelle/admin",
+      icon: <FaCog size={16} />,
+      onOpen: () => navigate("/muelle/admin"),
     });
   }
 
@@ -315,221 +401,354 @@ export default function MuelleHomePage() {
       ]
     : [];
 
+  const avatar = user?.photoUrl
+    ? `${API_CONSTANTS.BASE_URL}${user.photoUrl}`
+    : blobatarDataUri(displayName || user?.username || "?");
+
+  const handleLogout = () => {
+    setMenuOpen(false);
+    dispatch(logout());
+    setSummary(null);
+    setMe(null);
+    setTickets([]);
+  };
+
+  const greeting = signedIn && firstName
+    ? `${tr(greetingKey(new Date().getHours()))}, ${firstName}`
+    : t("home.welcome");
+
   return (
-    <div className="min-w-full pb-12">
-      {/* Encabezado de color: saludo, rol y accesos. */}
-      <div className="bg-[linear-gradient(135deg,var(--color-primary),color-mix(in_srgb,var(--color-primary)_70%,black))] px-8 pb-8 pt-7 text-white">
-        <ITFlex justify="between" align="start" gap={4} wrap="wrap" className="mb-6">
-          <div>
-            <h1 className="font-serif text-[32px] leading-tight text-white!">
-              {firstName ? `${tr(greetingKey(new Date().getHours()))}, ${firstName}` : t("home.title")}
-            </h1>
-            <p className="mt-1 text-[13px] text-white/75">
-              {roleLabel ? `${roleLabel} · ` : ""}
-              {t("home.subtitle")}
-            </p>
-          </div>
-          <ITFlex gap={2} wrap="wrap">
-            {areaShortcut && (
+    <div className="min-h-screen bg-[#f4f2ed] pb-16">
+      {/* Barra del portal: marca, búsqueda y sesión. */}
+      <header className="bg-[#173f52]">
+        <div className={`${CONTAINER} flex flex-wrap items-center gap-x-6 gap-y-3 py-4`}>
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex cursor-pointer items-center gap-3 text-left">
+            <MuelleMark />
+            <span>
+              <span className="block text-[22px] font-bold leading-none text-white">Muelle</span>
+              <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-white/70">
+                {t("home.brandTagline")}
+              </span>
+            </span>
+          </button>
+
+          <label className="order-3 flex w-full min-w-0 items-center gap-3 rounded-xl bg-white/10! px-4 py-2.5 text-white/60 ring-1 ring-white/10 focus-within:ring-white/40 md:order-none md:w-auto md:flex-1">
+            <FaSearch size={13} />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t("home.searchPlaceholder")}
+              aria-label={t("home.searchPlaceholder")}
+              className="w-full bg-transparent text-[14px] text-white outline-none placeholder:text-white/50"
+            />
+          </label>
+
+          <div className="ml-auto flex items-center gap-2">
+            {signedIn ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => navigate("/dashboard")}
+                  className="flex cursor-pointer items-center gap-2 rounded-full bg-[#f3e2c7]! px-4 py-2 text-[13px] font-bold text-[#5b3a12]! transition hover:bg-[#f7ead5]!"
+                >
+                  <FaTh size={11} /> {t("home.openSystem")}
+                </button>
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen((open) => !open)}
+                    aria-label={t("common:nav.accountMenu", { name: displayName })}
+                    aria-expanded={menuOpen}
+                    className="flex cursor-pointer items-center gap-2 rounded-full p-0.5 ring-2 ring-white/20 transition hover:ring-white/50"
+                  >
+                    <img src={avatar} alt="" className="h-9 w-9 rounded-full bg-white object-cover" />
+                  </button>
+                  {menuOpen && (
+                    <div className="absolute right-0 z-20 mt-2 w-56 overflow-hidden rounded-xl border border-slate-200! bg-white py-1 shadow-xl">
+                      <div className="border-b border-slate-100! px-4 py-2.5">
+                        <span className="block truncate text-[13px] font-bold text-slate-800">{displayName}</span>
+                        <span className="block truncate text-[11px] text-slate-500">{user?.username}</span>
+                      </div>
+                      <button type="button" onClick={() => navigate("/notifications")} className="block w-full cursor-pointer px-4 py-2 text-left text-[13px] text-slate-700! hover:bg-slate-50!">
+                        {t("common:nav.notifications")}
+                      </button>
+                      <button type="button" onClick={handleLogout} className="block w-full cursor-pointer px-4 py-2 text-left text-[13px] text-rose-700! hover:bg-rose-50!">
+                        {t("common:nav.logout")}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : (
               <button
                 type="button"
-                onClick={() => navigate(areaShortcut)}
-                className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/30 px-4 py-2.5 text-[13px] font-semibold text-white! transition hover:bg-white/10"
+                onClick={goLogin}
+                className="flex cursor-pointer items-center gap-2 rounded-full bg-[#f3e2c7]! px-5 py-2.5 text-[13px] font-bold text-[#5b3a12]! transition hover:bg-[#f7ead5]!"
               >
-                {t("home.yourArea")} <FaArrowRight size={10} />
+                <FaSignInAlt size={12} /> {t("home.signIn")}
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => navigate("/tickets")}
-              className="flex cursor-pointer items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[13px] font-semibold text-[color:var(--color-primary)]! shadow-sm transition hover:shadow-md"
-            >
-              <FaTicketAlt size={12} /> {t("home.raiseTicket")}
-            </button>
-          </ITFlex>
-        </ITFlex>
-        <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" }}>
-          {tiles.map((tile) => (
-            <HeroTile key={tile.id} tile={tile} onOpen={() => navigate(tile.path)} />
-          ))}
+          </div>
         </div>
-      </div>
+      </header>
 
-      <div className="px-8 pt-6">
+      {/* Encabezado de color: saludo, rol y accesos. */}
+      <section className="bg-[linear-gradient(180deg,#23495d,#1f4357)]">
+        <div className={`${CONTAINER} pb-10 pt-12`}>
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
+            <div className="min-w-0">
+              <h1 className="font-serif text-[34px]! font-normal leading-[1.1] text-white! sm:text-[46px]!">{greeting}</h1>
+              <p className="mt-2 text-[16px] text-white/80">
+                {signedIn && roleLabel ? `${roleLabel} · ` : ""}
+                {signedIn ? t("home.subtitle") : t("home.guestSubtitle")}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {areaShortcut && (
+                <button
+                  type="button"
+                  onClick={() => navigate(areaShortcut)}
+                  className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/35! px-5 py-3 text-[14px] font-semibold text-white! transition hover:bg-white/10!"
+                >
+                  {t("home.yourArea")} <FaArrowRight size={11} />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={requireLogin("/tickets")}
+                className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-white! px-5 py-3 text-[14px] font-bold text-[#173f52]! shadow-sm transition hover:shadow-md"
+              >
+                <FaTicketAlt size={14} /> {t("home.raiseTicket")}
+              </button>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-3 sm:gap-4">
+            {tiles.map((tile) => (
+              <div key={tile.id} className="min-w-0 grow basis-[calc(50%-8px)] md:basis-[220px]">
+                <HeroTile tile={tile} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <main className={`${CONTAINER} pt-10`}>
         {error && (
-          <ITAlert variant="error" dismissible onDismiss={() => setError(null)} className="mb-4">
+          <ITAlert variant="error" dismissible onDismiss={() => setError(null)} className="mb-6">
             {error}
           </ITAlert>
         )}
         {!loading && me && !me.person.departmentId && (
-          <ITAlert variant="warning" className="mb-4">
+          <ITAlert variant="warning" className="mb-6">
             {t("home.noDepartmentHint")}
           </ITAlert>
         )}
 
-        <ITGrid container columns={12} spacing={4}>
-          <ITGrid item xs={12} lg={8}>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="min-w-0">
             <SectionTitle
+              id="portal-announcements"
               title={t("home.announcementsTitle")}
-              action={t("home.seeAll")}
+              action={signedIn ? t("home.seeAll") : undefined}
               onAction={() => navigate("/muelle/announcements")}
             />
-            {loading && <ITText className="text-[12px] text-slate-400">{t("common:actions.loading")}</ITText>}
-            {!loading && (summary?.announcements.length ?? 0) === 0 && (
-              <div className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-[12px] text-slate-400">
-                {t("home.emptyAnnouncements")}
+            {loading && <span className="text-[13px] text-slate-400">{t("common:actions.loading")}</span>}
+            {!loading && shownAnnouncements.length === 0 && (
+              <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-[13px] text-slate-400">
+                {query ? t("home.noResults") : t("home.emptyAnnouncements")}
               </div>
             )}
-            <div className="grid gap-3 sm:grid-cols-2">
-              {summary?.announcements.map((row) => (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {shownAnnouncements.map((row) => (
                 <AnnouncementCard key={row.id} row={row} />
               ))}
             </div>
 
-            <div className="mt-8">
+            <div className="mt-12">
               <SectionTitle
+                id="portal-manuals"
                 title={t("home.manualsTitle")}
-                action={t("home.library")}
+                action={signedIn ? t("home.library") : undefined}
                 onAction={() => navigate("/muelle/manuals")}
               />
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className={`grid gap-4 ${signedIn ? "sm:grid-cols-2" : ""}`}>
                 <ManualList
                   label={t("home.forEveryone")}
+                  detail={t("home.publicDetail")}
                   tone="primary"
-                  rows={summary?.manuals.public ?? []}
-                  empty={t("home.noManuals")}
+                  rows={shownPublic}
+                  empty={query ? t("home.noResults") : t("home.noManuals")}
+                  onOpen={openManual}
                 />
-                <ManualList
-                  label={departmentName ? t("home.fromYourArea", { area: departmentName }) : t("home.fromYourAreaEmpty")}
-                  tone="sand"
-                  rows={summary?.manuals.area ?? []}
-                  empty={departmentName ? t("home.noManuals") : t("home.noDepartmentHint")}
-                />
+                {signedIn && (
+                  <ManualList
+                    label={t("home.fromYourAreaEmpty")}
+                    detail={departmentName ? t("home.onlyArea", { area: departmentName }) : t("home.noDepartment")}
+                    tone="sand"
+                    rows={shownArea}
+                    empty={departmentName ? (query ? t("home.noResults") : t("home.noManuals")) : t("home.noDepartmentHint")}
+                    onOpen={openManual}
+                  />
+                )}
               </div>
             </div>
-          </ITGrid>
+          </div>
 
-          <ITGrid item xs={12} lg={4}>
-            <ITFlex direction="column" gap={3}>
-              {area && (
-                <div className="rounded-2xl bg-[linear-gradient(160deg,var(--color-primary),color-mix(in_srgb,var(--color-primary)_75%,black))] p-4 text-white shadow-sm">
-                  <ITFlex justify="between" align="center" className="mb-3">
-                    <span className="text-[14px] font-bold">{t("home.areaPurchases")}</span>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-200">
-                      {t("home.headsAndManagers")}
-                    </span>
-                  </ITFlex>
-                  <div className="mb-3 grid grid-cols-3 gap-2">
-                    {kpis.map((kpi) => (
-                      <button
-                        key={kpi.label}
-                        type="button"
-                        onClick={() => navigate(kpi.path)}
-                        className={`cursor-pointer rounded-xl p-2.5 text-left text-white! transition hover:bg-white/15 ${
-                          kpi.alert ? "bg-amber-300/25 ring-1 ring-amber-300/60" : "bg-white/10"
-                        }`}
-                      >
-                        <span className="block text-[22px] font-bold leading-none">{kpi.value}</span>
-                        <span className="mt-1 block text-[10px] text-white/75">{kpi.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                  {area.items.length === 0 && (
-                    <ITText className="py-2 text-[12px] text-white/70">{t("home.noAreaOrders")}</ITText>
-                  )}
-                  {area.items.map((order) => (
-                    <button
-                      key={order.id}
-                      type="button"
-                      onClick={() => navigate(`/muelle/purchase-orders/${order.id}`)}
-                      className="flex w-full cursor-pointer items-center justify-between gap-2 border-t border-white/15 py-2.5 text-left text-white!"
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate text-[12px] font-semibold">
-                          {order.folio} · {order.firstProduct}
-                        </span>
-                        <span className="block text-[10px] text-white/65">{money(order.total, i18n.language)}</span>
-                      </span>
-                      {order.myTurn ? (
-                        <span className="shrink-0 rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-bold text-amber-950">
-                          {t("home.yourSignature")}
-                        </span>
-                      ) : (
-                        <span className="shrink-0">
-                          <MuelleStatusBadge status={order.status} />
-                        </span>
-                      )}
-                    </button>
+          <aside className="flex flex-col gap-4 lg:pt-[52px]">
+            {!signedIn && (
+              <div className="rounded-2xl bg-[linear-gradient(160deg,#23495d,#163a4b)] p-6 text-white shadow-sm">
+                <span className="block text-[18px] font-bold">{t("home.guestCardTitle")}</span>
+                <p className="mt-2 text-[14px] leading-relaxed text-white/80">{t("home.guestCardHint")}</p>
+                <ul className="mt-4 space-y-2 text-[13px] text-white/90">
+                  {(["guestPerk1", "guestPerk2", "guestPerk3"] as const).map((key) => (
+                    <li key={key} className="flex items-center gap-2">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#f3e2c7]!" /> {t(`home.${key}`)}
+                    </li>
                   ))}
-                  <button
-                    type="button"
-                    onClick={() => navigate("/muelle/purchase-orders/new")}
-                    className="mt-2 w-full cursor-pointer rounded-xl bg-amber-100 py-2.5 text-[13px] font-bold text-amber-950! transition hover:bg-amber-200"
-                  >
-                    + {t("home.tiles.newOrder")}
-                  </button>
-                </div>
-              )}
-
-              {perms?.canRequestQuotation && (
-                <SideCard
-                  title={t("home.myQuotations")}
-                  action={
-                    <button
-                      type="button"
-                      onClick={() => navigate("/muelle/quotations/new")}
-                      className="flex cursor-pointer items-center gap-1 rounded-lg bg-[color:var(--color-primary)] px-2.5 py-1.5 text-[11px] font-bold text-white!"
-                    >
-                      <FaPlus size={8} /> {t("home.request")}
-                    </button>
-                  }
+                </ul>
+                <button
+                  type="button"
+                  onClick={goLogin}
+                  className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#f3e2c7]! py-3 text-[14px] font-bold text-[#5b3a12]! transition hover:bg-[#f7ead5]!"
                 >
-                  {(summary?.myQuotations.length ?? 0) === 0 && (
-                    <ITText className="text-[12px] text-slate-400">{t("home.noQuotations")}</ITText>
-                  )}
-                  {summary?.myQuotations.map((quotation) => (
+                  <FaSignInAlt size={12} /> {t("home.signIn")}
+                </button>
+              </div>
+            )}
+
+            {area && (
+              <div className="rounded-2xl bg-[linear-gradient(160deg,#23495d,#163a4b)] p-5 text-white shadow-sm">
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="text-[16px] font-bold">{t("home.areaPurchases")}</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#f3e2c7]">
+                    {t("home.headsAndManagers")}
+                  </span>
+                </div>
+                <div className="mb-3 grid grid-cols-3 gap-2">
+                  {kpis.map((kpi) => (
                     <button
-                      key={quotation.id}
+                      key={kpi.label}
                       type="button"
-                      onClick={() => navigate(`/muelle/quotations/${quotation.id}`)}
-                      className="flex w-full cursor-pointer items-center justify-between gap-2 border-t border-slate-100 py-2.5 text-left first:border-t-0"
+                      onClick={() => navigate(kpi.path)}
+                      className={`cursor-pointer rounded-xl p-3 text-left text-white! transition hover:bg-white/15! ${
+                        kpi.alert ? "bg-amber-300/25! ring-1 ring-amber-300/60" : "bg-white/10!"
+                      }`}
                     >
-                      <span className="min-w-0">
-                        <span className="block truncate text-[12px] font-bold text-slate-800">{quotation.product}</span>
-                        <span className="block text-[10px] text-slate-500">
-                          {quotation.folio} · {t("quotations.optionsCount", { count: quotation.options.length })}
-                        </span>
-                      </span>
-                      <MuelleQuotationStatusBadge status={quotation.status} />
+                      <span className="block text-[24px] font-bold leading-none">{kpi.value}</span>
+                      <span className="mt-1 block text-[11px] text-white/75">{kpi.label}</span>
                     </button>
                   ))}
-                </SideCard>
-              )}
+                </div>
+                {area.items.length === 0 && (
+                  <span className="block py-2 text-[13px] text-white/70">{t("home.noAreaOrders")}</span>
+                )}
+                {area.items.map((order) => (
+                  <button
+                    key={order.id}
+                    type="button"
+                    onClick={() => navigate(`/muelle/purchase-orders/${order.id}`)}
+                    className="flex w-full cursor-pointer items-center justify-between gap-2 border-t border-white/15! py-2.5 text-left text-white!"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-[13px] font-semibold">
+                        {order.folio} · {order.firstProduct}
+                      </span>
+                      <span className="block text-[11px] text-white/65">{money(order.total, i18n.language)}</span>
+                    </span>
+                    {order.myTurn ? (
+                      <span className="shrink-0 rounded-full bg-[#f3e2c7]! px-2 py-0.5 text-[10px] font-bold text-[#5b3a12]">
+                        {t("home.yourSignature")}
+                      </span>
+                    ) : (
+                      <span className="shrink-0">
+                        <MuelleStatusBadge status={order.status} />
+                      </span>
+                    )}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => navigate("/muelle/purchase-orders/new")}
+                  className="mt-2 w-full cursor-pointer rounded-xl bg-[#f3e2c7]! py-2.5 text-[13px] font-bold text-[#5b3a12]! transition hover:bg-[#f7ead5]!"
+                >
+                  + {t("home.tiles.newOrder")}
+                </button>
+              </div>
+            )}
 
-              {me && !perms?.canCreateOrder && (
-                <SideCard title={t("home.needToBuy")}>
-                  <ITText className="text-[12px] text-slate-600">{t("home.needToBuyHint")}</ITText>
-                </SideCard>
-              )}
-
+            {signedIn && (
               <SideCard
                 title={t("home.myTickets")}
                 action={
                   <button
                     type="button"
                     onClick={() => navigate("/tickets")}
-                    className="cursor-pointer text-[12px] font-semibold text-[color:var(--color-primary)]! hover:underline"
+                    className="flex cursor-pointer items-center gap-1 text-[13px] font-semibold text-[#1f5a73]! hover:underline"
                   >
-                    {t("home.open")}
+                    {t("home.open")} <FaArrowRight size={9} />
                   </button>
                 }
               >
-                <ITText className="text-[12px] text-slate-500">{t("home.myTicketsHint")}</ITText>
+                {myTickets.length === 0 && <span className="text-[13px] text-slate-500">{t("home.noTickets")}</span>}
+                {myTickets.map((ticket) => (
+                  <button
+                    key={ticket.id}
+                    type="button"
+                    onClick={() => navigate(`/tickets/${ticket.id}`)}
+                    className="flex w-full cursor-pointer items-center justify-between gap-2 border-t border-slate-100! py-2.5 text-left first:border-t-0"
+                  >
+                    <span className="min-w-0 truncate text-[13px] text-slate-700">{ticket.title}</span>
+                    <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${TICKET_TONE[ticket.status]}`}>
+                      {t(`tickets:statusLabels.${ticket.status}`)}
+                    </span>
+                  </button>
+                ))}
               </SideCard>
-            </ITFlex>
-          </ITGrid>
-        </ITGrid>
-      </div>
+            )}
+
+            {perms?.canRequestQuotation && (
+              <SideCard
+                title={t("home.myQuotations")}
+                action={
+                  <button
+                    type="button"
+                    onClick={() => navigate("/muelle/quotations/new")}
+                    className="flex cursor-pointer items-center gap-1 rounded-lg bg-[#1f4b5f]! px-2.5 py-1.5 text-[11px] font-bold text-white!"
+                  >
+                    <FaPlus size={8} /> {t("home.request")}
+                  </button>
+                }
+              >
+                {(summary?.myQuotations.length ?? 0) === 0 && (
+                  <span className="text-[13px] text-slate-400">{t("home.noQuotations")}</span>
+                )}
+                {summary?.myQuotations.map((quotation) => (
+                  <button
+                    key={quotation.id}
+                    type="button"
+                    onClick={() => navigate(`/muelle/quotations/${quotation.id}`)}
+                    className="flex w-full cursor-pointer items-center justify-between gap-2 border-t border-slate-100! py-2.5 text-left first:border-t-0"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-[13px] font-bold text-slate-800">{quotation.product}</span>
+                      <span className="block text-[11px] text-slate-500">
+                        {quotation.folio} · {t("quotations.optionsCount", { count: quotation.options.length })}
+                      </span>
+                    </span>
+                    <MuelleQuotationStatusBadge status={quotation.status} />
+                  </button>
+                ))}
+              </SideCard>
+            )}
+
+            {me && !perms?.canCreateOrder && (
+              <SideCard title={t("home.needToBuy")}>
+                <p className="text-[13px] leading-relaxed text-slate-600">{t("home.needToBuyHint")}</p>
+              </SideCard>
+            )}
+          </aside>
+        </div>
+      </main>
     </div>
   );
 }

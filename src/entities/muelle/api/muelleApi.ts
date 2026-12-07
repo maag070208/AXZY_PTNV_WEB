@@ -14,6 +14,7 @@ import type {
   MuelleQuotationInput,
   MuelleQuotationOptionInput,
   MuelleQuotationView,
+  MuellePublicPortal,
   MuelleSummary,
 } from "../model/types";
 
@@ -43,6 +44,11 @@ const openBlob = (blob: Blob, fileName: string, download = false): void => {
 export const muelleApi = {
   me: () => api.get<MuelleMe>("/muelle/me"),
   summary: () => api.get<MuelleSummary>("/muelle/summary"),
+  publicPortal: () => api.get<MuellePublicPortal>("/muelle/public/portal"),
+  downloadPublicManual: async (id: string, fileName: string) => {
+    const blob = await api.get<Blob>(`/muelle/public/manuals/${id}/file`, { responseType: "blob" });
+    openBlob(blob, fileName);
+  },
 
   announcements: () => api.get<MuelleAnnouncement[]>("/muelle/announcements"),
   createAnnouncement: (input: {

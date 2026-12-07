@@ -166,6 +166,12 @@ export interface MuelleDepartment {
   budget: number | null;
 }
 
+/** Portal sin sesión: avisos del hotel y manuales para todos. */
+export interface MuellePublicPortal {
+  announcements: MuelleAnnouncement[];
+  manuals: MuelleManual[];
+}
+
 export interface MuelleSummary {
   announcements: MuelleAnnouncement[];
   counts: {

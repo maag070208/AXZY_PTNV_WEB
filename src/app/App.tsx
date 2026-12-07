@@ -149,10 +149,12 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      {/* La intranet es la página principal: abierta sin sesión (avisos y
+          manuales) y con más información al iniciar sesión. */}
+      <Route path="/" element={<MuelleHomePage />} />
+      <Route path="/muelle" element={<Navigate to="/" replace />} />
 
       <Route element={<PrivateRoutes />}>
-        <Route path="/" element={<MuelleHomePage />} />
-        <Route path="/muelle" element={<MuelleHomePage />} />
         <Route path="/muelle/announcements" element={<MuelleAnnouncementsPage />} />
         <Route path="/muelle/purchase-orders" element={<MuelleOrdersPage />} />
         <Route path="/muelle/purchase-orders/new" element={<MuelleNewOrderPage />} />
@@ -1177,7 +1179,7 @@ export default function App() {
         />
       </Route>
 
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
