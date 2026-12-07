@@ -10,6 +10,10 @@ import type {
   MuelleOrderDetail,
   MuelleOrderInput,
   MuelleOrderRow,
+  MuelleQuotation,
+  MuelleQuotationInput,
+  MuelleQuotationOptionInput,
+  MuelleQuotationView,
   MuelleSummary,
 } from "../model/types";
 
@@ -59,6 +63,7 @@ export const muelleApi = {
     description: string | null;
     kind: string;
     departmentId: string | null;
+    isPublic: boolean;
     file: MuelleFilePayload;
   }) => api.post<MuelleManual>("/muelle/manuals", input),
   downloadManual: async (id: string, fileName: string) => {
@@ -88,6 +93,25 @@ export const muelleApi = {
     openBlob(blob, fileName);
   },
 
+  quotations: (view: MuelleQuotationView) =>
+    api.get<MuelleQuotation[]>(withQuery("/muelle/quotations", { view })),
+  quotation: (id: string) => api.get<MuelleQuotation>(`/muelle/quotations/${id}`),
+  createQuotation: (input: MuelleQuotationInput) =>
+    api.post<MuelleQuotation>("/muelle/quotations", input),
+  addQuotationOption: (id: string, input: MuelleQuotationOptionInput) =>
+    api.post<MuelleQuotation>(`/muelle/quotations/${id}/options`, input),
+  markQuotationReady: (id: string) =>
+    api.post<MuelleQuotation>(`/muelle/quotations/${id}/ready`, {}),
+  chooseQuotationOption: (id: string, optionId: string) =>
+    api.post<MuelleOrderDetail>(`/muelle/quotations/${id}/choose`, { optionId }),
+  cancelQuotation: (id: string) => api.post<MuelleQuotation>(`/muelle/quotations/${id}/cancel`, {}),
+  downloadQuotationOption: async (id: string, optionId: string, fileName: string) => {
+    const blob = await api.get<Blob>(`/muelle/quotations/${id}/options/${optionId}/file`, {
+      responseType: "blob",
+    });
+    openBlob(blob, fileName);
+  },
+
   catalog: (q?: string) => api.get<MuelleCatalogItem[]>(withQuery("/muelle/catalog", { q })),
 
   adminPeople: () => api.get<MuelleAdminPerson[]>("/muelle/admin/people"),
@@ -95,6 +119,7 @@ export const muelleApi = {
     userId: string,
     input: Partial<{
       isHead: boolean;
+      isManager: boolean;
       isPurchasing: boolean;
       isDirection: boolean;
       isAdmin: boolean;

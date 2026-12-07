@@ -3,6 +3,7 @@ import {
   ITAlert,
   ITButton,
   ITCard,
+  ITCheckbox,
   ITDialog,
   ITFlex,
   ITInput,
@@ -48,6 +49,7 @@ export default function ManualsPage() {
   const [description, setDescription] = useState("");
   const [kind, setKind] = useState<MuelleKind>("Procedimiento");
   const [departmentId, setDepartmentId] = useState("");
+  const [isPublic, setIsPublic] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -105,6 +107,7 @@ export default function ManualsPage() {
         description: description.trim() || null,
         kind,
         departmentId: departmentId || null,
+        isPublic,
         file: await toFilePayload(file),
       });
       setOpen(false);
@@ -247,6 +250,12 @@ export default function ManualsPage() {
             value={description}
             maxLength={400}
             onChange={(e) => setDescription(e.target.value)}
+          />
+          <ITCheckbox
+            name="muelleManualPublic"
+            label={t("manuals.form.public")}
+            checked={isPublic}
+            onChange={(value) => setIsPublic(value)}
           />
           <ITFlex direction="column" gap={1}>
             <ITText className="text-[11px] font-semibold text-slate-500">

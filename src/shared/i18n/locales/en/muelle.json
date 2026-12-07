@@ -27,6 +27,7 @@
     "hintAnnouncements": "Hotel announcements",
     "hintOrders": "Requests and signatures",
     "hintManuals": "Procedures by area",
+    "hintQuotations": "Pide precios a Compras",
     "allClear": "All clear",
     "open": "Open",
     "kpiAccess": "Available access"
@@ -203,7 +204,8 @@
       "description": "Short description",
       "file": "File (max. 20 MB)",
       "submit": "Upload",
-      "chooseFile": "Choose file"
+      "chooseFile": "Choose file",
+      "public": "Visible to all staff"
     },
     "open": "Open",
     "deleteTitle": "Delete document",
@@ -228,9 +230,64 @@
       "purchasing": "Purchasing",
       "direction": "Management",
       "admin": "Admin",
-      "active": "Active"
+      "active": "Active",
+      "manager": "Manager"
     },
     "onlyAdmin": "Only the Muelle administrator can see this screen.",
     "searchPerson": "Search person…"
+  },
+  "quotations": {
+    "title": "Quotations",
+    "description": "Ask Purchasing for prices on a product or service. You choose and the purchase order is created.",
+    "new": "New quotation",
+    "newTitle": "New quotation",
+    "newDescription": "Describe what you need; Purchasing finds suppliers and sends you options.",
+    "empty": "No quotations to show.",
+    "optionsCount": "{{count}} option(s)",
+    "views": {
+      "mine": "My quotations",
+      "to_attend": "To attend",
+      "all": "All"
+    },
+    "status": {
+      "requested": "Requested",
+      "in_review": "In review",
+      "ready": "Ready to choose",
+      "ordered": "Turned into order",
+      "cancelled": "Cancelled"
+    },
+    "form": {
+      "product": "Product or service",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "neededBy": "Needed by",
+      "suggestedSupplier": "Suggested supplier (optional)",
+      "details": "Details or specifications"
+    },
+    "submit": "Send request",
+    "request": "Request",
+    "requester": "Requester",
+    "viewOrder": "View purchase order",
+    "options": {
+      "title": "Supplier options",
+      "empty": "Purchasing has not added options yet.",
+      "cheapest": "Cheapest",
+      "delivery": "Delivery in {{days}} day(s)",
+      "noDelivery": "Delivery not set",
+      "file": "Quote (PDF)",
+      "choose": "Choose this"
+    },
+    "markReady": "Mark ready to choose",
+    "cancel": "Cancel quotation",
+    "cancelHint": "The quotation will be cancelled and no purchase order will be created.",
+    "addOption": {
+      "title": "Add supplier option",
+      "supplier": "Supplier",
+      "price": "Total price (MXN)",
+      "days": "Delivery days",
+      "notes": "Notes",
+      "file": "Quote file (optional)",
+      "submit": "Add option"
+    }
   }
 }

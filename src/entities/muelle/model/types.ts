@@ -13,6 +13,9 @@ export type MuelleStatus =
 
 export interface MuellePermissions {
   canRequest: boolean;
+  canCreateOrder: boolean;
+  canRequestQuotation: boolean;
+  canAttendQuotation: boolean;
   canPublishArea: boolean;
   canPublishAll: boolean;
   canSignHead: boolean;
@@ -33,6 +36,7 @@ export interface MuelleMe {
   person: MuellePerson;
   roles: {
     isHead: boolean;
+    isManager: boolean;
     isPurchasing: boolean;
     isDirection: boolean;
     isAdmin: boolean;
@@ -43,6 +47,7 @@ export interface MuelleMe {
 export interface MuelleAdminPerson extends MuellePerson {
   active: boolean;
   isHead: boolean;
+  isManager: boolean;
   isPurchasing: boolean;
   isDirection: boolean;
   isAdmin: boolean;
@@ -68,6 +73,7 @@ export interface MuelleManual {
   title: string;
   description: string | null;
   kind: MuelleKind;
+  isPublic: boolean;
   departmentId: string | null;
   departmentName: string | null;
   fileName: string;
@@ -160,10 +166,67 @@ export interface MuelleDepartment {
 
 export interface MuelleSummary {
   announcements: MuelleAnnouncement[];
-  counts: { announcements: number; myOrders: number; toSign: number };
+  counts: {
+    announcements: number;
+    myOrders: number;
+    toSign: number;
+    myQuotations: number;
+    toAttendQuotations: number;
+  };
   myOrders: MuelleOrderRow[];
   toSign: { count: number; items: MuelleOrderRow[] };
   permissions: MuellePermissions;
+}
+
+export type MuelleQuotationStatus = "requested" | "in_review" | "ready" | "ordered" | "cancelled";
+export type MuelleQuotationView = "mine" | "to_attend" | "all";
+
+export interface MuelleQuotationOption {
+  id: string;
+  supplier: string;
+  totalPrice: number | null;
+  deliveryDays: number | null;
+  notes: string | null;
+  hasFile: boolean;
+  fileName: string | null;
+  createdAt: string;
+}
+
+export interface MuelleQuotation {
+  id: string;
+  folio: string;
+  requesterId: string;
+  requesterName: string;
+  departmentId: string;
+  departmentName: string;
+  product: string;
+  quantity: number | null;
+  unit: string;
+  neededBy: string | null;
+  details: string | null;
+  suggestedSupplier: string | null;
+  status: MuelleQuotationStatus;
+  purchaseOrderId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  options: MuelleQuotationOption[];
+}
+
+export interface MuelleQuotationInput {
+  product: string;
+  quantity: number;
+  unit: string;
+  neededBy: string | null;
+  details: string | null;
+  suggestedSupplier: string | null;
+}
+
+export interface MuelleQuotationOptionInput {
+  supplier: string;
+  totalPrice: number;
+  deliveryDays: number | null;
+  notes: string | null;
+  file: MuelleFilePayload | null;
 }
 
 export interface MuelleFilePayload {

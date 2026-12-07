@@ -4,5 +4,8 @@ export { default as MuelleOrdersPage } from "./OrdersPage";
 export { default as MuelleNewOrderPage } from "./NewOrderPage";
 export { default as MuelleOrderDetailPage } from "./OrderDetailPage";
 export { default as MuelleOrderPrintPage } from "./OrderPrintPage";
+export { default as MuelleQuotationsPage } from "./QuotationsPage";
+export { default as MuelleQuotationNewPage } from "./QuotationNewPage";
+export { default as MuelleQuotationDetailPage } from "./QuotationDetailPage";
 export { default as MuelleManualsPage } from "./ManualsPage";
 export { default as MuelleAdminPage } from "./AdminPage";

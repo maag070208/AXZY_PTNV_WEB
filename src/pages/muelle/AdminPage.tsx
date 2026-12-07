@@ -23,7 +23,7 @@ import { PanelCard } from "@shared/ui/panel-card";
 import { ProfileAvatar } from "@shared/ui/profile-avatar";
 import { MUELLE_PAGE_CLASS, errorMessage } from "./shared";
 
-type Flag = "isHead" | "isPurchasing" | "isDirection" | "isAdmin";
+type Flag = "isHead" | "isManager" | "isPurchasing" | "isDirection" | "isAdmin";
 
 export default function AdminPage() {
   const { t } = useTranslation(["muelle", "common"]);
@@ -154,6 +154,12 @@ export default function AdminPage() {
                       label={t("admin.columns.head")}
                       checked={person.isHead}
                       onChange={(value) => void toggle(person, "isHead", value)}
+                    />
+                    <ITCheckbox
+                      name={`manager-${person.id}`}
+                      label={t("admin.columns.manager")}
+                      checked={person.isManager}
+                      onChange={(value) => void toggle(person, "isManager", value)}
                     />
                     <ITCheckbox
                       name={`purchasing-${person.id}`}

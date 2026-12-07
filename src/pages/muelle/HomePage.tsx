@@ -27,6 +27,7 @@ import {
   FaTicketAlt,
   FaUserTie,
   FaUtensils,
+  FaFileInvoiceDollar,
 } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -75,6 +76,7 @@ const MODULE_ICONS: Record<string, ReactNode> = {
 const MUELLE_ICONS = {
   announcements: <FaRegBell size={15} />,
   orders: <FaShoppingCart size={15} />,
+  quotations: <FaFileInvoiceDollar size={15} />,
   manuals: <FaBook size={15} />,
 };
 
@@ -236,6 +238,13 @@ export default function MuelleHomePage() {
       path: "/muelle/purchase-orders",
       icon: MUELLE_ICONS.orders,
       hint: t("home.hintOrders"),
+    },
+    {
+      id: "muelleQuotations",
+      label: tr("common:nav.muelleQuotations"),
+      path: "/muelle/quotations",
+      icon: MUELLE_ICONS.quotations,
+      hint: t("home.hintQuotations"),
     },
     {
       id: "muelleManuals",

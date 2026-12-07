@@ -27,6 +27,7 @@
     "hintAnnouncements": "Comunicados del hotel",
     "hintOrders": "Solicitudes y firmas",
     "hintManuals": "Procedimientos por área",
+    "hintQuotations": "Pide precios a Compras",
     "allClear": "Todo en orden",
     "open": "Abrir",
     "kpiAccess": "Accesos disponibles"
@@ -203,7 +204,8 @@
       "description": "Descripción corta",
       "file": "Archivo (máx. 20 MB)",
       "submit": "Subir",
-      "chooseFile": "Elegir archivo"
+      "chooseFile": "Elegir archivo",
+      "public": "Visible para todo el personal"
     },
     "open": "Abrir",
     "deleteTitle": "Borrar documento",
@@ -228,9 +230,64 @@
       "purchasing": "Compras",
       "direction": "Dirección",
       "admin": "Admin",
-      "active": "Activo"
+      "active": "Activo",
+      "manager": "Gerente"
     },
     "onlyAdmin": "Solo el administrador de Muelle puede ver esta pantalla.",
     "searchPerson": "Buscar persona…"
+  },
+  "quotations": {
+    "title": "Cotizaciones",
+    "description": "Pide precios a Compras para un producto o servicio. Tú eliges y nace la orden de compra.",
+    "new": "Nueva cotización",
+    "newTitle": "Nueva cotización",
+    "newDescription": "Describe lo que necesitas; Compras busca proveedores y te envía opciones.",
+    "empty": "No hay cotizaciones para mostrar.",
+    "optionsCount": "{{count}} opción(es)",
+    "views": {
+      "mine": "Mis cotizaciones",
+      "to_attend": "Por atender",
+      "all": "Todas"
+    },
+    "status": {
+      "requested": "Solicitada",
+      "in_review": "En revisión",
+      "ready": "Lista para elegir",
+      "ordered": "Convertida en orden",
+      "cancelled": "Cancelada"
+    },
+    "form": {
+      "product": "Producto o servicio",
+      "quantity": "Cantidad",
+      "unit": "Unidad",
+      "neededBy": "Fecha que la necesito",
+      "suggestedSupplier": "Proveedor sugerido (opcional)",
+      "details": "Detalles o especificaciones"
+    },
+    "submit": "Enviar solicitud",
+    "request": "Solicitud",
+    "requester": "Solicitante",
+    "viewOrder": "Ver orden de compra",
+    "options": {
+      "title": "Opciones de proveedores",
+      "empty": "Compras aún no ha agregado opciones.",
+      "cheapest": "Más barata",
+      "delivery": "Entrega en {{days}} día(s)",
+      "noDelivery": "Entrega sin definir",
+      "file": "Cotización (PDF)",
+      "choose": "Elegir esta"
+    },
+    "markReady": "Marcar lista para elegir",
+    "cancel": "Cancelar cotización",
+    "cancelHint": "La cotización se cancelará y no se generará orden de compra.",
+    "addOption": {
+      "title": "Agregar opción de proveedor",
+      "supplier": "Proveedor",
+      "price": "Precio total (MXN)",
+      "days": "Días de entrega",
+      "notes": "Notas",
+      "file": "Archivo de cotización (opcional)",
+      "submit": "Agregar opción"
+    }
   }
 }

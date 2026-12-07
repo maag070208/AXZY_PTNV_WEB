@@ -2,7 +2,7 @@
 import { ITBadget } from "@axzydev/axzy_ui_system";
 import { useTranslation } from "react-i18next";
 import { dyn } from "@shared/i18n/dyn";
-import type { MuellePriority, MuelleStatus } from "@entities/muelle";
+import type { MuellePriority, MuelleQuotationStatus, MuelleStatus } from "@entities/muelle";
 
 export const MUELLE_PAGE_CLASS = "m-0! p-0! px-8! min-w-full! pb-12!";
 
@@ -85,6 +85,23 @@ export function MuellePriorityBadge({ priority }: { priority: MuellePriority }) 
   return (
     <ITBadget color={PRIORITY_COLOR[priority] ?? "gray"} size="sm">
       {dyn(t)(`priority.${priority}`)}
+    </ITBadget>
+  );
+}
+
+const QUOTATION_COLOR: Record<MuelleQuotationStatus, "warning" | "info" | "success" | "danger" | "gray"> = {
+  requested: "warning",
+  in_review: "info",
+  ready: "success",
+  ordered: "success",
+  cancelled: "gray",
+};
+
+export function MuelleQuotationStatusBadge({ status }: { status: MuelleQuotationStatus }) {
+  const { t } = useTranslation("muelle");
+  return (
+    <ITBadget color={QUOTATION_COLOR[status] ?? "gray"} size="sm">
+      {dyn(t)(`quotations.status.${status}`)}
     </ITBadget>
   );
 }
