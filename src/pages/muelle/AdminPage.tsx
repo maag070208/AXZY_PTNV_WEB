@@ -33,6 +33,7 @@ export default function AdminPage() {
   const [drafts, setDrafts] = useState<Record<string, { costCenter: string; budget: string }>>({});
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [personQuery, setPersonQuery] = useState("");
 
   const load = () => {
     setError(null);
@@ -110,9 +111,29 @@ export default function AdminPage() {
           </ITAlert>
         )}
 
-        <PanelCard title={t("admin.people")} description={t("admin.peopleHint")}>
+        <PanelCard
+          title={t("admin.people")}
+          description={t("admin.peopleHint")}
+          actions={
+            <ITInput
+              name="muelleAdminPersonSearch"
+              value={personQuery}
+              placeholder={t("admin.searchPerson")}
+              onChange={(e) => setPersonQuery(e.target.value)}
+              className="w-64"
+            />
+          }
+        >
           <ITFlex direction="column" gap={2}>
-            {people.map((person) => (
+            {people
+              .filter((person) => {
+                const q = personQuery.trim().toLowerCase();
+                if (!q) return true;
+                return [person.name, person.username, person.departmentName ?? ""].some((value) =>
+                  value.toLowerCase().includes(q)
+                );
+              })
+              .map((person) => (
               <ITCard key={person.id} className="!p-3">
                 <ITFlex justify="between" align="center" gap={3} wrap="wrap">
                   <ITFlex align="center" gap={2} className="min-w-0">
@@ -155,7 +176,7 @@ export default function AdminPage() {
                   </ITFlex>
                 </ITFlex>
               </ITCard>
-            ))}
+              ))}
           </ITFlex>
         </PanelCard>
 

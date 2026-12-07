@@ -221,6 +221,7 @@
       "admin": "Admin",
       "active": "Activo"
     },
-    "onlyAdmin": "Solo el administrador de Muelle puede ver esta pantalla."
+    "onlyAdmin": "Solo el administrador de Muelle puede ver esta pantalla.",
+    "searchPerson": "Buscar persona…"
   }
 }
