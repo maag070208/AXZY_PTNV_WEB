@@ -114,6 +114,22 @@ export interface PersonalProfile {
 
   discounts: EmployeeDiscount[];
 
+  /** Horario base vigente hoy; solo viene en el detalle, no en el listado. */
+  currentSchedule?: {
+    id: string;
+    name: string;
+    validFrom: string;
+    /** Rejilla por día (1=Lunes … 7=Domingo). */
+    days: {
+      weekday: number;
+      restDay: boolean;
+      startTime: string | null;
+      endTime: string | null;
+      splitStartTime: string | null;
+      splitEndTime: string | null;
+    }[];
+  } | null;
+
   createdAt: string;
 }
 

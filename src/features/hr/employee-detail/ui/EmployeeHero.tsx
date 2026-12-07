@@ -62,6 +62,7 @@ export default function EmployeeHero({ profile, onPhotoUpload, documents }: Prop
   const facts = [
     { label: tt("detail.fields.hireDate"), value: profile.hireDate ? formatDateOnly(profile.hireDate) : null },
     { label: tt("detail.fields.subarea"), value: profile.subarea?.name },
+    { label: tt("detail.fields.schedule"), value: profile.currentSchedule?.name ?? tt("detail.noSchedule") },
     { label: tt("detail.fields.payrollType"), value: tt(`detail.payrollTypes.${profile.payrollType ?? "SALARIES"}`) },
     { label: tt("detail.fields.company"), value: profile.company },
   ].filter((f) => f.value?.trim());
@@ -143,6 +144,36 @@ export default function EmployeeHero({ profile, onPhotoUpload, documents }: Prop
           )}
         </ITFlex>
       </ITCard>
+
+      {/* Rejilla del horario vigente: un cuadro por día con su entrada y salida */}
+      {profile.currentSchedule && (
+        <ITCard>
+          <ITFlex align="center" wrap="wrap" gap={2}>
+            {(tt("detail.weekdaysShort", { returnObjects: true }) as string[]).map((letter, index) => {
+              const day = profile.currentSchedule?.days.find((d) => d.weekday === index + 1);
+              const working = !!day && !day.restDay && !!day.startTime;
+              const hours =
+                !day || day.restDay || !day.startTime
+                  ? tt("detail.restDay")
+                  : [
+                      `${day.startTime}–${day.endTime}`,
+                      day.splitStartTime && day.splitEndTime ? `${day.splitStartTime}–${day.splitEndTime}` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ");
+              return (
+                <div
+                  key={index}
+                  className={`flex min-w-[96px] flex-1 flex-col items-center rounded-lg border px-2 py-2 text-center ${working ? "" : "opacity-60"}`}
+                >
+                  <ITText className="!text-[12px] font-bold">{letter}</ITText>
+                  <ITText muted className="!text-[11.5px] tabular-nums">{hours}</ITText>
+                </div>
+              );
+            })}
+          </ITFlex>
+        </ITCard>
+      )}
 
       {/* Tira del mosaico: antigüedad y expediente, misma altura que los KPIs */}
       <ITBentoGrid>
