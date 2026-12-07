@@ -11,7 +11,8 @@
     "back": "Back",
     "saving": "Saving…",
     "saved": "Saved",
-    "close": "Close"
+    "close": "Close",
+    "loading": "Loading…"
   },
   "breadcrumbs": {
     "home": "Home"
@@ -123,7 +124,11 @@
     "linenSectionControl": "Control",
     "linenSectionPurchases": "Purchasing",
     "linenSectionCatalogs": "Catalogs",
-    "linenSectionReports": "Reports"
+    "linenSectionReports": "Reports",
+    "muelle": "Muelle",
+    "muelleAnnouncements": "Announcements",
+    "muelleOrders": "Purchase orders",
+    "muelleManuals": "Manuals"
   },
   "files": {
     "access": "access",

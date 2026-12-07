@@ -1,0 +1,190 @@
+/** Códigos que ya usa la API (los textos visibles se traducen en la web). */
+export type MuelleKind = "Manual" | "Procedimiento" | "Política" | "Guía" | "Formato";
+export type MuellePriority = "Baja" | "Media" | "Alta" | "Urgente";
+export type MuelleExpenseType = "Operativo" | "Capex" | "Mantenimiento";
+export type MuelleStatus =
+  | "pending_head"
+  | "pending_purchasing"
+  | "pending_direction"
+  | "authorized"
+  | "fulfilled"
+  | "rejected"
+  | "cancelled";
+
+export interface MuellePermissions {
+  canRequest: boolean;
+  canPublishArea: boolean;
+  canPublishAll: boolean;
+  canSignHead: boolean;
+  canSignPurchasing: boolean;
+  canSignDirection: boolean;
+  canManage: boolean;
+}
+
+export interface MuellePerson {
+  id: string;
+  username: string;
+  name: string;
+  departmentId: string | null;
+  departmentName: string | null;
+}
+
+export interface MuelleMe {
+  person: MuellePerson;
+  roles: {
+    isHead: boolean;
+    isPurchasing: boolean;
+    isDirection: boolean;
+    isAdmin: boolean;
+  };
+  permissions: MuellePermissions;
+}
+
+export interface MuelleAdminPerson extends MuellePerson {
+  active: boolean;
+  isHead: boolean;
+  isPurchasing: boolean;
+  isDirection: boolean;
+  isAdmin: boolean;
+}
+
+export interface MuelleAnnouncement {
+  id: string;
+  title: string;
+  body: string;
+  pinned: boolean;
+  departmentId: string | null;
+  departmentName: string | null;
+  authorId: string;
+  authorName: string;
+  createdAt: string;
+  updatedAt: string;
+  canEdit: boolean;
+  canDelete: boolean;
+}
+
+export interface MuelleManual {
+  id: string;
+  title: string;
+  description: string | null;
+  kind: MuelleKind;
+  departmentId: string | null;
+  departmentName: string | null;
+  fileName: string;
+  mimeType: string | null;
+  sizeBytes: number;
+  authorId: string;
+  authorName: string;
+  createdAt: string;
+  updatedAt: string;
+  canDelete: boolean;
+}
+
+export interface MuelleOrderItem {
+  id: string;
+  product: string;
+  sku: string | null;
+  quantity: number;
+  unit: string;
+  unitPrice: number | null;
+  amount: number | null;
+}
+
+export interface MuelleSignature {
+  id: string;
+  step: string;
+  action: string;
+  personId: string;
+  personName: string;
+  comment: string | null;
+  createdAt: string;
+}
+
+export interface MuelleAttachment {
+  id: string;
+  fileName: string;
+  mimeType: string | null;
+  sizeBytes: number;
+  createdAt: string;
+}
+
+export interface MuelleOrderRow {
+  id: string;
+  folio: string;
+  requesterId: string;
+  requesterName: string;
+  departmentId: string;
+  departmentName: string;
+  priority: MuellePriority;
+  expenseType: string;
+  requiredDate: string | null;
+  supplier: string | null;
+  ticketRef: string | null;
+  total: number;
+  status: MuelleStatus;
+  firstProduct: string;
+  itemsCount: number;
+  createdAt: string;
+}
+
+export interface MuelleOrderDetail extends MuelleOrderRow {
+  justification: string;
+  urgencyReason: string | null;
+  costCenter: string | null;
+  budget: number | null;
+  items: MuelleOrderItem[];
+  signatures: MuelleSignature[];
+  attachments: MuelleAttachment[];
+  canSign: boolean;
+  canFulfill: boolean;
+  canCancel: boolean;
+  myStep: string | null;
+}
+
+export interface MuelleCatalogItem {
+  id: string;
+  product: string;
+  sku: string | null;
+  unit: string;
+  supplier: string | null;
+  unitPrice: number | null;
+}
+
+export interface MuelleDepartment {
+  id: string;
+  name: string;
+  active: boolean;
+  costCenter: string | null;
+  budget: number | null;
+}
+
+export interface MuelleSummary {
+  announcements: MuelleAnnouncement[];
+  myOrders: MuelleOrderRow[];
+  toSign: { count: number; items: MuelleOrderRow[] };
+  permissions: MuellePermissions;
+}
+
+export interface MuelleFilePayload {
+  fileName: string;
+  mimeType: string | null;
+  base64: string;
+}
+
+export interface MuelleOrderInput {
+  priority: MuellePriority;
+  expenseType: MuelleExpenseType;
+  requiredDate: string | null;
+  supplier: string | null;
+  justification: string;
+  urgencyReason: string | null;
+  ticketRef: string | null;
+  items: {
+    product: string;
+    sku: string | null;
+    quantity: number;
+    unit: string;
+    unitPrice: number | null;
+  }[];
+  attachments: MuelleFilePayload[];
+}

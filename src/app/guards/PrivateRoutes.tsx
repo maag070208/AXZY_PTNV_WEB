@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback, type ReactNode } from "react";
 import {
   FaBoxes,
   FaDoorOpen,
-  FaHouseUser,
+  FaShip,
   FaTicketAlt,
   FaUserTie,
   FaCog,
@@ -29,7 +29,7 @@ import logoUrl from "@shared/assets/puerto-nuevo-logo.svg";
 
 /** Icono del menú por pantalla (el catálogo vive en `@entities/permission`). */
 const NAV_ICONS: Record<string, ReactNode> = {
-  start: <FaHouseUser size={14} />,
+  muelle: <FaShip size={14} />,
   tasks: <FaTicketAlt size={14} />,
   inventory: <FaBoxes size={14} />,
   kitchen: <FaUtensils size={14} />,

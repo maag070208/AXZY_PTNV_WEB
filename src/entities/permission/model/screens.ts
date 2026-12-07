@@ -24,6 +24,10 @@ export type ScreenRequirement =
 /** Claves del menú en el namespace `common` (para tipar la i18n). */
 export type NavLabelKey =
   | "nav.home"
+  | "nav.muelle"
+  | "nav.muelleAnnouncements"
+  | "nav.muelleOrders"
+  | "nav.muelleManuals"
   | "nav.tasks"
   | "nav.tickets"
   | "nav.adminTasks"
@@ -172,10 +176,15 @@ const LINEN_TABLET = ["hotel_linen.request", "hotel_linen.fulfill", "hotel_linen
 /** Catálogo completo, apagados incluidos (el menú usa `APP_SCREENS`). */
 const ALL_SCREENS: readonly AppScreen[] = [
   {
-    id: "start",
-    labelKey: "nav.home",
+    id: "muelle",
+    labelKey: "nav.muelle",
     path: "/",
     match: "exact",
+    children: [
+      { id: "muelleAnnouncements", labelKey: "nav.muelleAnnouncements", path: "/muelle/announcements" },
+      { id: "muelleOrders", labelKey: "nav.muelleOrders", path: "/muelle/purchase-orders" },
+      { id: "muelleManuals", labelKey: "nav.muelleManuals", path: "/muelle/manuals" },
+    ],
   },
   {
     id: "tasks",

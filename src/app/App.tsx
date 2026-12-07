@@ -21,6 +21,16 @@ import OvertimeApprovalPage from "@pages/overtime/OvertimeApprovalPage";
 import PayrollPage from "@pages/schedules/PayrollPage";
 import PayrollHistoryPage from "@pages/schedules/PayrollHistoryPage";
 import HomePage from "@pages/home/HomePage";
+import {
+  MuelleAdminPage,
+  MuelleAnnouncementsPage,
+  MuelleHomePage,
+  MuelleManualsPage,
+  MuelleNewOrderPage,
+  MuelleOrderDetailPage,
+  MuelleOrderPrintPage,
+  MuelleOrdersPage,
+} from "@pages/muelle";
 import DashboardPage from "@pages/inventory/DashboardPage";
 import InventoryMismatchesPage from "@pages/inventory/InventoryMismatchesPage";
 import DevicesPage from "@pages/inventory/DevicesPage";
@@ -138,7 +148,16 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
 
       <Route element={<PrivateRoutes />}>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<MuelleHomePage />} />
+        <Route path="/muelle" element={<MuelleHomePage />} />
+        <Route path="/muelle/announcements" element={<MuelleAnnouncementsPage />} />
+        <Route path="/muelle/purchase-orders" element={<MuelleOrdersPage />} />
+        <Route path="/muelle/purchase-orders/new" element={<MuelleNewOrderPage />} />
+        <Route path="/muelle/purchase-orders/:id" element={<MuelleOrderDetailPage />} />
+        <Route path="/muelle/purchase-orders/:id/print" element={<MuelleOrderPrintPage />} />
+        <Route path="/muelle/manuals" element={<MuelleManualsPage />} />
+        <Route path="/muelle/admin" element={<MuelleAdminPage />} />
+        <Route path="/dashboard" element={<HomePage />} />
 
         <Route
           path="/inventory"
