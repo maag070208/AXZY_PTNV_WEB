@@ -20,7 +20,16 @@
     "yourArea": "Tu área",
     "yourAreaHint": "Tu módulo principal, a un clic.",
     "openArea": "Ir a {{area}}",
-    "quickAccessHint": "Solo ves lo que tus permisos permiten."
+    "quickAccessHint": "Solo ves lo que tus permisos permiten.",
+    "eyebrow": "Muelle · Intranet",
+    "noArea": "Sin área asignada",
+    "noAreaHint": "Pide a Sistemas que te asigne un departamento.",
+    "hintAnnouncements": "Comunicados del hotel",
+    "hintOrders": "Solicitudes y firmas",
+    "hintManuals": "Procedimientos por área",
+    "allClear": "Todo en orden",
+    "open": "Abrir",
+    "kpiAccess": "Accesos disponibles"
   },
   "status": {
     "pending_head": "Con jefe de área",

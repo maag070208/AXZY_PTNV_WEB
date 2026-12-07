@@ -20,7 +20,16 @@
     "yourArea": "Your area",
     "yourAreaHint": "Your main module, one click away.",
     "openArea": "Go to {{area}}",
-    "quickAccessHint": "You only see what your permissions allow."
+    "quickAccessHint": "You only see what your permissions allow.",
+    "eyebrow": "Muelle · Intranet",
+    "noArea": "No area assigned",
+    "noAreaHint": "Ask IT to assign you a department.",
+    "hintAnnouncements": "Hotel announcements",
+    "hintOrders": "Requests and signatures",
+    "hintManuals": "Procedures by area",
+    "allClear": "All clear",
+    "open": "Open",
+    "kpiAccess": "Available access"
   },
   "status": {
     "pending_head": "With area head",

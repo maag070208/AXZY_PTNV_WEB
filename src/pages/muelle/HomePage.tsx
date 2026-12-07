@@ -1,13 +1,33 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ITAlert,
+  ITBadget,
   ITButton,
   ITCard,
   ITFlex,
   ITGrid,
   ITText,
 } from "@axzydev/axzy_ui_system";
-import { FaArrowRight, FaRegBell, FaShip } from "react-icons/fa";
+import {
+  FaArrowRight,
+  FaBook,
+  FaBoxes,
+  FaCalendarAlt,
+  FaChevronRight,
+  FaClock,
+  FaCog,
+  FaConciergeBell,
+  FaDoorOpen,
+  FaRegBell,
+  FaRegCheckCircle,
+  FaRegClock,
+  FaShip,
+  FaShoppingCart,
+  FaTshirt,
+  FaTicketAlt,
+  FaUserTie,
+  FaUtensils,
+} from "react-icons/fa";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -16,8 +36,10 @@ import { APP_SCREENS, isScreenVisible, type AppScreen } from "@entities/permissi
 import { useCurrentRole, usePermissions } from "@entities/user";
 import { muelleApi, type MuelleMe, type MuelleSummary } from "@entities/muelle";
 import { AppPage } from "@shared/ui/app-page";
+import { KpiTile } from "@shared/ui/kpi-tile";
 import { PanelCard } from "@shared/ui/panel-card";
 import { dyn } from "@shared/i18n/dyn";
+import { formatLongDate } from "@shared/utils/dates";
 import {
   MUELLE_PAGE_CLASS,
   MuelleStatusBadge,
@@ -31,7 +53,30 @@ interface AccessCard {
   id: string;
   label: string;
   path: string;
+  icon: ReactNode;
+  hint?: string;
 }
+
+/** Icono por módulo del menú (los grupos no traen icono propio en el catálogo). */
+const MODULE_ICONS: Record<string, ReactNode> = {
+  tasks: <FaTicketAlt size={15} />,
+  inventory: <FaBoxes size={15} />,
+  kitchen: <FaUtensils size={15} />,
+  linen: <FaTshirt size={15} />,
+  reception: <FaConciergeBell size={15} />,
+  hr: <FaUserTie size={15} />,
+  accessGroup: <FaDoorOpen size={15} />,
+  settings: <FaCog size={15} />,
+  schedules: <FaCalendarAlt size={15} />,
+  overtime: <FaClock size={15} />,
+  langostin: <FaCog size={15} />,
+};
+
+const MUELLE_ICONS = {
+  announcements: <FaRegBell size={15} />,
+  orders: <FaShoppingCart size={15} />,
+  manuals: <FaBook size={15} />,
+};
 
 /** Nombre del departamento sin acentos ni signos, para emparejar la "app" del área. */
 const normalize = (value: string): string =>
@@ -57,6 +102,24 @@ const leavesOf = (screen: AppScreen): AppScreen[] => {
   if (screen.children?.length) return screen.children.flatMap(leavesOf);
   return [screen];
 };
+
+function AccessTile({ card, onOpen }: { card: AccessCard; onOpen: () => void }) {
+  const { t } = useTranslation("muelle");
+  return (
+    <ITCard onClick={onOpen} className="h-full cursor-pointer transition hover:-translate-y-0.5">
+      <ITFlex align="center" gap={3}>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-600">
+          {card.icon}
+        </span>
+        <ITFlex direction="column" gap={0} className="min-w-0 flex-1">
+          <ITText className="truncate text-[13px] font-bold text-slate-800">{card.label}</ITText>
+          <ITText className="truncate text-[10px] text-slate-400">{card.hint ?? t("home.open")}</ITText>
+        </ITFlex>
+        <FaChevronRight size={9} className="shrink-0 text-slate-300" />
+      </ITFlex>
+    </ITCard>
+  );
+}
 
 export default function MuelleHomePage() {
   const { t } = useTranslation(["muelle", "common"]);
@@ -88,8 +151,7 @@ export default function MuelleHomePage() {
   }, []);
 
   // Una tarjeta por módulo visible (Inventario, RH, Recepción, Tickets…). Se usa
-  // la primera hoja visible del grupo como destino, así el acceso lleva a su
-  // pantalla de inicio y no a una subpantalla cualquiera.
+  // la primera hoja visible del grupo como destino: el acceso lleva a su inicio.
   const moduleCards = useMemo<AccessCard[]>(() => {
     const cards: AccessCard[] = [];
     for (const screen of APP_SCREENS) {
@@ -99,12 +161,19 @@ export default function MuelleHomePage() {
         (leaf) => leaf.path && isScreenVisible(permissions, leaf, role ?? undefined)
       );
       if (!target?.path) continue;
-      cards.push({ id: screen.id, label: tr(`common:${screen.labelKey}`), path: target.path });
+      cards.push({
+        id: screen.id,
+        label: tr(`common:${screen.labelKey}`),
+        path: target.path,
+        icon: MODULE_ICONS[screen.id] ?? <FaCog size={15} />,
+      });
     }
     return cards;
   }, [permissions, role, tr]);
 
+  const hasDepartment = Boolean(me?.person.departmentId);
   const area = useMemo<AccessCard | null>(() => {
+    if (!hasDepartment) return null;
     const department = normalize(me?.person.departmentName ?? "");
     if (department) {
       const match = AREA_ROUTES.find((route) => route.match.test(department));
@@ -116,23 +185,46 @@ export default function MuelleHomePage() {
       }
     }
     return moduleCards[0] ?? null;
-  }, [me?.person.departmentName, moduleCards]);
+  }, [hasDepartment, me?.person.departmentName, moduleCards]);
 
   const muelleCards: AccessCard[] = [
-    { id: "muelleAnnouncements", label: tr("common:nav.muelleAnnouncements"), path: "/muelle/announcements" },
-    { id: "muelleOrders", label: tr("common:nav.muelleOrders"), path: "/muelle/purchase-orders" },
-    { id: "muelleManuals", label: tr("common:nav.muelleManuals"), path: "/muelle/manuals" },
+    {
+      id: "muelleAnnouncements",
+      label: tr("common:nav.muelleAnnouncements"),
+      path: "/muelle/announcements",
+      icon: MUELLE_ICONS.announcements,
+      hint: t("home.hintAnnouncements"),
+    },
+    {
+      id: "muelleOrders",
+      label: tr("common:nav.muelleOrders"),
+      path: "/muelle/purchase-orders",
+      icon: MUELLE_ICONS.orders,
+      hint: t("home.hintOrders"),
+    },
+    {
+      id: "muelleManuals",
+      label: tr("common:nav.muelleManuals"),
+      path: "/muelle/manuals",
+      icon: MUELLE_ICONS.manuals,
+      hint: t("home.hintManuals"),
+    },
   ];
 
   const firstName = user?.name?.trim().split(/\s+/)[0] ?? "";
+  const today = formatLongDate(new Date(), i18n.language);
+  const dateLabel = today.charAt(0).toUpperCase() + today.slice(1);
+  const counts = summary?.counts;
   const pending = summary?.toSign;
+  const canRequest = me?.permissions.canRequest ?? false;
+  const canPublish = me?.permissions.canPublishArea ?? false;
 
   return (
     <AppPage
       noPadding
       className={MUELLE_PAGE_CLASS}
-      title={firstName ? t("home.greeting", { name: firstName }) : t("home.title")}
-      description={`${t("home.subtitle")}${me?.person.departmentName ? ` · ${me.person.departmentName}` : ""}`}
+      title={t("home.title")}
+      description={t("home.subtitle")}
       icon={<FaShip size={20} />}
     >
       <ITFlex direction="column" gap={4}>
@@ -142,73 +234,123 @@ export default function MuelleHomePage() {
           </ITAlert>
         )}
 
-        {!loading && !me?.permissions.canRequest && (
-          <ITAlert variant="warning">{t("home.noDepartment")}</ITAlert>
-        )}
+        {/* Encabezado: saludo + el módulo del área, en una sola tarjeta. */}
+        <ITCard>
+          <ITFlex justify="between" align="center" gap={4} wrap="wrap">
+            <ITFlex direction="column" gap={1} className="min-w-0">
+              <ITText className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+                {t("home.eyebrow")}
+              </ITText>
+              <ITText className="text-[26px] font-extrabold leading-tight text-slate-900">
+                {firstName ? t("home.greeting", { name: firstName }) : t("home.title")}
+              </ITText>
+              <ITText className="text-[12px] text-slate-500">
+                {dateLabel}
+                {me?.person.departmentName ? ` · ${me.person.departmentName}` : ""}
+              </ITText>
+            </ITFlex>
 
-        {/* Tu área: la app que le toca a esta persona, primero y en grande. */}
-        {area && (
-          <ITCard>
-            <ITFlex justify="between" align="center" gap={3} wrap="wrap">
-              <ITFlex direction="column" gap={1}>
-                <ITText className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                  {t("home.yourArea")}
+            <ITFlex
+              align="center"
+              gap={3}
+              className="rounded-2xl bg-slate-50 px-4 py-3"
+            >
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-slate-600 shadow-sm">
+                {area?.icon ?? <FaRegClock size={15} />}
+              </span>
+              <ITFlex direction="column" gap={0} className="min-w-0">
+                <ITText className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">
+                  {area ? t("home.yourArea") : t("home.noArea")}
                 </ITText>
-                <ITText className="text-[20px] font-bold text-slate-800">{area.label}</ITText>
-                <ITText className="text-[12px] text-slate-500">{t("home.yourAreaHint")}</ITText>
+                <ITText className="text-[15px] font-bold text-slate-800">
+                  {area?.label ?? t("home.dashboard")}
+                </ITText>
               </ITFlex>
               <ITButton
                 variant="filled"
                 color="primary"
-                icon={<FaArrowRight size={12} />}
-                label={t("home.openArea", { area: area.label })}
-                onClick={() => navigate(area.path)}
+                size="sm"
+                icon={<FaArrowRight size={10} />}
+                label={area ? t("home.openArea", { area: area.label }) : t("home.dashboard")}
+                onClick={() => navigate(area?.path ?? "/dashboard")}
               />
             </ITFlex>
-          </ITCard>
+          </ITFlex>
+        </ITCard>
+
+        {!loading && me && !canRequest && (
+          <ITAlert variant="warning">{t("home.noDepartment")}</ITAlert>
         )}
+
+        {/* Indicadores reales del resumen. */}
+        <ITGrid container columns={12} spacing={3}>
+          <ITGrid item xs={12} sm={4}>
+            <KpiTile
+              label={t("home.pendingTitle")}
+              value={counts?.toSign ?? 0}
+              tone={(counts?.toSign ?? 0) > 0 ? "amber" : "emerald"}
+              icon={<FaRegClock size={12} />}
+              hint={t("home.seeAll")}
+              onClick={() => navigate("/muelle/purchase-orders?view=to_sign")}
+            />
+          </ITGrid>
+          <ITGrid item xs={12} sm={4}>
+            <KpiTile
+              label={t("home.announcements")}
+              value={counts?.announcements ?? 0}
+              tone="sky"
+              icon={<FaRegBell size={12} />}
+              hint={t("home.seeAll")}
+              onClick={() => navigate("/muelle/announcements")}
+            />
+          </ITGrid>
+          <ITGrid item xs={12} sm={4}>
+            <KpiTile
+              label={t("home.myOrders")}
+              value={counts?.myOrders ?? 0}
+              tone="neutral"
+              icon={<FaShoppingCart size={12} />}
+              hint={t("home.seeAll")}
+              onClick={() => navigate("/muelle/purchase-orders")}
+            />
+          </ITGrid>
+        </ITGrid>
 
         <PanelCard title={t("home.quickAccess")} description={t("home.quickAccessHint")}>
           <ITGrid container columns={12} spacing={3}>
             {muelleCards.map((card) => (
-              <ITGrid item xs={12} sm={6} md={3} key={card.id}>
-                <ITButton
-                  variant="outlined"
-                  color="primary"
-                  className="w-full justify-start"
-                  label={card.label}
-                  onClick={() => navigate(card.path)}
-                />
+              <ITGrid item xs={12} sm={6} lg={3} key={card.id}>
+                <AccessTile card={card} onOpen={() => navigate(card.path)} />
               </ITGrid>
             ))}
             {moduleCards.map((card) => (
-              <ITGrid item xs={12} sm={6} md={3} key={card.id}>
-                <ITButton
-                  variant="outlined"
-                  color="secondary"
-                  className="w-full justify-start"
-                  label={card.label}
-                  onClick={() => navigate(card.path)}
-                />
+              <ITGrid item xs={12} sm={6} lg={3} key={card.id}>
+                <AccessTile card={card} onOpen={() => navigate(card.path)} />
               </ITGrid>
             ))}
-            <ITGrid item xs={12} sm={6} md={3}>
-              <ITButton
-                variant="outlined"
-                color="secondary"
-                className="w-full justify-start"
-                label={t("home.dashboard")}
-                onClick={() => navigate("/dashboard")}
+            <ITGrid item xs={12} sm={6} lg={3}>
+              <AccessTile
+                card={{
+                  id: "dashboard",
+                  label: t("home.dashboard"),
+                  path: "/dashboard",
+                  icon: <FaRegClock size={15} />,
+                  hint: t("home.yourAreaHint"),
+                }}
+                onOpen={() => navigate("/dashboard")}
               />
             </ITGrid>
             {me?.roles.isAdmin && (
-              <ITGrid item xs={12} sm={6} md={3}>
-                <ITButton
-                  variant="outlined"
-                  color="secondary"
-                  className="w-full justify-start"
-                  label={t("admin.title")}
-                  onClick={() => navigate("/muelle/admin")}
+              <ITGrid item xs={12} sm={6} lg={3}>
+                <AccessTile
+                  card={{
+                    id: "muelleAdmin",
+                    label: t("admin.title"),
+                    path: "/muelle/admin",
+                    icon: <FaCog size={15} />,
+                    hint: t("admin.description"),
+                  }}
+                  onOpen={() => navigate("/muelle/admin")}
                 />
               </ITGrid>
             )}
@@ -232,7 +374,19 @@ export default function MuelleHomePage() {
             >
               {loading && <ITText className="text-[12px] text-slate-400">{t("common:actions.loading")}</ITText>}
               {!loading && (summary?.announcements.length ?? 0) === 0 && (
-                <ITText className="text-[12px] text-slate-400">{t("home.emptyAnnouncements")}</ITText>
+                <ITFlex direction="column" align="center" gap={2} className="py-6">
+                  <FaRegBell size={22} className="text-slate-300" />
+                  <ITText className="text-[12px] text-slate-400">{t("home.emptyAnnouncements")}</ITText>
+                  {canPublish && (
+                    <ITButton
+                      variant="outlined"
+                      color="primary"
+                      size="sm"
+                      label={t("announcements.new")}
+                      onClick={() => navigate("/muelle/announcements")}
+                    />
+                  )}
+                </ITFlex>
               )}
               <ITFlex direction="column" gap={3}>
                 {summary?.announcements.map((announcement) => (
@@ -245,9 +399,9 @@ export default function MuelleHomePage() {
                     <ITFlex align="center" gap={2} wrap="wrap">
                       <ITText className="text-[13px] font-bold text-slate-800">{announcement.title}</ITText>
                       {announcement.pinned && (
-                        <ITText className="text-[10px] font-semibold uppercase text-amber-600">
+                        <ITBadget color="warning" size="sm">
                           {t("home.pinned")}
-                        </ITText>
+                        </ITBadget>
                       )}
                       <ITText className="text-[11px] text-slate-500">
                         {announcement.departmentName ?? t("home.allHotel")}
@@ -277,17 +431,21 @@ export default function MuelleHomePage() {
                   />
                 }
               >
-                {pending && pending.count > 0 && (
-                  <ITText className="mb-2 block text-[12px] font-semibold text-amber-700">
-                    {pending.count === 1
-                      ? t("home.pendingOne")
-                      : t("home.pendingMany", { count: pending.count })}
-                  </ITText>
-                )}
                 {!pending || pending.count === 0 ? (
-                  <ITText className="text-[12px] text-slate-400">{t("home.noPending")}</ITText>
+                  <ITFlex direction="column" align="center" gap={2} className="py-5">
+                    <FaRegCheckCircle size={22} className="text-emerald-400" />
+                    <ITText className="text-[12px] font-semibold text-slate-500">
+                      {t("home.allClear")}
+                    </ITText>
+                    <ITText className="text-[11px] text-slate-400">{t("home.noPending")}</ITText>
+                  </ITFlex>
                 ) : (
                   <ITFlex direction="column" gap={2}>
+                    <ITText className="text-[12px] font-semibold text-amber-700">
+                      {pending.count === 1
+                        ? t("home.pendingOne")
+                        : t("home.pendingMany", { count: pending.count })}
+                    </ITText>
                     {pending.items.map((order) => (
                       <ITButton
                         key={order.id}
@@ -315,7 +473,19 @@ export default function MuelleHomePage() {
                 }
               >
                 {!summary || summary.myOrders.length === 0 ? (
-                  <ITText className="text-[12px] text-slate-400">{t("home.emptyOrders")}</ITText>
+                  <ITFlex direction="column" align="center" gap={2} className="py-5">
+                    <FaShoppingCart size={22} className="text-slate-300" />
+                    <ITText className="text-[12px] text-slate-400">{t("home.emptyOrders")}</ITText>
+                    {canRequest && (
+                      <ITButton
+                        variant="outlined"
+                        color="primary"
+                        size="sm"
+                        label={t("orders.new")}
+                        onClick={() => navigate("/muelle/purchase-orders/new")}
+                      />
+                    )}
+                  </ITFlex>
                 ) : (
                   <ITFlex direction="column" gap={2}>
                     {summary.myOrders.map((order) => (

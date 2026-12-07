@@ -160,6 +160,7 @@ export interface MuelleDepartment {
 
 export interface MuelleSummary {
   announcements: MuelleAnnouncement[];
+  counts: { announcements: number; myOrders: number; toSign: number };
   myOrders: MuelleOrderRow[];
   toSign: { count: number; items: MuelleOrderRow[] };
   permissions: MuellePermissions;
