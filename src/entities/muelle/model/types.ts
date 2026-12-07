@@ -33,7 +33,7 @@ export interface MuellePerson {
 }
 
 export interface MuelleMe {
-  person: MuellePerson;
+  person: MuellePerson & { costCenter: string | null; budget: number | null };
   roles: {
     isHead: boolean;
     isManager: boolean;
@@ -145,6 +145,8 @@ export interface MuelleOrderDetail extends MuelleOrderRow {
   canFulfill: boolean;
   canCancel: boolean;
   myStep: string | null;
+  /** Cotización de la que nació la orden, si aplica. */
+  quotation: { id: string; folio: string } | null;
 }
 
 export interface MuelleCatalogItem {
@@ -175,6 +177,15 @@ export interface MuelleSummary {
   };
   myOrders: MuelleOrderRow[];
   toSign: { count: number; items: MuelleOrderRow[] };
+  /** "Compras de tu área": solo para quien puede hacer órdenes. */
+  area: {
+    toSign: number;
+    inProcess: number;
+    quotations: number;
+    items: (MuelleOrderRow & { myTurn: boolean })[];
+  } | null;
+  manuals: { public: MuelleManual[]; area: MuelleManual[] };
+  myQuotations: MuelleQuotation[];
   permissions: MuellePermissions;
 }
 
@@ -207,6 +218,7 @@ export interface MuelleQuotation {
   suggestedSupplier: string | null;
   status: MuelleQuotationStatus;
   purchaseOrderId: string | null;
+  chosenOptionId: string | null;
   createdAt: string;
   updatedAt: string;
   options: MuelleQuotationOption[];
@@ -243,6 +255,7 @@ export interface MuelleOrderInput {
   justification: string;
   urgencyReason: string | null;
   ticketRef: string | null;
+  quotationId?: string | null;
   items: {
     product: string;
     sku: string | null;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ITAlert,
   ITButton,
@@ -237,6 +237,20 @@ export default function OrderDetailPage() {
             />
             <Field label={t("orders.detail.supplier")} value={order.supplier ?? "—"} />
             <Field label={t("orders.detail.ticketRef")} value={order.ticketRef ?? "—"} />
+            {order.quotation && (
+              <Field
+                label={t("orders.detail.quotation")}
+                value={
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/muelle/quotations/${order.quotation!.id}`)}
+                    className="cursor-pointer font-semibold text-[color:var(--color-primary)]! hover:underline"
+                  >
+                    {order.quotation.folio}
+                  </button>
+                }
+              />
+            )}
           </div>
         </PanelCard>
 
@@ -441,7 +455,7 @@ export default function OrderDetailPage() {
   );
 }
 
-function Field({ label, value }: { label: string; value: string }) {
+function Field({ label, value }: { label: string; value: ReactNode }) {
   return (
     <ITFlex direction="column" gap={0}>
       <ITText className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">

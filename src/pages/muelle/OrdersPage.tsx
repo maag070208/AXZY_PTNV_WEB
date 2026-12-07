@@ -115,7 +115,15 @@ export default function OrdersPage() {
               onChange={(e) => setQuery(e.target.value)}
               className="w-72"
             />
-            {me?.permissions.canRequest && (
+            {me?.permissions.canRequestQuotation && (
+              <ITButton
+                variant="outlined"
+                color="primary"
+                label={t("quotations.new")}
+                onClick={() => navigate("/muelle/quotations/new")}
+              />
+            )}
+            {me?.permissions.canCreateOrder && (
               <ITButton
                 variant="filled"
                 color="primary"

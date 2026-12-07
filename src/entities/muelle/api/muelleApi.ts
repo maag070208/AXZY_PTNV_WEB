@@ -70,6 +70,10 @@ export const muelleApi = {
     const blob = await api.get<Blob>(`/muelle/manuals/${id}/file`, { responseType: "blob" });
     openBlob(blob, fileName);
   },
+  updateManual: (
+    id: string,
+    input: Partial<{ title: string; description: string | null; kind: string; isPublic: boolean }>
+  ) => api.patch<MuelleManual>(`/muelle/manuals/${id}`, input),
   deleteManual: (id: string) => api.delete<{ ok: true }>(`/muelle/manuals/${id}`),
 
   orders: (view: "mine" | "to_sign" | "all", q?: string) =>
@@ -103,7 +107,7 @@ export const muelleApi = {
   markQuotationReady: (id: string) =>
     api.post<MuelleQuotation>(`/muelle/quotations/${id}/ready`, {}),
   chooseQuotationOption: (id: string, optionId: string) =>
-    api.post<MuelleOrderDetail>(`/muelle/quotations/${id}/choose`, { optionId }),
+    api.post<MuelleQuotation>(`/muelle/quotations/${id}/choose`, { optionId }),
   cancelQuotation: (id: string) => api.post<MuelleQuotation>(`/muelle/quotations/${id}/cancel`, {}),
   downloadQuotationOption: async (id: string, optionId: string, fileName: string) => {
     const blob = await api.get<Blob>(`/muelle/quotations/${id}/options/${optionId}/file`, {

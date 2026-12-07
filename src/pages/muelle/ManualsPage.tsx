@@ -39,6 +39,8 @@ export default function ManualsPage() {
   const tr = dyn(t);
   const [me, setMe] = useState<MuelleMe | null>(null);
   const [rows, setRows] = useState<MuelleManual[]>([]);
+  const [view, setView] = useState<string>("all");
+  const [query, setQuery] = useState("");
   const [departments, setDepartments] = useState<{ id: string; name: string }[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -72,6 +74,32 @@ export default function ManualsPage() {
   }, []);
 
   const canPublish = me?.permissions.canPublishArea ?? false;
+  const isAdmin = me?.permissions.canManage ?? false;
+  const myDepartment = me?.person.departmentId ?? null;
+
+  // Vistas del zip: Todos / Para todo el hotel / De mi área / Otras áreas (admin).
+  const VIEWS = ["all", "public", "mine", ...(isAdmin ? ["others"] : [])] as const;
+  const isForEveryone = (row: MuelleManual) => row.isPublic || row.departmentId === null;
+  const visible = rows.filter((row) => {
+    if (view === "public" && !isForEveryone(row)) return false;
+    if (view === "mine" && (row.departmentId !== myDepartment || myDepartment === null)) return false;
+    if (view === "others" && (isForEveryone(row) || row.departmentId === myDepartment)) return false;
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    return [row.title, row.description ?? "", tr(`kind.${row.kind}`), row.departmentName ?? ""].some((value) =>
+      value.toLowerCase().includes(q)
+    );
+  });
+
+  const togglePublic = async (row: MuelleManual) => {
+    try {
+      const updated = await muelleApi.updateManual(row.id, { isPublic: !row.isPublic });
+      setRows((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+      setToast(updated.isPublic ? t("manuals.madePublic") : t("manuals.madeArea"));
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  };
   const departmentOptions = useMemo(() => {
     const options = departments.map((d) => ({ value: d.id, label: d.name }));
     if (me?.permissions.canPublishAll) {
@@ -148,31 +176,60 @@ export default function ManualsPage() {
           </ITAlert>
         )}
 
-        {canPublish && (
-          <ITFlex justify="end">
-            <ITButton
-              variant="filled"
-              color="primary"
-              icon={<FaPlus size={11} />}
-              label={t("manuals.upload")}
-              onClick={openDialog}
-            />
+        <ITFlex justify="between" align="center" gap={3} wrap="wrap">
+          <ITFlex gap={2} wrap="wrap">
+            {VIEWS.map((option) => (
+              <ITButton
+                key={option}
+                variant={view === option ? "filled" : "outlined"}
+                color={view === option ? "primary" : "secondary"}
+                size="sm"
+                label={tr(`manuals.views.${option}`)}
+                onClick={() => setView(option)}
+              />
+            ))}
           </ITFlex>
-        )}
+          <ITFlex gap={2} align="center" wrap="wrap">
+            <ITInput
+              name="muelleManualSearch"
+              value={query}
+              placeholder={t("manuals.search")}
+              onChange={(e) => setQuery(e.target.value)}
+              className="w-72"
+            />
+            {canPublish && (
+              <ITButton
+                variant="filled"
+                color="primary"
+                icon={<FaPlus size={11} />}
+                label={t("manuals.upload")}
+                onClick={openDialog}
+              />
+            )}
+          </ITFlex>
+        </ITFlex>
 
-        {rows.length === 0 ? (
+        {visible.length === 0 ? (
           <ITCard>
             <ITText className="text-[12px] text-slate-400">{t("manuals.empty")}</ITText>
           </ITCard>
         ) : (
           <div className="grid gap-3 sm:!grid-cols-2 xl:!grid-cols-3">
-            {rows.map((row) => (
+            {visible.map((row) => (
               <ITCard key={row.id}>
                 <ITFlex direction="column" gap={2} className="h-full">
                   <ITFlex justify="between" align="center" gap={2} wrap="wrap">
-                    <ITText className="text-[10px] font-semibold uppercase tracking-wide text-sky-700">
-                      {row.departmentName ?? t("home.allHotel")}
-                    </ITText>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        isForEveryone(row)
+                          ? "bg-[color:var(--color-primary)] text-white"
+                          : "bg-amber-100 text-amber-900"
+                      }`}
+                    >
+                      {isForEveryone(row)
+                        ? t("home.forEveryone")
+                        : t("manuals.onlyArea", { area: row.departmentName ?? "" })}
+                    </span>
                     <ITText className="text-[10px] text-slate-500">{tr(`kind.${row.kind}`)}</ITText>
                   </ITFlex>
                   <ITText className="text-[14px] font-bold text-slate-800">{row.title}</ITText>
@@ -195,6 +252,15 @@ export default function ManualsPage() {
                       label={t("manuals.open")}
                       onClick={() => void muelleApi.downloadManual(row.id, row.fileName)}
                     />
+                    {row.canDelete && row.departmentId && (
+                      <ITButton
+                        variant="outlined"
+                        color="secondary"
+                        size="sm"
+                        label={row.isPublic ? t("manuals.makeArea") : t("manuals.makePublic")}
+                        onClick={() => void togglePublic(row)}
+                      />
+                    )}
                     {row.canDelete && (
                       <ITButton
                         variant="outlined"
