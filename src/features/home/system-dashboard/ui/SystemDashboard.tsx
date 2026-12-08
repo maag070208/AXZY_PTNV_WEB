@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import type { SystemHealthWidget } from "@entities/dashboard";
 import { useCan } from "@entities/user";
 import { dyn } from "@shared/i18n/dyn";
 import { formatDateTime } from "@shared/utils/dates";
+import FailedEmailsDialog from "./FailedEmailsDialog";
 import { CardShell, DotRow, StackedBar, StatChip, StatusPill } from "@shared/ui/dashboard-card";
 
 /** Una sincronización con más de este tiempo se marca atrasada (igual que el widget). */
@@ -15,6 +17,8 @@ const RED = "var(--color-danger)";
 
 interface Props {
   health: SystemHealthWidget | null;
+  /** Recarga los números del tablero (tras borrar correos fallidos). */
+  onReload?: () => void;
 }
 
 const linkCls = "cursor-pointer text-[13px] font-semibold text-slate-900 underline";
@@ -23,11 +27,12 @@ const linkCls = "cursor-pointer text-[13px] font-semibold text-slate-900 underli
  * Pestaña **Sistema**: salud de los relojes, correos, último auditor de
  * inventario, estado de cada reloj y atajos de configuración.
  */
-export default function SystemDashboard({ health }: Props) {
+export default function SystemDashboard({ health, onReload }: Props) {
   const { t: tt } = useTranslation("dashboard");
   const t = dyn(tt);
   const navigate = useNavigate();
   const canConfigure = useCan("system.configure");
+  const [failedOpen, setFailedOpen] = useState(false);
 
   const clocks = health?.clocks ?? [];
   const total = clocks.length;
@@ -85,6 +90,11 @@ export default function SystemDashboard({ health }: Props) {
         >
           <DotRow label={t("system.failedEmails")} value={failed} color={RED} />
           <DotRow label={t("system.pendingEmails")} value={pending} color={AMBER} />
+          {canConfigure && failed > 0 && (
+            <button type="button" className={`${linkCls} mt-2 bg-transparent p-0`} onClick={() => setFailedOpen(true)}>
+              {t("system.failedViewReasons")}
+            </button>
+          )}
         </CardShell>
 
         {/* Auditor de inventario */}
@@ -162,6 +172,9 @@ export default function SystemDashboard({ health }: Props) {
           </div>
         </CardShell>
       </div>
+      {canConfigure && (
+        <FailedEmailsDialog open={failedOpen} onClose={() => setFailedOpen(false)} onDeleted={() => onReload?.()} />
+      )}
     </div>
   );
 }

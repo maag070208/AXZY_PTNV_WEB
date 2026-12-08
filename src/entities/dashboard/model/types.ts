@@ -174,3 +174,16 @@ export interface SystemHealthWidget {
   failedEmailsLast7Days: number;
   pendingEmails: number;
 }
+
+export interface FailedEmailReason {
+  reason: string;
+  count: number;
+  lastAt: string;
+  sampleSubject: string;
+  sampleTo: string;
+}
+
+export interface FailedEmailSummary {
+  total: number;
+  reasons: FailedEmailReason[];
+}

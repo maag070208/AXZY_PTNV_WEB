@@ -19,6 +19,7 @@ import {
 import SystemLanguageCard from "./SystemLanguageCard";
 import WeekStartCard from "./WeekStartCard";
 import DuplicateWindowCard from "./DuplicateWindowCard";
+import TestEmailCard from "./TestEmailCard";
 
 const KEY = "EMAIL_NOTIFICATION_RECIPIENTS";
 const SEND_EMAIL_KEY = "ENABLE_SEND_EMAIL";
@@ -329,6 +330,8 @@ export default function SysConfigTab() {
           </ITText>
         )}
       </ITCard>
+
+      <TestEmailCard />
 
       <SystemLanguageCard onResult={(message, type) => setToast({ message, type })} />
 

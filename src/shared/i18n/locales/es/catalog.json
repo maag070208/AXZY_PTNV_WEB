@@ -79,7 +79,16 @@
     "duplicateWindowLabel": "Ventana de checadas duplicadas (min)",
     "duplicateWindowHelp": "Dos checadas del mismo empleado con menos de estos minutos entre sí cuentan como una (0 a 30, por defecto 2). Afecta las jornadas, el tiempo extra y la línea de tiempo de salidas y regresos.",
     "duplicateWindowSaved": "Ventana de checadas duplicadas actualizada",
-    "duplicateWindowSaveError": "No se pudo guardar la ventana de checadas duplicadas"
+    "duplicateWindowSaveError": "No se pudo guardar la ventana de checadas duplicadas",
+    "testEmailTitle": "Probar envío de correos",
+    "testEmailTo": "Enviar prueba a",
+    "testEmailHelp": "Manda un correo de prueba en este momento (sin pasar por la cola) y muestra si el proveedor lo aceptó.",
+    "testEmailSend": "Enviar prueba",
+    "testEmailSending": "Enviando…",
+    "testEmailOk": "Enviado. Revisa la bandeja de {{to}} (y la carpeta de spam).",
+    "testEmailDryRun": "El servidor está en modo simulación (EMAIL_DRY_RUN): no se envió ningún correo real.",
+    "testEmailFailed": "No se pudo enviar:",
+    "testEmailError": "Error al contactar al servidor"
   },
   "stats": {
     "total": "Total",

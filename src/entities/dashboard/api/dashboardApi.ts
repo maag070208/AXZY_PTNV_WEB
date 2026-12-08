@@ -3,6 +3,7 @@ import type {
   AccessTodayWidget,
   AttendanceTodayWidget,
   DashboardSummary,
+  FailedEmailSummary,
   HrRecordsWidget,
   MyEquipmentWidget,
   OvertimeWeekWidget,
@@ -25,6 +26,10 @@ export const dashboardApi = {
   myEquipment: () => api.get<MyEquipmentWidget>(`/dashboard/my-equipment`),
   accessToday: () => api.get<AccessTodayWidget>(`/dashboard/access-today`),
   systemHealth: () => api.get<SystemHealthWidget>(`/dashboard/system-health`),
+  /** Correos FALLIDOS agrupados por motivo (permiso system.configure). */
+  failedEmailSummary: () => api.get<FailedEmailSummary>(`/mail/logs/failed-summary`),
+  /** Borra todos los correos FALLIDOS (nunca los enviados ni los pendientes). */
+  deleteFailedEmails: () => api.delete<{ deleted: number }>(`/mail/logs/failed`),
   /** Le avisa al empleado (notificación + correo) qué le falta de su expediente. */
   notifyMissingRecords: (userId: string) => api.post<{ notified: boolean; emailed: boolean }>(`/hr/${userId}/notify-missing-records`, {}),
   /** "Avisar a pendientes": aviso masivo; las personas con expediente completo se omiten. */

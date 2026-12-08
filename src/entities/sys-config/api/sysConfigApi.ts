@@ -14,7 +14,16 @@ const EMAIL_KEY = "EMAIL_NOTIFICATION_RECIPIENTS";
 const SEND_EMAIL_KEY = "ENABLE_SEND_EMAIL";
 const WEEK_START_DAY_KEY = "WEEK_START_DAY";
 
+export interface TestEmailResult {
+  ok: boolean;
+  /** El servidor está en modo simulación (EMAIL_DRY_RUN): no sale nada real. */
+  dryRun: boolean;
+  reason?: string;
+}
+
 export const sysConfigApi = {
+  /** Envía un correo de prueba directo (sin cola) y devuelve el resultado real. */
+  sendTestEmail: (to: string) => api.post<TestEmailResult>("/mail/test", { to }),
   list: () => api.get<SysConfig[]>("/sys-config"),
   get: (key: string) => api.get<SysConfig>(`/sys-config/${key}`),
   update: (key: string, value: string, description?: string) =>

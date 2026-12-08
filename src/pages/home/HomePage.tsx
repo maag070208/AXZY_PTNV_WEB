@@ -53,7 +53,7 @@ export default function HomePage() {
 /** Pestaña Sistema: salud, correos, auditor y relojes. */
 function SystemPanel() {
   const health = useWidgetData(dashboardApi.systemHealth);
-  return <SystemDashboard health={health.data} />;
+  return <SystemDashboard health={health.data} onReload={health.reload} />;
 }
 
 /** Pestaña Reloj y accesos: pendientes de configuración + accesos del día. */
