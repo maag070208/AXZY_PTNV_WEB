@@ -39,6 +39,7 @@ import {
   errorMessage,
   formatDate,
   money,
+  AnnouncementImage,
 } from "./shared";
 import { MuelleFileViewer, type ViewerFile } from "./FileViewer";
 
@@ -150,6 +151,7 @@ function AnnouncementCard({ row }: { row: MuelleAnnouncement }) {
         {row.departmentName ?? t("home.allHotel")}
       </span>
       <span className="text-[17px] font-bold leading-snug text-slate-900">{row.title}</span>
+      {row.image && <AnnouncementImage image={row.image} title={row.title} maxHeightClass="max-h-56" />}
       <span className="line-clamp-3 text-[14px] leading-relaxed text-slate-600">{row.body}</span>
       <span className="mt-auto pt-1 text-[11px] text-slate-400">
         {row.authorName} · {formatDate(row.createdAt, i18n.language)}

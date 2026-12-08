@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { ITAlert, ITDialog, ITToast } from "@axzydev/axzy_ui_system";
-import { FaBullhorn, FaChevronLeft, FaChevronRight, FaPen, FaPlus, FaRegBell, FaThumbtack, FaTrash } from "react-icons/fa";
+import { FaBullhorn, FaImage, FaChevronLeft, FaChevronRight, FaPen, FaPlus, FaRegBell, FaThumbtack, FaTrash } from "react-icons/fa";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { departmentsApi } from "@entities/department";
 import {
   muelleApi,
+  fileToBase64,
   type MuelleAnnouncement,
+  type MuelleAnnouncementImage,
+  type MuelleAnnouncementImageInput,
+  resolveImageUrl,
   type MuelleAnnouncementPage,
   type MuelleAnnouncementScope,
   type MuelleMe,
@@ -14,16 +18,51 @@ import {
 import { AppPage } from "@shared/ui/app-page";
 import { ConfirmDialog } from "@shared/ui/confirm-dialog";
 import { dyn } from "@shared/i18n/dyn";
-import { MUELLE_PAGE_CLASS, MuelleSearchBox, errorMessage, formatDate, formatDateTime, localeOf } from "./shared";
+import {
+  ANNOUNCEMENT_IMAGE_MAX_BYTES,
+  ANNOUNCEMENT_IMAGE_MIMES,
+  AnnouncementImage,
+  MUELLE_PAGE_CLASS, MuelleSearchBox, errorMessage, formatDate, formatDateTime, localeOf,
+} from "./shared";
 
 interface FormState {
   title: string;
   body: string;
   pinned: boolean;
   departmentId: string;
+  /** Imagen nueva elegida (aún sin enviar). */
+  newImage: PickedImage | null;
+  /** Imagen que ya tiene el aviso al editar. */
+  currentImage: MuelleAnnouncementImage | null;
+  /** Se pidió quitar la imagen actual. */
+  removeImage: boolean;
 }
 
-const EMPTY_FORM: FormState = { title: "", body: "", pinned: false, departmentId: "" };
+interface PickedImage {
+  file: File;
+  previewUrl: string;
+  width: number | null;
+  height: number | null;
+}
+
+const EMPTY_FORM: FormState = {
+  title: "",
+  body: "",
+  pinned: false,
+  departmentId: "",
+  newImage: null,
+  currentImage: null,
+  removeImage: false,
+};
+
+/** Ancho y alto reales de la imagen (null si el navegador no la puede leer). */
+const readImageSize = (url: string): Promise<{ width: number | null; height: number | null }> =>
+  new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve({ width: img.naturalWidth || null, height: img.naturalHeight || null });
+    img.onerror = () => resolve({ width: null, height: null });
+    img.src = url;
+  });
 const TITLE_MAX = 160;
 const BODY_MAX = 5000;
 const PAGE_SIZE = 20;
@@ -163,7 +202,43 @@ export default function AnnouncementsPage() {
 
   const openEdit = (row: MuelleAnnouncement) => {
     setEditingId(row.id);
-    setForm({ title: row.title, body: row.body, pinned: row.pinned, departmentId: row.departmentId ?? "" });
+    setForm({
+      ...EMPTY_FORM,
+      title: row.title,
+      body: row.body,
+      pinned: row.pinned,
+      departmentId: row.departmentId ?? "",
+      currentImage: row.image,
+    });
+  };
+
+  const setFormImage = (next: PickedImage | null, removeImage: boolean) =>
+    setForm((current) => {
+      if (!current) return current;
+      if (current.newImage) URL.revokeObjectURL(current.newImage.previewUrl);
+      return { ...current, newImage: next, removeImage };
+    });
+
+  /** Valida tipo y tamaño en el cliente y lee ancho/alto antes de aceptar la imagen. */
+  const pickImage = async (file: File | undefined) => {
+    if (!file) return;
+    if (!ANNOUNCEMENT_IMAGE_MIMES.includes(file.type)) {
+      setError(t("announcements.image.invalidType"));
+      return;
+    }
+    if (file.size > ANNOUNCEMENT_IMAGE_MAX_BYTES) {
+      setError(t("announcements.image.tooLarge", { max: ANNOUNCEMENT_IMAGE_MAX_BYTES / 1024 / 1024 }));
+      return;
+    }
+    setError(null);
+    const previewUrl = URL.createObjectURL(file);
+    const size = await readImageSize(previewUrl);
+    setFormImage({ file, previewUrl, ...size }, false);
+  };
+
+  const closeForm = () => {
+    if (form?.newImage) URL.revokeObjectURL(form.newImage.previewUrl);
+    setForm(null);
   };
 
   const save = async () => {
@@ -171,16 +246,30 @@ export default function AnnouncementsPage() {
     setSaving(true);
     setError(null);
     try {
+      // Imagen: nueva = reemplaza, quitar = null, sin cambios = no se manda.
+      let image: MuelleAnnouncementImageInput | null | undefined;
+      if (form.newImage) {
+        image = {
+          base64: await fileToBase64(form.newImage.file),
+          name: form.newImage.file.name,
+          mime: form.newImage.file.type,
+          width: form.newImage.width,
+          height: form.newImage.height,
+        };
+      } else if (form.removeImage) {
+        image = null;
+      }
       const payload = {
         title: form.title.trim(),
         body: form.body.trim(),
         pinned: form.pinned,
         departmentId: form.departmentId || null,
+        ...(image !== undefined ? { image } : {}),
       };
       const saved = editingId
         ? await muelleApi.updateAnnouncement(editingId, payload)
         : await muelleApi.createAnnouncement(payload);
-      setForm(null);
+      closeForm();
       setEditingId(null);
       setToast(t("announcements.saved"));
       setSelectedId(saved.id);
@@ -258,6 +347,11 @@ export default function AnnouncementsPage() {
           ? ` · ${t("announcements.updated", { date: formatDate(row.updatedAt, i18n.language) })}`
           : ""}
       </p>
+      {row.image && (
+        <div className="mt-3">
+          <AnnouncementImage image={row.image} title={row.title} maxHeightClass="max-h-80" />
+        </div>
+      )}
       <p className="mt-3 whitespace-pre-wrap text-[14px] leading-relaxed text-slate-700">{row.body}</p>
     </>
   );
@@ -382,6 +476,14 @@ export default function AnnouncementsPage() {
                           {row.body.replace(/\s+/g, " ")}
                         </span>
                       </span>
+                      {row.image && (
+                        <img
+                          src={resolveImageUrl(row.image.url)}
+                          alt=""
+                          loading="lazy"
+                          className="h-10 w-10 shrink-0 rounded-md border border-slate-200! bg-slate-50 object-cover"
+                        />
+                      )}
                       <span className="shrink-0 text-[11.5px] text-slate-400">{shortDate(row.createdAt, i18n.language)}</span>
                     </button>
                     {/* En celular el aviso se abre aquí mismo. */}
@@ -429,7 +531,7 @@ export default function AnnouncementsPage() {
 
       <ITDialog
         isOpen={form !== null}
-        onClose={() => !saving && setForm(null)}
+        onClose={() => !saving && closeForm()}
         title={editingId ? t("announcements.edit") : t("announcements.new")}
         className="max-w-3xl"
       >
@@ -491,6 +593,14 @@ export default function AnnouncementsPage() {
                   <span className="block text-[11px] text-amber-800/80">{t("announcements.form.pinnedHint")}</span>
                 </span>
               </label>
+              <ImagePicker
+                shownUrl={
+                  form.newImage?.previewUrl ??
+                  (form.currentImage && !form.removeImage ? resolveImageUrl(form.currentImage.url) : null)
+                }
+                onPick={(file) => void pickImage(file)}
+                onRemove={() => setFormImage(null, form.currentImage !== null)}
+              />
             </div>
 
             {/* Vista previa: así lo verá el personal. */}
@@ -507,6 +617,13 @@ export default function AnnouncementsPage() {
                 <p className="mt-2 text-[15px] font-bold leading-snug text-slate-900">
                   {form.title.trim() || t("announcements.form.previewTitle")}
                 </p>
+                {(form.newImage?.previewUrl || (form.currentImage && !form.removeImage)) && (
+                  <img
+                    src={form.newImage?.previewUrl ?? resolveImageUrl(form.currentImage!.url)}
+                    alt=""
+                    className="mt-2 max-h-40 w-full rounded-lg object-contain"
+                  />
+                )}
                 <p className="mt-1 line-clamp-[10] whitespace-pre-wrap text-[13px] leading-relaxed text-slate-600">
                   {form.body.trim() || t("announcements.form.previewBody")}
                 </p>
@@ -517,7 +634,7 @@ export default function AnnouncementsPage() {
               <button
                 type="button"
                 disabled={saving}
-                onClick={() => setForm(null)}
+                onClick={closeForm}
                 className="cursor-pointer rounded-xl border border-slate-200! bg-white! px-4 py-2.5 text-[13px] font-semibold text-slate-700!"
               >
                 {t("common:actions.cancel")}
@@ -582,5 +699,80 @@ function IconAction({
     >
       {children}
     </button>
+  );
+}
+
+/** Zona para arrastrar y soltar o elegir con clic una sola imagen, con vista previa y «Quitar». */
+function ImagePicker({
+  shownUrl,
+  onPick,
+  onRemove,
+}: {
+  shownUrl: string | null;
+  onPick: (file: File | undefined) => void;
+  onRemove: () => void;
+}) {
+  const { t } = useTranslation("muelle");
+  const [dragging, setDragging] = useState(false);
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-[11px] font-semibold text-slate-500">{t("announcements.image.label")}</span>
+      {shownUrl ? (
+        <div className="flex items-center gap-3 rounded-xl border border-slate-200! bg-white p-2">
+          <img src={shownUrl} alt="" className="h-16 w-16 shrink-0 rounded-lg bg-slate-50 object-contain" />
+          <div className="flex flex-1 flex-wrap gap-2">
+            <label className="cursor-pointer rounded-lg border border-slate-200! bg-white! px-3 py-1.5 text-[12px] font-semibold text-slate-700">
+              {t("announcements.image.replace")}
+              <input
+                type="file"
+                accept={ANNOUNCEMENT_IMAGE_MIMES.join(",")}
+                className="hidden"
+                onChange={(e) => {
+                  onPick(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            <button
+              type="button"
+              onClick={onRemove}
+              className="cursor-pointer rounded-lg border border-rose-200! bg-white! px-3 py-1.5 text-[12px] font-semibold text-rose-600!"
+            >
+              {t("announcements.image.remove")}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <label
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            onPick(e.dataTransfer.files?.[0]);
+          }}
+          className={`flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed px-3 py-5 text-center transition ${
+            dragging ? "border-[#1f5a73]! bg-[#eef4f6]" : "border-slate-200! bg-white"
+          }`}
+        >
+          <FaImage size={18} className="text-slate-400" aria-hidden />
+          <span className="text-[12.5px] font-semibold text-slate-700">{t("announcements.image.drop")}</span>
+          <span className="text-[11px] text-slate-400">{t("announcements.image.hint")}</span>
+          <input
+            type="file"
+            name="muelleAnnouncementImage"
+            accept={ANNOUNCEMENT_IMAGE_MIMES.join(",")}
+            className="hidden"
+            onChange={(e) => {
+              onPick(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+        </label>
+      )}
+    </div>
   );
 }

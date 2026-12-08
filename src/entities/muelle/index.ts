@@ -1,2 +1,2 @@
 export * from "./model/types";
-export { muelleApi, fileToBase64, saveBlob, toFilePayload } from "./api/muelleApi";
+export { muelleApi, fileToBase64, resolveImageUrl, saveBlob, toFilePayload } from "./api/muelleApi";

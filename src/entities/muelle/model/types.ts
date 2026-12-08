@@ -66,8 +66,26 @@ export interface MuelleAnnouncement {
   authorName: string;
   createdAt: string;
   updatedAt: string;
+  /** Imagen única del aviso. `url` puede ser absoluta (bucket) o una ruta del API (portal). */
+  image: MuelleAnnouncementImage | null;
   canEdit: boolean;
   canDelete: boolean;
+}
+
+export interface MuelleAnnouncementImage {
+  url: string;
+  name: string;
+  width: number | null;
+  height: number | null;
+}
+
+/** Imagen a enviar: base64 sin prefijo `data:`. */
+export interface MuelleAnnouncementImageInput {
+  base64: string;
+  name: string;
+  mime: string;
+  width?: number | null;
+  height?: number | null;
 }
 
 export type MuelleAnnouncementScope = "all" | "pinned" | "hotel" | "mine";

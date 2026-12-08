@@ -1,7 +1,9 @@
 import { api } from "@shared/api/client";
+import { API_CONSTANTS } from "@shared/api/constants/API_CONSTANTS";
 import type {
   MuelleAdminPerson,
   MuelleAnnouncement,
+  MuelleAnnouncementImageInput,
   MuelleAnnouncementPage,
   MuelleAnnouncementScope,
   MuelleCatalogItem,
@@ -69,10 +71,18 @@ export const muelleApi = {
     body: string;
     pinned?: boolean;
     departmentId: string | null;
+    image?: MuelleAnnouncementImageInput | null;
   }) => api.post<MuelleAnnouncement>("/muelle/announcements", input),
   updateAnnouncement: (
     id: string,
-    input: Partial<{ title: string; body: string; pinned: boolean; departmentId: string | null }>
+    input: Partial<{
+      title: string;
+      body: string;
+      pinned: boolean;
+      departmentId: string | null;
+      /** Objeto = reemplaza; null = quita; ausente = no toca. */
+      image: MuelleAnnouncementImageInput | null;
+    }>
   ) => api.patch<MuelleAnnouncement>(`/muelle/announcements/${id}`, input),
   deleteAnnouncement: (id: string) => api.delete<{ ok: true }>(`/muelle/announcements/${id}`),
 
@@ -160,3 +170,7 @@ export const toFilePayload = async (file: File): Promise<MuelleFilePayload> => (
   mimeType: file.type || null,
   base64: await fileToBase64(file),
 });
+
+/** Las imágenes del portal vienen como ruta del API (`/muelle/public/...`): se completa con la base. */
+export const resolveImageUrl = (url: string): string =>
+  url.startsWith("/") ? `${API_CONSTANTS.BASE_URL}${url}` : url;

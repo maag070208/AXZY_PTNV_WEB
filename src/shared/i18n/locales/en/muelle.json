@@ -319,7 +319,16 @@
     "range": "{{from}}–{{to}} of {{total}}",
     "prev": "Previous",
     "next": "Next",
-    "pickOne": "Pick a notice to read it in full."
+    "pickOne": "Pick a notice to read it in full.",
+    "image": {
+      "label": "Image (optional)",
+      "drop": "Drag an image here or click to choose one",
+      "hint": "JPG, PNG or WebP, up to 5 MB",
+      "replace": "Change",
+      "remove": "Remove",
+      "invalidType": "The image must be JPG, PNG or WebP.",
+      "tooLarge": "The image exceeds the {{max}} MB limit."
+    }
   },
   "manuals": {
     "title": "Manuals and procedures",

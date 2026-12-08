@@ -3,7 +3,9 @@ import { ITBadget } from "@axzydev/axzy_ui_system";
 import { FaSearch } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { dyn } from "@shared/i18n/dyn";
+import { resolveImageUrl } from "@entities/muelle";
 import type {
+  MuelleAnnouncementImage,
   MuelleOrderDetail,
   MuellePriority,
   MuelleQuotationStatus,
@@ -202,5 +204,42 @@ export function MuelleQuotationStatusBadge({ status }: { status: MuelleQuotation
     <ITBadget color={QUOTATION_COLOR[status] ?? "gray"} size="sm">
       {dyn(t)(`quotations.status.${status}`)}
     </ITBadget>
+  );
+}
+
+/** Tipos y tamaño de la imagen de un aviso (debe coincidir con la API). */
+export const ANNOUNCEMENT_IMAGE_MIMES = ["image/jpeg", "image/png", "image/webp"];
+export const ANNOUNCEMENT_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+
+/**
+ * Imagen de un aviso: se ve completa (`object-contain`) con tope de alto y, al
+ * hacer clic, se abre a tamaño completo en otra pestaña. `alt` = título del aviso.
+ */
+export function AnnouncementImage({
+  image,
+  title,
+  maxHeightClass = "max-h-72",
+}: {
+  image: MuelleAnnouncementImage;
+  title: string;
+  maxHeightClass?: string;
+}) {
+  const src = resolveImageUrl(image.url);
+  return (
+    <a
+      href={src}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="block overflow-hidden rounded-xl border border-slate-200! bg-slate-50"
+    >
+      <img
+        src={src}
+        alt={title}
+        loading="lazy"
+        width={image.width ?? undefined}
+        height={image.height ?? undefined}
+        className={`mx-auto block w-full object-contain ${maxHeightClass}`}
+      />
+    </a>
   );
 }
