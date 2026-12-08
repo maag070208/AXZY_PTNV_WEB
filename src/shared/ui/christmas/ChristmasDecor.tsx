@@ -88,13 +88,13 @@ const SNOW_PATH =
  * `relative`). `inset`: se asoma un poco por encima del borde (tarjetas sobre
  * fondo oscuro); sin `inset` queda pegada al borde interior (paneles).
  */
-export function SnowCap({ inset = true }: { inset?: boolean }) {
+export function SnowCap({ inset = true, className = "h-[14px]" }: { inset?: boolean; className?: string }) {
   return (
     <svg
       aria-hidden
       viewBox="0 0 300 20"
       preserveAspectRatio="none"
-      className={`pointer-events-none absolute h-[14px] drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.12)] ${
+      className={`pointer-events-none absolute ${className} drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.12)] ${
         inset ? "-top-[6px] left-1.5 right-1.5 w-[calc(100%-12px)]" : "left-0 right-0 top-0 w-full"
       }`}
     >

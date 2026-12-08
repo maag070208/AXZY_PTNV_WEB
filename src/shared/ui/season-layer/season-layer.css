@@ -11,7 +11,7 @@
 
 @keyframes season-fall {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(var(--drift, 12px), 420px, 0); }
+  to { transform: translate3d(var(--drift, 12px), var(--fall, 420px), 0); }
 }
 
 /* Sin movimiento: se ocultan los copos. */
@@ -27,6 +27,12 @@
 
 @keyframes season-fall-sway {
   from { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(14px, 230px, 0); }
-  to { transform: translate3d(-6px, 470px, 0); }
+  50% { transform: translate3d(14px, calc(var(--fall, 470px) * 0.5), 0); }
+  to { transform: translate3d(-6px, var(--fall, 470px), 0); }
+}
+
+/* Nevada sobre pantallas claras: copo azulado con contorno suave para que se vea. */
+.season-layer--page .season-flake {
+  background: #dbeaf2;
+  box-shadow: 0 0 0 1px rgba(23, 58, 68, 0.12), 0 1px 2px rgba(23, 58, 68, 0.18);
 }

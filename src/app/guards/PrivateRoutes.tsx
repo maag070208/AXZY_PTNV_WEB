@@ -22,7 +22,7 @@ import { blobatarDataUri } from "@shared/lib/blobatar";
 import { API_CONSTANTS } from "@shared/api/constants/API_CONSTANTS";
 import { isChristmasSeason, useSeason } from "@shared/lib/season";
 import SeasonLayer from "@shared/ui/season-layer/SeasonLayer";
-import { ChristmasGarland } from "@shared/ui/christmas/ChristmasDecor";
+import { ChristmasGarland, SnowCap } from "@shared/ui/christmas/ChristmasDecor";
 import { desktop } from "@shared/lib/desktop";
 import { useAblyNotifications, type LiveNotification } from "./useAblyNotifications";
 import ForcePasswordChange from "./ForcePasswordChange";
@@ -291,8 +291,15 @@ export default function PrivateRoutes() {
         {/* Franja navideña fina: reserva su propio alto, sin tapar contenido ni datos. */}
         {christmas && (
           <div aria-hidden className="christmas-strip pointer-events-none relative mb-1 h-7 overflow-hidden rounded-xl bg-[#173a44]">
-            <SeasonLayer festive count={8} className="opacity-60" />
+            <SeasonLayer festive count={36} fall={40} />
             <ChristmasGarland className="absolute left-0 top-0 h-7 w-full" />
+            <SnowCap inset={false} className="h-[7px]" />
+          </div>
+        )}
+        {/* Nevada sobre toda la pantalla: fija, sin clics y por debajo de modales. */}
+        {christmas && (
+          <div aria-hidden className="pointer-events-none fixed inset-0 z-[5]">
+            <SeasonLayer festive count={28} fall="105vh" className="season-layer--page" />
           </div>
         )}
         <NavigationTrailTracker />
