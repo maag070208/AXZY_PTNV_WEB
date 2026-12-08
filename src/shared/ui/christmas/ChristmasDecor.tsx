@@ -14,14 +14,19 @@ const BULB_COLORS = ["#e0473f", "#f2c14e", "#3fae6a", "#fdf6e3", "#4fb3d9"];
 const BULB_COUNT = 24;
 
 /** Cable ondulado con focos de colores, para colgar bajo la barra superior. */
-export function ChristmasGarland() {
+export function ChristmasGarland({
+  className = "absolute left-0 top-0 h-[60px] w-full",
+}: {
+  /** Posición y tamaño; por defecto va absoluta al tope de su contenedor. */
+  className?: string;
+}) {
   const wire = Array.from({ length: BULB_COUNT }, (_, i) => `Q${30 + i * 60},40 ${60 + i * 60},18`).join(" ");
   return (
     <svg
       viewBox="0 0 1440 60"
       preserveAspectRatio="none"
       aria-hidden
-      className="pointer-events-none absolute left-0 top-0 h-[60px] w-full"
+      className={`pointer-events-none ${className}`}
     >
       <path d={`M0,18 ${wire}`} fill="none" stroke="#2b3a33" strokeWidth="2" />
       {Array.from({ length: BULB_COUNT }, (_, i) => (

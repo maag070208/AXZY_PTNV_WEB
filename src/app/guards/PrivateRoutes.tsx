@@ -20,6 +20,9 @@ import { APP_SCREENS, isScreenVisible, permissionApi, type AppScreen } from "@en
 import { fetchUnreadCount, markNotificationRead, notificationRoute } from "@entities/notification";
 import { blobatarDataUri } from "@shared/lib/blobatar";
 import { API_CONSTANTS } from "@shared/api/constants/API_CONSTANTS";
+import { isChristmasSeason, useSeason } from "@shared/lib/season";
+import SeasonLayer from "@shared/ui/season-layer/SeasonLayer";
+import { ChristmasGarland } from "@shared/ui/christmas/ChristmasDecor";
 import { desktop } from "@shared/lib/desktop";
 import { useAblyNotifications, type LiveNotification } from "./useAblyNotifications";
 import ForcePasswordChange from "./ForcePasswordChange";
@@ -51,6 +54,7 @@ export default function PrivateRoutes() {
   const dispatch = useDispatch<AppDispatch>();
   const { token, user } = useSelector((s: RootState) => s.auth);
   const unreadCount = useSelector((s: RootState) => s.notifications.unreadCount);
+  const christmas = isChristmasSeason(useSeason());
   const [toast, setToast] = useState<string | null>(null);
   const { dispatch: dispatchTrail } = useNavigationTrail();
 
@@ -258,7 +262,8 @@ export default function PrivateRoutes() {
     logoText: "Puerto Nuevo",
     userMenu: user
       ? {
-        userName: user.name ?? "—",
+        // En temporada, un abeto junto al nombre.
+        userName: `${christmas ? "🎄 " : ""}${user.name ?? "—"}`,
         userEmail: user.username,
         // Foto del expediente si existe; si no, el mismo Blobatar del resto de
         // la app (la barra solo acepta una URL de imagen).
@@ -283,6 +288,13 @@ export default function PrivateRoutes() {
   return (
     <>
       <ITLayout topBar={topBar} sidebar={sidebar} sidebarFullHeight contentClassName="max-w-screen! m-0! !px-2">
+        {/* Franja navideña fina: reserva su propio alto, sin tapar contenido ni datos. */}
+        {christmas && (
+          <div aria-hidden className="christmas-strip pointer-events-none relative mb-1 h-7 overflow-hidden rounded-xl bg-[#173a44]">
+            <SeasonLayer festive count={8} className="opacity-60" />
+            <ChristmasGarland className="absolute left-0 top-0 h-7 w-full" />
+          </div>
+        )}
         <NavigationTrailTracker />
         <Outlet />
       </ITLayout>

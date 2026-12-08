@@ -2,13 +2,16 @@ import { ITPage, type ITBreadcrumbItem, type ITPageProps } from "@axzydev/axzy_u
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
+import { isChristmasSeason, useSeason } from "@shared/lib/season";
+import { HollyIcon } from "@shared/ui/christmas/ChristmasDecor";
 import { fallbackLabel, useNavigationTrail, useRegisterTrailLabel } from "@shared/lib/navigation-trail";
 
 /**
  * `ITPage` con memoria: los breadcrumbs reflejan el camino realmente recorrido
  * y la flecha de regreso vuelve a la pantalla previa del rastro.
  */
-export default function AppPage({ breadcrumbs, backAction, title, ...rest }: ITPageProps) {
+export default function AppPage({ breadcrumbs, backAction, title, icon, ...rest }: ITPageProps) {
+  const christmas = isChristmasSeason(useSeason());
   const { t } = useTranslation("common");
   const navigate = useNavigate();
   const location = useLocation();
@@ -44,5 +47,15 @@ export default function AppPage({ breadcrumbs, backAction, title, ...rest }: ITP
 
   const handleBack = backAction ? (prev ? () => navigate(prev.key) : backAction) : undefined;
 
-  return <ITPage {...rest} title={title} breadcrumbs={trailCrumbs ?? breadcrumbs} backAction={handleBack} />;
+  // En temporada, un acebo discreto junto al título (decorativo).
+  const pageIcon = christmas ? (
+    <span className="inline-flex items-center gap-1.5">
+      {icon}
+      <HollyIcon />
+    </span>
+  ) : (
+    icon
+  );
+
+  return <ITPage {...rest} title={title} icon={pageIcon} breadcrumbs={trailCrumbs ?? breadcrumbs} backAction={handleBack} />;
 }

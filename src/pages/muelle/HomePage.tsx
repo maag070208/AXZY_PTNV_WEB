@@ -51,7 +51,7 @@ import {
   ChristmasWave,
   HollyIcon,
   SnowCap,
-} from "./christmas/ChristmasDecor";
+} from "@shared/ui/christmas/ChristmasDecor";
 
 /** Pastillas de color de los íconos de acceso en temporada (rojo, verde, dorado). */
 const XMAS_PILLS = [
@@ -546,11 +546,12 @@ export default function MuelleHomePage() {
           </div>
         </div>
       </header>
+      {/* Guirnalda en el flujo, bajo la barra (que puede envolver): nunca tapa texto. */}
+      {christmas && <ChristmasGarland className="block h-[50px] w-full" />}
 
       {/* Encabezado de color: saludo, rol y accesos. */}
       <section className={`relative overflow-hidden ${christmas ? "" : "bg-[linear-gradient(180deg,#23495d,#1f4357)]"}`}>
-        {christmas && <ChristmasGarland />}
-        <div className={`${CONTAINER} relative pb-10 ${christmas ? "pt-16" : "pt-12"}`}>
+        <div className={`${CONTAINER} relative pb-10 ${christmas ? "pt-3" : "pt-12"}`}>
           <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
             <div className="min-w-0">
               {christmas && (

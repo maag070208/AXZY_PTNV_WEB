@@ -85,9 +85,13 @@ export default function RosterImportDialog({ open, onClose, fx, departmentId }: 
               </ITButton>
             </ITFlex>
             {/* Guía corta para quien llena la hoja (jefes de área). */}
-            <ol className="m-0 list-decimal space-y-1 rounded-xl bg-[#fff4cc] py-3 pl-8 pr-4 text-[13px] text-[#5a3e00]">
-              {(t("roster.import.howTo", { returnObjects: true }) as string[]).map((line) => (
-                <li key={line}>{line}</li>
+            {/* Números a mano: los estilos globales quitan los marcadores de lista. */}
+            <ol className="m-0 list-none space-y-1 rounded-xl bg-[#fff4cc] px-4 py-3 text-[13px] text-[#5a3e00]">
+              {(t("roster.import.howTo", { returnObjects: true }) as string[]).map((line, i) => (
+                <li key={line} className="flex gap-2">
+                  <span className="font-bold">{i + 1}.</span>
+                  <span>{line}</span>
+                </li>
               ))}
             </ol>
             <input
