@@ -87,16 +87,9 @@ interface Tile {
   badge?: number;
 }
 
-/** Marca del portal: muelle sobre el agua. */
+/** Marca del portal: icono oficial de Muelle (brand-kit/muelle). */
 function MuelleMark() {
-  return (
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#5fb4bf] text-[#0b3a4c] shadow-sm">
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-        <path d="M3 7h18M6 7v7M12 7v7M18 7v7" />
-        <path d="M3 17c1.5 1.2 3 1.2 4.5 0s3-1.2 4.5 0 3 1.2 4.5 0 3-1.2 4.5 0" />
-      </svg>
-    </span>
-  );
+  return <img src="/brand/muelle/icon.svg" alt="" aria-hidden className="h-10 w-10 shrink-0 shadow-sm" />;
 }
 
 /** Tarjeta blanca sobre el encabezado de color (accesos del portal). */
