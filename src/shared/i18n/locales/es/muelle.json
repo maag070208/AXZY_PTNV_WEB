@@ -366,7 +366,26 @@
       "manager": "Gerente"
     },
     "onlyAdmin": "Solo el administrador de Muelle puede ver esta pantalla.",
-    "searchPerson": "Buscar persona…"
+    "searchPerson": "Buscar persona…",
+    "savedFor": "Roles de {{name}} guardados",
+    "plural": {
+      "head": "Jefes de área",
+      "manager": "Gerentes",
+      "purchasing": "Compras",
+      "direction": "Dirección",
+      "admin": "Admins de Muelle"
+    },
+    "allAreas": "Todas las áreas",
+    "onlyWithRole": "Solo con rol",
+    "showInactive": "Mostrar inactivos",
+    "showing": "{{count}} de {{total}} personas",
+    "noPeople": "No hay personas con esos filtros.",
+    "inactive": "inactivo",
+    "systemAdmin": "ADMIN del sistema: siempre es admin de Muelle",
+    "headsOfArea": "Jefes y gerentes",
+    "membersCount_one": "{{count}} persona",
+    "membersCount_other": "{{count}} personas",
+    "noHead": "Sin jefe asignado"
   },
   "quotations": {
     "title": "Cotizaciones",

@@ -366,7 +366,26 @@
       "manager": "Manager"
     },
     "onlyAdmin": "Only the Muelle administrator can see this screen.",
-    "searchPerson": "Search person…"
+    "searchPerson": "Search person…",
+    "savedFor": "{{name}}'s roles saved",
+    "plural": {
+      "head": "Area heads",
+      "manager": "Managers",
+      "purchasing": "Purchasing",
+      "direction": "Management",
+      "admin": "Muelle admins"
+    },
+    "allAreas": "All areas",
+    "onlyWithRole": "With a role only",
+    "showInactive": "Show inactive",
+    "showing": "{{count}} of {{total}} people",
+    "noPeople": "No people match these filters.",
+    "inactive": "inactive",
+    "systemAdmin": "System ADMIN: always a Muelle admin",
+    "headsOfArea": "Heads and managers",
+    "membersCount_one": "{{count}} person",
+    "membersCount_other": "{{count}} people",
+    "noHead": "No head assigned"
   },
   "quotations": {
     "title": "Quotations",

@@ -51,6 +51,8 @@ export interface MuelleAdminPerson extends MuellePerson {
   isPurchasing: boolean;
   isDirection: boolean;
   isAdmin: boolean;
+  /** ADMIN del sistema: siempre es admin de Muelle (no se puede quitar aquí). */
+  isSystemAdmin: boolean;
 }
 
 export interface MuelleAnnouncement {
