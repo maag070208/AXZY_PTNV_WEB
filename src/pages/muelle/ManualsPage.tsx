@@ -34,6 +34,17 @@ import {
 
 const KINDS: MuelleKind[] = ["Manual", "Procedimiento", "Política", "Guía", "Formato"];
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
+const ACCEPT = ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,image/*";
+
+interface PendingFile {
+  key: string;
+  file: File;
+  title: string;
+}
+
+/** Título sugerido: nombre del archivo sin extensión ni guiones bajos. */
+const titleFromFile = (name: string): string =>
+  name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim().slice(0, 160) || name.slice(0, 160);
 
 export default function ManualsPage() {
   const { t, i18n } = useTranslation(["muelle", "common"]);
@@ -50,13 +61,15 @@ export default function ManualsPage() {
   const [toDelete, setToDelete] = useState<MuelleManual | null>(null);
   const [open, setOpen] = useState(false);
 
-  const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [kind, setKind] = useState<MuelleKind>("Procedimiento");
   const [departmentId, setDepartmentId] = useState("");
   const [isPublic, setIsPublic] = useState(false);
-  const [file, setFile] = useState<File | null>(null);
-  const [saving, setSaving] = useState(false);
+  // Varios archivos de un jalón: cada uno con su título (por defecto, el nombre del archivo).
+  const [files, setFiles] = useState<PendingFile[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const saving = progress !== null;
 
   const load = () => {
     setError(null);
@@ -125,39 +138,60 @@ export default function ManualsPage() {
   }, [departments, me, t]);
 
   const openDialog = () => {
-    setTitle("");
     setDescription("");
     setKind("Procedimiento");
     setDepartmentId(me?.permissions.canPublishAll ? "" : me?.person.departmentId ?? "");
-    setFile(null);
+    setFiles([]);
     setOpen(true);
   };
 
+  const addFiles = (list: FileList | null) => {
+    if (!list || list.length === 0) return;
+    const picked = [...list];
+    const tooLarge = picked.filter((file) => file.size > MAX_FILE_BYTES);
+    if (tooLarge.length > 0) {
+      setError(t("manuals.form.tooLarge", { names: tooLarge.map((file) => file.name).join(", ") }));
+    }
+    setFiles((current) => [
+      ...current,
+      ...picked
+        .filter((file) => file.size <= MAX_FILE_BYTES)
+        .map((file) => ({ key: `${file.name}-${file.size}-${file.lastModified}-${Math.random()}`, file, title: titleFromFile(file.name) })),
+    ]);
+  };
+
+  // Se suben uno por uno: si uno falla, los demás siguen y el que falló se queda en la lista.
   const upload = async () => {
-    if (!file) return;
-    if (file.size > MAX_FILE_BYTES) {
-      setError(t("orders.form.fileTooLarge"));
-      return;
-    }
-    setSaving(true);
+    if (files.length === 0) return;
     setError(null);
-    try {
-      await muelleApi.uploadManual({
-        title: title.trim(),
-        description: description.trim() || null,
-        kind,
-        departmentId: departmentId || null,
-        isPublic,
-        file: await toFilePayload(file),
-      });
-      setOpen(false);
-      setToast(t("orders.form.saved"));
-      load();
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setSaving(false);
+    setProgress({ done: 0, total: files.length });
+    const failed: PendingFile[] = [];
+    const errors: string[] = [];
+    for (const [index, pending] of files.entries()) {
+      try {
+        await muelleApi.uploadManual({
+          title: pending.title.trim() || titleFromFile(pending.file.name),
+          description: description.trim() || null,
+          kind,
+          departmentId: departmentId || null,
+          isPublic,
+          file: await toFilePayload(pending.file),
+        });
+      } catch (err) {
+        failed.push(pending);
+        errors.push(`${pending.file.name}: ${errorMessage(err)}`);
+      }
+      setProgress({ done: index + 1, total: files.length });
     }
+    const uploaded = files.length - failed.length;
+    setProgress(null);
+    setFiles(failed);
+    if (uploaded > 0) {
+      setToast(t("manuals.form.uploaded", { count: uploaded }));
+      load();
+    }
+    if (failed.length > 0) setError(errors.join(" · "));
+    else setOpen(false);
   };
 
   const remove = async () => {
@@ -254,7 +288,7 @@ export default function ManualsPage() {
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                         isForEveryone(row)
-                          ? "bg-[color:var(--color-primary)] text-white"
+                          ? "bg-[color:var(--color-primary)]! text-white"
                           : "bg-amber-100 text-amber-900"
                       }`}
                     >
@@ -332,13 +366,79 @@ export default function ManualsPage() {
         className="max-w-2xl"
       >
         <ITFlex direction="column" gap={3}>
-          <ITInput
-            name="muelleManualTitle"
-            label={t("manuals.form.title")}
-            value={title}
-            maxLength={160}
-            onChange={(e) => setTitle(e.target.value)}
-          />
+          {error && (
+            <ITAlert variant="error" dismissible onDismiss={() => setError(null)}>
+              {error}
+            </ITAlert>
+          )}
+          {/* Zona para soltar o elegir varios archivos a la vez. */}
+          <label
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragging(false);
+              if (!saving) addFiles(event.dataTransfer.files);
+            }}
+            className={`flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition ${
+              dragging ? "border-[#1f5a73]! bg-[#eef4f6]" : "border-slate-300! bg-slate-50 hover:bg-slate-100"
+            }`}
+          >
+            <FaUpload size={18} className="text-[#1f5a73]" aria-hidden />
+            <span className="text-[13px] font-bold text-slate-800">{t("manuals.form.dropHere")}</span>
+            <span className="text-[11px] text-slate-500">{t("manuals.form.file")}</span>
+            <input
+              type="file"
+              multiple
+              accept={ACCEPT}
+              disabled={saving}
+              className="sr-only"
+              onChange={(event) => {
+                addFiles(event.target.files);
+                event.target.value = "";
+              }}
+            />
+          </label>
+          {files.length > 0 && (
+            <div className="flex max-h-64 flex-col gap-2 overflow-y-auto">
+              <span className="text-[11px] font-semibold text-slate-500">
+                {t("manuals.form.selected", { count: files.length })}
+              </span>
+              {files.map((pending) => (
+                <div key={pending.key} className="flex items-center gap-2 rounded-xl border border-slate-200! bg-white px-3 py-2">
+                  <div className="min-w-0 flex-1">
+                    <input
+                      value={pending.title}
+                      maxLength={160}
+                      aria-label={t("manuals.form.title")}
+                      disabled={saving}
+                      onChange={(event) =>
+                        setFiles((current) =>
+                          current.map((item) => (item.key === pending.key ? { ...item, title: event.target.value } : item))
+                        )
+                      }
+                      className="w-full rounded-md border border-transparent! bg-transparent! px-1 py-0.5 text-[13px] font-semibold text-slate-800 outline-none focus:border-slate-300!"
+                    />
+                    <span className="block truncate px-1 text-[11px] text-slate-500">
+                      {pending.file.name} · {formatBytes(pending.file.size)}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    aria-label={t("common:actions.delete")}
+                    onClick={() => setFiles((current) => current.filter((item) => item.key !== pending.key))}
+                    className="cursor-pointer rounded-lg bg-transparent! p-2 text-slate-400! hover:bg-rose-50! hover:text-rose-600!"
+                  >
+                    <FaTrash size={11} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
           <ITFlex gap={3} wrap="wrap">
             <ITSelect
               name="muelleManualKind"
@@ -369,18 +469,7 @@ export default function ManualsPage() {
             checked={isPublic}
             onChange={(value) => setIsPublic(value)}
           />
-          <ITFlex direction="column" gap={1}>
-            <ITText className="text-[11px] font-semibold text-slate-500">
-              {t("manuals.form.file")}
-            </ITText>
-            <input
-              type="file"
-              accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,image/*"
-              onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-              className="text-[12px]"
-            />
-          </ITFlex>
-          <ITFlex justify="end" gap={2}>
+          <ITFlex justify="end" align="center" gap={2}>
             <ITButton
               variant="outlined"
               color="secondary"
@@ -392,8 +481,12 @@ export default function ManualsPage() {
               variant="filled"
               color="primary"
               icon={<FaUpload size={10} />}
-              label={saving ? t("common:actions.saving") : t("manuals.form.submit")}
-              disabled={saving || !title.trim() || !file}
+              label={
+                progress
+                  ? t("manuals.form.uploading", { done: progress.done, total: progress.total })
+                  : t("manuals.form.submitMany", { count: files.length })
+              }
+              disabled={saving || files.length === 0}
               onClick={() => void upload()}
             />
           </ITFlex>

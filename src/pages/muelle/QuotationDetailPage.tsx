@@ -189,7 +189,7 @@ export default function QuotationDetailPage() {
         </div>
 
         {canChoose && chosen && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[color:var(--color-primary)] px-4 py-3 text-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[color:var(--color-primary)]! px-4 py-3 text-white">
             <span className="text-[13px] text-white!">
               {t("quotations.chosenBar", { supplier: chosen.supplier, price: money(chosen.totalPrice, i18n.language) })}
             </span>
@@ -220,9 +220,33 @@ export default function QuotationDetailPage() {
         <ITGrid container columns={12} spacing={4}>
           <ITGrid item xs={12} lg={8}>
             <div className={CARD}>
-              <ITText className="mb-3 text-[15px] font-bold text-slate-800">{row.product}</ITText>
-              <div className="grid gap-3 sm:grid-cols-3">
-                <Field label={t("quotations.form.quantity")} value={`${row.quantity ?? "—"} ${row.unit}`} />
+              <ITText className="mb-3 text-[15px] font-bold text-slate-800">{t("quotations.form.items")}</ITText>
+              <div className="mb-4 overflow-x-auto">
+                <table className="w-full text-left text-[13px]">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-[11px] uppercase tracking-wide text-slate-500">
+                      <th className="py-2 pr-3 font-semibold">#</th>
+                      <th className="py-2 pr-3 font-semibold">{t("quotations.form.product")}</th>
+                      <th className="py-2 pr-3 text-right font-semibold">{t("quotations.form.quantity")}</th>
+                      <th className="py-2 font-semibold">{t("quotations.form.unit")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {row.items.map((item, index) => (
+                      <tr key={item.id} className="border-b border-slate-100 text-slate-700 last:border-0">
+                        <td className="py-2 pr-3 text-slate-400">{index + 1}</td>
+                        <td className="py-2 pr-3">
+                          <span className="font-semibold text-slate-800">{item.product}</span>
+                          {item.notes && <span className="block text-[12px] text-slate-500">{item.notes}</span>}
+                        </td>
+                        <td className="py-2 pr-3 text-right tabular-nums">{item.quantity ?? "—"}</td>
+                        <td className="py-2">{item.unit}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
                 <Field label={t("quotations.neededFor")} value={formatDate(row.neededBy, i18n.language)} />
                 <Field label={t("orders.detail.supplier")} value={row.suggestedSupplier ?? "—"} />
               </div>
@@ -240,7 +264,7 @@ export default function QuotationDetailPage() {
                     <span
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
                         done || current
-                          ? "bg-[color:var(--color-primary)] text-white"
+                          ? "bg-[color:var(--color-primary)]! text-white"
                           : "bg-slate-200 text-slate-600"
                       }`}
                     >
@@ -354,13 +378,13 @@ export default function QuotationDetailPage() {
               <div
                 key={option.id}
                 className={`flex flex-col gap-1.5 rounded-2xl border bg-white p-4 shadow-sm ${
-                  isChosen ? "border-2 border-[color:var(--color-primary)]" : "border-slate-200"
+                  isChosen ? "border-2 border-[color:var(--color-primary)]!" : "border-slate-200!"
                 }`}
               >
                 <ITFlex justify="between" align="center" gap={2}>
                   <ITText className="text-[14px] font-bold text-slate-800">{option.supplier}</ITText>
                   {isChosen ? (
-                    <span className="rounded-full bg-[color:var(--color-primary)] px-2 py-0.5 text-[10px] font-bold text-white">
+                    <span className="rounded-full bg-[color:var(--color-primary)]! px-2 py-0.5 text-[10px] font-bold text-white">
                       {t("quotations.options.chosen")}
                     </span>
                   ) : option.id === cheapestId ? (

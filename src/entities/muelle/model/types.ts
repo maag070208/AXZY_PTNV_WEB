@@ -211,6 +211,22 @@ export interface MuelleQuotationOption {
   createdAt: string;
 }
 
+export interface MuelleQuotationItem {
+  id: string;
+  position: number;
+  product: string;
+  quantity: number | null;
+  unit: string;
+  notes: string | null;
+}
+
+export interface MuelleQuotationItemInput {
+  product: string;
+  quantity: number;
+  unit: string;
+  notes: string | null;
+}
+
 export interface MuelleQuotation {
   id: string;
   folio: string;
@@ -221,6 +237,9 @@ export interface MuelleQuotation {
   product: string;
   quantity: number | null;
   unit: string;
+  /** Renglones pedidos; `product` es solo el primero (resumen para listas). */
+  items: MuelleQuotationItem[];
+  itemsCount: number;
   neededBy: string | null;
   details: string | null;
   suggestedSupplier: string | null;
@@ -233,9 +252,7 @@ export interface MuelleQuotation {
 }
 
 export interface MuelleQuotationInput {
-  product: string;
-  quantity: number;
-  unit: string;
+  items: MuelleQuotationItemInput[];
   neededBy: string | null;
   details: string | null;
   suggestedSupplier: string | null;

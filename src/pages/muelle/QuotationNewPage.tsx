@@ -7,12 +7,14 @@ import {
   ITFlex,
   ITGrid,
   ITInput,
+  ITText,
   ITTextarea,
 } from "@axzydev/axzy_ui_system";
-import { FaArrowLeft, FaPaperPlane } from "react-icons/fa";
+import { FaArrowLeft, FaPaperPlane, FaPlus, FaTrash } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { muelleApi } from "@entities/muelle";
+import { newId } from "@shared/lib/newId";
 import { AppPage } from "@shared/ui/app-page";
 import { MUELLE_PAGE_CLASS, errorMessage } from "./shared";
 
@@ -21,19 +23,34 @@ const toIsoDate = (date: Date): string => {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 };
 
+interface ItemRow {
+  key: string;
+  product: string;
+  quantity: string;
+  unit: string;
+  notes: string;
+}
+
+const emptyItem = (): ItemRow => ({ key: newId(), product: "", quantity: "1", unit: "pza", notes: "" });
+
+const MAX_ITEMS = 50;
+
 export default function QuotationNewPage() {
   const { t } = useTranslation(["muelle", "common"]);
   const navigate = useNavigate();
-  const [product, setProduct] = useState("");
-  const [quantity, setQuantity] = useState("1");
-  const [unit, setUnit] = useState("pza");
+  const [items, setItems] = useState<ItemRow[]>([emptyItem()]);
   const [neededBy, setNeededBy] = useState("");
   const [details, setDetails] = useState("");
   const [suggestedSupplier, setSuggestedSupplier] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const canSubmit = product.trim().length > 0 && Number(quantity) > 0 && unit.trim().length > 0;
+  const patchItem = (key: string, patch: Partial<ItemRow>) =>
+    setItems((current) => current.map((item) => (item.key === key ? { ...item, ...patch } : item)));
+
+  const canSubmit =
+    items.length > 0 &&
+    items.every((item) => item.product.trim().length > 0 && Number(item.quantity) > 0 && item.unit.trim().length > 0);
 
   const submit = async () => {
     if (!canSubmit) return;
@@ -41,9 +58,12 @@ export default function QuotationNewPage() {
     setError(null);
     try {
       const created = await muelleApi.createQuotation({
-        product: product.trim(),
-        quantity: Number(quantity),
-        unit: unit.trim(),
+        items: items.map((item) => ({
+          product: item.product.trim(),
+          quantity: Number(item.quantity),
+          unit: item.unit.trim(),
+          notes: item.notes.trim() || null,
+        })),
         neededBy: neededBy || null,
         details: details.trim() || null,
         suggestedSupplier: suggestedSupplier.trim() || null,
@@ -71,36 +91,79 @@ export default function QuotationNewPage() {
         )}
         <ITCard>
           <ITFlex direction="column" gap={4}>
-            <ITInput
-              name="muelleQuoteProduct"
-              label={t("quotations.form.product")}
-              value={product}
-              maxLength={200}
-              onChange={(e) => setProduct(e.target.value)}
-              required
-            />
+            <ITFlex direction="column" gap={2}>
+              <ITText className="text-[13px] font-bold text-slate-700">{t("quotations.form.items")}</ITText>
+              {items.map((item, index) => (
+                <ITFlex key={item.key} direction="column" gap={2} className="rounded-xl bg-slate-50/70 p-3">
+                  <ITGrid container columns={12} spacing={2}>
+                    <ITGrid item xs={12} md={6}>
+                      <ITInput
+                        name={`muelleQuoteProduct-${item.key}`}
+                        label={index === 0 ? t("quotations.form.product") : undefined}
+                        placeholder={t("quotations.form.product")}
+                        value={item.product}
+                        maxLength={200}
+                        onChange={(e) => patchItem(item.key, { product: e.target.value })}
+                        required
+                      />
+                    </ITGrid>
+                    <ITGrid item xs={6} md={2}>
+                      <ITInput
+                        name={`muelleQuoteQuantity-${item.key}`}
+                        type="number"
+                        min={0}
+                        label={index === 0 ? t("quotations.form.quantity") : undefined}
+                        placeholder={t("quotations.form.quantity")}
+                        value={item.quantity}
+                        onChange={(e) => patchItem(item.key, { quantity: e.target.value })}
+                        required
+                      />
+                    </ITGrid>
+                    <ITGrid item xs={6} md={2}>
+                      <ITInput
+                        name={`muelleQuoteUnit-${item.key}`}
+                        label={index === 0 ? t("quotations.form.unit") : undefined}
+                        placeholder={t("quotations.form.unit")}
+                        value={item.unit}
+                        maxLength={30}
+                        onChange={(e) => patchItem(item.key, { unit: e.target.value })}
+                        required
+                      />
+                    </ITGrid>
+                    <ITGrid item xs={12} md={2}>
+                      <ITButton
+                        variant="outlined"
+                        color="danger"
+                        size="sm"
+                        icon={<FaTrash size={10} />}
+                        label={t("quotations.form.removeItem")}
+                        disabled={items.length === 1}
+                        onClick={() => setItems((current) => current.filter((i) => i.key !== item.key))}
+                      />
+                    </ITGrid>
+                  </ITGrid>
+                  <ITInput
+                    name={`muelleQuoteNotes-${item.key}`}
+                    placeholder={t("quotations.form.itemNotes")}
+                    value={item.notes}
+                    maxLength={300}
+                    onChange={(e) => patchItem(item.key, { notes: e.target.value })}
+                  />
+                </ITFlex>
+              ))}
+              <div>
+                <ITButton
+                  variant="outlined"
+                  color="primary"
+                  size="sm"
+                  icon={<FaPlus size={10} />}
+                  label={t("quotations.form.addItem")}
+                  disabled={items.length >= MAX_ITEMS}
+                  onClick={() => setItems((current) => [...current, emptyItem()])}
+                />
+              </div>
+            </ITFlex>
             <ITGrid container columns={12} spacing={3}>
-              <ITGrid item xs={12} md={3}>
-              <ITInput
-                name="muelleQuoteQuantity"
-                type="number"
-                min={0}
-                label={t("quotations.form.quantity")}
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-                required
-              />
-              </ITGrid>
-              <ITGrid item xs={12} md={3}>
-              <ITInput
-                name="muelleQuoteUnit"
-                label={t("quotations.form.unit")}
-                value={unit}
-                maxLength={30}
-                onChange={(e) => setUnit(e.target.value)}
-                required
-              />
-              </ITGrid>
               <ITGrid item xs={12} md={6}>
               <ITDatePicker
                 name="muelleQuoteNeededBy"

@@ -778,7 +778,9 @@ export default function MuelleHomePage() {
                     className="flex w-full cursor-pointer items-center justify-between gap-2 border-t border-slate-100! py-2.5 text-left first:border-t-0"
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-[13px] font-bold text-slate-800">{quotation.product}</span>
+                      <span className="block truncate text-[13px] font-bold text-slate-800">{quotation.product}
+                        {quotation.itemsCount > 1 ? ` +${quotation.itemsCount - 1}` : ""}
+                      </span>
                       <span className="block text-[11px] text-slate-500">
                         {quotation.folio} · {t("quotations.optionsCount", { count: quotation.options.length })}
                       </span>

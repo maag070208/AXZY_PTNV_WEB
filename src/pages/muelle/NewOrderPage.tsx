@@ -74,6 +74,8 @@ export default function NewOrderPage() {
   const [urgencyReason, setUrgencyReason] = useState("");
   const [ticketRef, setTicketRef] = useState("");
   const [lines, setLines] = useState<Line[]>([emptyLine()]);
+  // Total cotizado por Compras (solo cuando la cotización trae varios renglones).
+  const [quotedTotal, setQuotedTotal] = useState<number | null>(null);
   const [attachments, setAttachments] = useState<File[]>([]);
   const [catalog, setCatalog] = useState<MuelleCatalogItem[]>([]);
   const [saving, setSaving] = useState(false);
@@ -103,12 +105,21 @@ export default function NewOrderPage() {
           return;
         }
         setQuotation(row);
-        const quantity = row.quantity && row.quantity > 0 ? row.quantity : 1;
-        const unitPrice = chosen.totalPrice === null ? "" : String(round2(chosen.totalPrice / quantity));
+        const items = row.items.length > 0 ? row.items : [{ product: row.product, quantity: row.quantity, unit: row.unit }];
+        // Con un solo renglón el total cotizado se vuelve precio unitario; con varios
+        // se deja vacío (el total no se reparte solo) y se avisa el total cotizado.
+        setQuotedTotal(items.length > 1 ? chosen.totalPrice : null);
         setSupplier(chosen.supplier);
         setJustification(row.details?.trim() || row.product);
         if (row.neededBy) setRequiredDate(new Date(`${row.neededBy.slice(0, 10)}T12:00:00`));
-        setLines([{ ...emptyLine(), product: row.product, quantity: String(quantity), unit: row.unit, unitPrice }]);
+        setLines(
+          items.map((item) => {
+            const quantity = item.quantity && item.quantity > 0 ? item.quantity : 1;
+            const unitPrice =
+              items.length === 1 && chosen.totalPrice !== null ? String(round2(chosen.totalPrice / quantity)) : "";
+            return { ...emptyLine(), product: item.product, quantity: String(quantity), unit: item.unit, unitPrice };
+          })
+        );
       })
       .catch((err) => setError(errorMessage(err)));
     // `t` no cambia el arranque; solo se carga una vez por cotización.
@@ -217,7 +228,7 @@ export default function NewOrderPage() {
   const chip = (active: boolean) =>
     `cursor-pointer rounded-full border px-4 py-1.5 text-[13px] font-semibold transition ${
       active
-        ? "border-transparent bg-[color:var(--color-primary)] text-white!"
+        ? "border-transparent bg-[color:var(--color-primary)]! text-white!"
         : "border-slate-300 bg-white text-slate-700! hover:border-slate-400"
     }`;
 
@@ -260,7 +271,12 @@ export default function NewOrderPage() {
 
         {quotation && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-950">
-            {t("orders.form.fromQuotation", { folio: quotation.folio, product: quotation.product })}
+            {t("orders.form.fromQuotation", { folio: quotation.folio, product: quotation.itemsCount > 1 ? `${quotation.product} +${quotation.itemsCount - 1}` : quotation.product })}
+            {quotedTotal !== null && (
+              <span className="mt-1 block font-semibold">
+                {t("orders.form.quotedTotal", { total: money(quotedTotal, i18n.language) })}
+              </span>
+            )}
           </div>
         )}
         {error && (
@@ -540,7 +556,7 @@ export default function NewOrderPage() {
                 <ITFlex key={stepRow.n} align="center" gap={2} className="mb-2">
                   <span
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
-                      stepRow.n === 1 ? "bg-[color:var(--color-primary)] text-white" : "bg-slate-200 text-slate-600"
+                      stepRow.n === 1 ? "bg-[color:var(--color-primary)]! text-white" : "bg-slate-200 text-slate-600"
                     }`}
                   >
                     {stepRow.n}

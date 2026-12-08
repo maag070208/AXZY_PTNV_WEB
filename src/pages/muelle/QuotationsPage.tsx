@@ -116,7 +116,8 @@ export default function QuotationsPage() {
                     <MuelleQuotationStatusBadge status={row.status} />
                   </ITFlex>
                   <ITText className="truncate text-[13px] text-slate-700">
-                    {row.product} · {row.quantity ?? "—"} {row.unit}
+                    {row.product}
+                    {row.itemsCount > 1 ? ` +${row.itemsCount - 1}` : ` · ${row.quantity ?? "—"} ${row.unit}`}
                   </ITText>
                   <ITText className="text-[11px] text-slate-500">
                     {row.departmentName} · {row.requesterName} · {formatDate(row.createdAt, i18n.language)}
