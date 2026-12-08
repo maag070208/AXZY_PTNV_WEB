@@ -305,8 +305,6 @@
     "unpinnedNow": "Aviso desfijado",
     "pin": "Fijar arriba",
     "unpin": "Desfijar",
-    "showMore": "Ver más",
-    "showLess": "Ver menos",
     "search": "Buscar avisos…",
     "filters": {
       "all": "Todos",
@@ -316,7 +314,12 @@
     },
     "noMatch": "Ningún aviso coincide con los filtros.",
     "publishFirst": "Publicar el primer aviso",
-    "byArea": "Por área"
+    "byArea": "Por área",
+    "allAreas": "Todas las áreas",
+    "range": "{{from}}–{{to}} de {{total}}",
+    "prev": "Anteriores",
+    "next": "Siguientes",
+    "pickOne": "Elige un aviso para leerlo completo."
   },
   "manuals": {
     "title": "Manuales y procedimientos",

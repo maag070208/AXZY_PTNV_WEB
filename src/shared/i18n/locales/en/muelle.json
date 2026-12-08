@@ -305,8 +305,6 @@
     "unpinnedNow": "Notice unpinned",
     "pin": "Pin to top",
     "unpin": "Unpin",
-    "showMore": "Show more",
-    "showLess": "Show less",
     "search": "Search notices…",
     "filters": {
       "all": "All",
@@ -316,7 +314,12 @@
     },
     "noMatch": "No notices match the filters.",
     "publishFirst": "Publish the first notice",
-    "byArea": "By area"
+    "byArea": "By area",
+    "allAreas": "All areas",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "prev": "Previous",
+    "next": "Next",
+    "pickOne": "Pick a notice to read it in full."
   },
   "manuals": {
     "title": "Manuals and procedures",

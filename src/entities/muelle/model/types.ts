@@ -70,6 +70,17 @@ export interface MuelleAnnouncement {
   canDelete: boolean;
 }
 
+export type MuelleAnnouncementScope = "all" | "pinned" | "hotel" | "mine";
+
+export interface MuelleAnnouncementPage {
+  items: MuelleAnnouncement[];
+  total: number;
+  page: number;
+  pageSize: number;
+  counts: Record<MuelleAnnouncementScope, number>;
+  areas: { departmentId: string; name: string; count: number }[];
+}
+
 export interface MuelleManual {
   id: string;
   title: string;

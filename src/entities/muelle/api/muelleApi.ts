@@ -2,6 +2,8 @@ import { api } from "@shared/api/client";
 import type {
   MuelleAdminPerson,
   MuelleAnnouncement,
+  MuelleAnnouncementPage,
+  MuelleAnnouncementScope,
   MuelleCatalogItem,
   MuelleDepartment,
   MuelleFilePayload,
@@ -46,7 +48,22 @@ export const muelleApi = {
   /** Archivo de un manual "para todos" sin sesión (para el visor o para guardarlo). */
   publicManualFile: (id: string) => getBlob(`/muelle/public/manuals/${id}/file`),
 
-  announcements: () => api.get<MuelleAnnouncement[]>("/muelle/announcements"),
+  announcements: (params: {
+    q?: string;
+    scope?: MuelleAnnouncementScope;
+    departmentId?: string;
+    page?: number;
+    pageSize?: number;
+  }) =>
+    api.get<MuelleAnnouncementPage>(
+      withQuery("/muelle/announcements", {
+        q: params.q,
+        scope: params.scope,
+        departmentId: params.departmentId,
+        page: params.page ? String(params.page) : undefined,
+        pageSize: params.pageSize ? String(params.pageSize) : undefined,
+      })
+    ),
   createAnnouncement: (input: {
     title: string;
     body: string;
