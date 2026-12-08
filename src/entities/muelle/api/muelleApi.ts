@@ -27,29 +27,24 @@ const withQuery = (path: string, params: Record<string, string | undefined>): st
   return suffix ? `${path}?${suffix}` : path;
 };
 
-/** Abre un blob en otra pestaña o lo descarga (los archivos van por la API). */
-const openBlob = (blob: Blob, fileName: string, download = false): void => {
+/** Guarda un blob como archivo (los archivos van por la API con el token). */
+export const saveBlob = (blob: Blob, fileName: string): void => {
   const url = URL.createObjectURL(blob);
-  if (download) {
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = fileName;
-    link.click();
-  } else {
-    window.open(url, "_blank", "noopener,noreferrer");
-  }
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 };
+
+const getBlob = (path: string) => api.get<Blob>(path, { responseType: "blob" });
 
 export const muelleApi = {
   me: () => api.get<MuelleMe>("/muelle/me"),
   summary: () => api.get<MuelleSummary>("/muelle/summary"),
   publicPortal: () => api.get<MuellePublicPortal>("/muelle/public/portal"),
-  /** `download`: guardar el archivo; si no, se abre en otra pestaña ("Ver"). */
-  downloadPublicManual: async (id: string, fileName: string, download = false) => {
-    const blob = await api.get<Blob>(`/muelle/public/manuals/${id}/file`, { responseType: "blob" });
-    openBlob(blob, fileName, download);
-  },
+  /** Archivo de un manual "para todos" sin sesión (para el visor o para guardarlo). */
+  publicManualFile: (id: string) => getBlob(`/muelle/public/manuals/${id}/file`),
 
   announcements: () => api.get<MuelleAnnouncement[]>("/muelle/announcements"),
   createAnnouncement: (input: {
@@ -73,11 +68,7 @@ export const muelleApi = {
     isPublic: boolean;
     file: MuelleFilePayload;
   }) => api.post<MuelleManual>("/muelle/manuals", input),
-  /** `download`: guardar el archivo; si no, se abre en otra pestaña ("Ver"). */
-  downloadManual: async (id: string, fileName: string, download = false) => {
-    const blob = await api.get<Blob>(`/muelle/manuals/${id}/file`, { responseType: "blob" });
-    openBlob(blob, fileName, download);
-  },
+  manualFile: (id: string) => getBlob(`/muelle/manuals/${id}/file`),
   updateManual: (
     id: string,
     input: Partial<{ title: string; description: string | null; kind: string; isPublic: boolean }>
@@ -97,13 +88,8 @@ export const muelleApi = {
     api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/fulfill`, { comment }),
   cancelOrder: (id: string, comment?: string) =>
     api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/cancel`, { comment }),
-  downloadAttachment: async (orderId: string, attachmentId: string, fileName: string) => {
-    const blob = await api.get<Blob>(
-      `/muelle/purchase-orders/${orderId}/attachments/${attachmentId}`,
-      { responseType: "blob" }
-    );
-    openBlob(blob, fileName);
-  },
+  attachmentFile: (orderId: string, attachmentId: string) =>
+    getBlob(`/muelle/purchase-orders/${orderId}/attachments/${attachmentId}`),
 
   quotations: (view: MuelleQuotationView) =>
     api.get<MuelleQuotation[]>(withQuery("/muelle/quotations", { view })),
@@ -117,12 +103,8 @@ export const muelleApi = {
   chooseQuotationOption: (id: string, optionId: string) =>
     api.post<MuelleQuotation>(`/muelle/quotations/${id}/choose`, { optionId }),
   cancelQuotation: (id: string) => api.post<MuelleQuotation>(`/muelle/quotations/${id}/cancel`, {}),
-  downloadQuotationOption: async (id: string, optionId: string, fileName: string) => {
-    const blob = await api.get<Blob>(`/muelle/quotations/${id}/options/${optionId}/file`, {
-      responseType: "blob",
-    });
-    openBlob(blob, fileName);
-  },
+  quotationOptionFile: (id: string, optionId: string) =>
+    getBlob(`/muelle/quotations/${id}/options/${optionId}/file`),
 
   catalog: (q?: string) => api.get<MuelleCatalogItem[]>(withQuery("/muelle/catalog", { q })),
 

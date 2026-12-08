@@ -445,5 +445,9 @@
       "step3": "You choose the best option",
       "step4": "The purchase order is made"
     }
+  },
+  "viewer": {
+    "newTab": "Open in new tab",
+    "noPreview": "This file type can't be previewed here. Download it to open it."
   }
 }

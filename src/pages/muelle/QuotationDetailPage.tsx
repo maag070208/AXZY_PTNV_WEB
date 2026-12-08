@@ -20,6 +20,7 @@ import {
   formatDateTime,
   money,
 } from "./shared";
+import { MuelleFileViewer, type ViewerFile } from "./FileViewer";
 
 /** Paso actual de "Cómo funciona" según el estado (1..4). */
 const STEP_OF: Record<MuelleQuotationStatus, number> = {
@@ -50,6 +51,7 @@ export default function QuotationDetailPage() {
   const [row, setRow] = useState<MuelleQuotation | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [viewing, setViewing] = useState<ViewerFile | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [showOptionForm, setShowOptionForm] = useState(false);
 
@@ -409,9 +411,11 @@ export default function QuotationDetailPage() {
                       label={t("quotations.options.file")}
                       disabled={busy}
                       onClick={() =>
-                        void muelleApi
-                          .downloadQuotationOption(row.id, option.id, option.fileName!)
-                          .catch((err) => setError(errorMessage(err)))
+                        setViewing({
+                          title: option.supplier,
+                          fileName: option.fileName!,
+                          load: () => muelleApi.quotationOptionFile(row.id, option.id),
+                        })
                       }
                     />
                   )}
@@ -443,6 +447,7 @@ export default function QuotationDetailPage() {
           }}
         />
       </ITFlex>
+      <MuelleFileViewer file={viewing} onClose={() => setViewing(null)} />
     </div>
   );
 }

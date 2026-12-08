@@ -40,6 +40,7 @@ import {
   CURRENT_STEP,
   latestSignature,
 } from "./shared";
+import { MuelleFileViewer, type ViewerFile } from "./FileViewer";
 
 type DialogKind = "approve" | "reject" | null;
 type ConfirmKind = "fulfill" | "cancel" | null;
@@ -62,6 +63,7 @@ export default function OrderDetailPage() {
   const [confirm, setConfirm] = useState<ConfirmKind>(null);
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
+  const [viewing, setViewing] = useState<ViewerFile | null>(null);
 
   const load = () => {
     setError(null);
@@ -308,7 +310,11 @@ export default function OrderDetailPage() {
                       icon={<FaPaperclip size={10} />}
                       label={`${attachment.fileName} · ${formatBytes(attachment.sizeBytes)}`}
                       onClick={() =>
-                        void muelleApi.downloadAttachment(order.id, attachment.id, attachment.fileName)
+                        setViewing({
+                          title: attachment.fileName,
+                          fileName: attachment.fileName,
+                          load: () => muelleApi.attachmentFile(order.id, attachment.id),
+                        })
                       }
                     />
                   ))}
@@ -440,6 +446,7 @@ export default function OrderDetailPage() {
       />
 
       {toast && <ITToast message={toast} type="success" onClose={() => setToast(null)} />}
+      <MuelleFileViewer file={viewing} onClose={() => setViewing(null)} />
     </AppPage>
   );
 }

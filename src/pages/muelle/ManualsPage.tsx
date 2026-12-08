@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { departmentsApi } from "@entities/department";
 import {
   muelleApi,
+  saveBlob,
   toFilePayload,
   type MuelleKind,
   type MuelleManual,
@@ -31,6 +32,7 @@ import {
   formatBytes,
   formatDate,
 } from "./shared";
+import { MuelleFileViewer, type ViewerFile } from "./FileViewer";
 
 const KINDS: MuelleKind[] = ["Manual", "Procedimiento", "Política", "Guía", "Formato"];
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -60,6 +62,7 @@ export default function ManualsPage() {
   const [toast, setToast] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<MuelleManual | null>(null);
   const [open, setOpen] = useState(false);
+  const [viewing, setViewing] = useState<ViewerFile | null>(null);
 
   const [description, setDescription] = useState("");
   const [kind, setKind] = useState<MuelleKind>("Procedimiento");
@@ -317,7 +320,7 @@ export default function ManualsPage() {
                       icon={<FaEye size={11} />}
                       label={t("manuals.view")}
                       onClick={() =>
-                        void muelleApi.downloadManual(row.id, row.fileName).catch((err) => setError(errorMessage(err)))
+                        setViewing({ title: row.title, fileName: row.fileName, load: () => muelleApi.manualFile(row.id) })
                       }
                     />
                     <ITButton
@@ -327,7 +330,10 @@ export default function ManualsPage() {
                       icon={<FaDownload size={10} />}
                       label={t("manuals.download")}
                       onClick={() =>
-                        void muelleApi.downloadManual(row.id, row.fileName, true).catch((err) => setError(errorMessage(err)))
+                        void muelleApi
+                          .manualFile(row.id)
+                          .then((blob) => saveBlob(blob, row.fileName))
+                          .catch((err) => setError(errorMessage(err)))
                       }
                     />
                   </div>
@@ -492,6 +498,8 @@ export default function ManualsPage() {
           </ITFlex>
         </ITFlex>
       </ITDialog>
+
+      <MuelleFileViewer file={viewing} onClose={() => setViewing(null)} />
 
       <ConfirmDialog
         isOpen={toDelete !== null}

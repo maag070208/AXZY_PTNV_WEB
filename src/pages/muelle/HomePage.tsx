@@ -40,6 +40,7 @@ import {
   formatDate,
   money,
 } from "./shared";
+import { MuelleFileViewer, type ViewerFile } from "./FileViewer";
 
 /** Nombre del departamento sin acentos ni signos, para emparejar el módulo del área. */
 const normalize = (value: string): string =>
@@ -253,6 +254,7 @@ export default function MuelleHomePage() {
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [viewing, setViewing] = useState<ViewerFile | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -330,11 +332,13 @@ export default function MuelleHomePage() {
   const goLogin = () => navigate("/login");
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   const requireLogin = (path: string) => () => (signedIn ? navigate(path) : goLogin());
+  // Sin sesión solo se ven los manuales "para todos" (ruta pública).
   const openManual = (row: MuelleManual) =>
-    void (signedIn
-      ? muelleApi.downloadManual(row.id, row.fileName)
-      : muelleApi.downloadPublicManual(row.id, row.fileName)
-    ).catch((err) => setError(errorMessage(err)));
+    setViewing({
+      title: row.title,
+      fileName: row.fileName,
+      load: () => (signedIn ? muelleApi.manualFile(row.id) : muelleApi.publicManualFile(row.id)),
+    });
 
   const tiles: Tile[] = [
     {
@@ -799,6 +803,7 @@ export default function MuelleHomePage() {
           </aside>
         </div>
       </main>
+      <MuelleFileViewer file={viewing} onClose={() => setViewing(null)} />
     </div>
   );
 }

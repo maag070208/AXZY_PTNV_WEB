@@ -445,5 +445,9 @@
       "step3": "Eliges la mejor opción",
       "step4": "Se hace la orden de compra"
     }
+  },
+  "viewer": {
+    "newTab": "Abrir en otra pestaña",
+    "noPreview": "Este tipo de archivo no se puede ver aquí. Descárgalo para abrirlo."
   }
 }
