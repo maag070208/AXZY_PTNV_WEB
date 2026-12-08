@@ -289,13 +289,48 @@
       "allHotel": "Todo el hotel",
       "pinned": "Fijar arriba (aviso importante)",
       "publish": "Publicar",
-      "update": "Guardar cambios"
+      "update": "Guardar cambios",
+      "pinnedHint": "Sale primero, resaltado, para todos los que lo ven.",
+      "preview": "Vista previa",
+      "previewTitle": "Título del aviso",
+      "previewBody": "Aquí se verá el mensaje tal como lo leerá el personal."
     },
     "deleteTitle": "Borrar aviso",
     "deleteHint": "¿Borrar el aviso \"{{title}}\"?",
     "deleted": "Aviso borrado",
     "saved": "Aviso publicado",
-    "updated": "Editado {{date}}"
+    "updated": "Editado {{date}}",
+    "newBadge": "Nuevo",
+    "pinnedNow": "Aviso fijado arriba",
+    "unpinnedNow": "Aviso desfijado",
+    "pin": "Fijar arriba",
+    "unpin": "Desfijar",
+    "showMore": "Ver más",
+    "showLess": "Ver menos",
+    "search": "Buscar avisos…",
+    "filters": {
+      "all": "Todos",
+      "pinned": "Fijados",
+      "hotel": "Todo el hotel",
+      "mine": "Mi área"
+    },
+    "noMatch": "Ningún aviso coincide con los filtros.",
+    "publishFirst": "Publicar el primer aviso",
+    "pinnedSection": "Fijados",
+    "groups": {
+      "today": "Hoy",
+      "week": "Esta semana",
+      "older": "Anteriores"
+    },
+    "stats": {
+      "total": "Avisos",
+      "week": "Esta semana",
+      "pinned": "Fijados"
+    },
+    "byArea": "Por área",
+    "tipTitle": "¿Algo que todos deban saber?",
+    "tipAll": "Publica para todo el hotel o para un área. Fija arriba lo importante para que nadie se lo pierda.",
+    "tipArea": "Publica para tu área. Fija arriba lo importante para que nadie se lo pierda."
   },
   "manuals": {
     "title": "Manuales y procedimientos",

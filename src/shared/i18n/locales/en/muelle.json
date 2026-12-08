@@ -289,13 +289,48 @@
       "allHotel": "Whole hotel",
       "pinned": "Pin to top (important announcement)",
       "publish": "Post",
-      "update": "Save changes"
+      "update": "Save changes",
+      "pinnedHint": "Shown first and highlighted to everyone who sees it.",
+      "preview": "Preview",
+      "previewTitle": "Notice title",
+      "previewBody": "The message will show here as staff will read it."
     },
     "deleteTitle": "Delete announcement",
     "deleteHint": "Delete announcement \"{{title}}\"?",
     "deleted": "Announcement deleted",
     "saved": "Announcement posted",
-    "updated": "Edited {{date}}"
+    "updated": "Edited {{date}}",
+    "newBadge": "New",
+    "pinnedNow": "Notice pinned to top",
+    "unpinnedNow": "Notice unpinned",
+    "pin": "Pin to top",
+    "unpin": "Unpin",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "search": "Search notices…",
+    "filters": {
+      "all": "All",
+      "pinned": "Pinned",
+      "hotel": "Whole hotel",
+      "mine": "My area"
+    },
+    "noMatch": "No notices match the filters.",
+    "publishFirst": "Publish the first notice",
+    "pinnedSection": "Pinned",
+    "groups": {
+      "today": "Today",
+      "week": "This week",
+      "older": "Earlier"
+    },
+    "stats": {
+      "total": "Notices",
+      "week": "This week",
+      "pinned": "Pinned"
+    },
+    "byArea": "By area",
+    "tipTitle": "Something everyone should know?",
+    "tipAll": "Publish to the whole hotel or to one area. Pin what matters so nobody misses it.",
+    "tipArea": "Publish to your area. Pin what matters so nobody misses it."
   },
   "manuals": {
     "title": "Manuals and procedures",
