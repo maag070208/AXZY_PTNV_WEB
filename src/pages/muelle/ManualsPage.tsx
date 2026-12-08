@@ -26,6 +26,7 @@ import { ConfirmDialog } from "@shared/ui/confirm-dialog";
 import { dyn } from "@shared/i18n/dyn";
 import {
   MUELLE_PAGE_CLASS,
+  MuelleSearchBox,
   errorMessage,
   formatBytes,
   formatDate,
@@ -201,12 +202,11 @@ export default function ManualsPage() {
             ))}
           </ITFlex>
           <ITFlex gap={2} align="center" wrap="wrap">
-            <ITInput
+            <MuelleSearchBox
               name="muelleManualSearch"
               value={query}
               placeholder={t("manuals.search")}
-              onChange={(e) => setQuery(e.target.value)}
-              className="w-72"
+              onChange={setQuery}
             />
             {canPublish && (
               <ITButton

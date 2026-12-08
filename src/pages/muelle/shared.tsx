@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { ITBadget } from "@axzydev/axzy_ui_system";
+import { FaSearch } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { dyn } from "@shared/i18n/dyn";
 import type {
@@ -164,6 +165,34 @@ export function MuelleSignatureTimeline({ order }: { order: Pick<MuelleOrderDeta
         );
       })}
     </ol>
+  );
+}
+
+/** Buscador de las listas de Muelle: blanco con borde, visible sobre el fondo gris. */
+export function MuelleSearchBox({
+  name,
+  value,
+  placeholder,
+  onChange,
+}: {
+  name: string;
+  value: string;
+  placeholder: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="flex w-72 max-w-full items-center gap-2 rounded-xl border border-slate-200! bg-white px-3 py-2.5 text-slate-400 focus-within:border-[#1f5a73]!">
+      <FaSearch size={12} aria-hidden />
+      <input
+        name={name}
+        type="search"
+        value={value}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full border-0! bg-transparent! p-0! text-[13px] text-slate-800 outline-none placeholder:text-slate-400"
+      />
+    </label>
   );
 }
 

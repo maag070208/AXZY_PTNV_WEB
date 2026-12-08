@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ITAlert, ITInput } from "@axzydev/axzy_ui_system";
+import { ITAlert } from "@axzydev/axzy_ui_system";
 import { FaArrowRight, FaFilePdf, FaPlus, FaShoppingCart } from "react-icons/fa";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -14,6 +14,7 @@ import { dyn } from "@shared/i18n/dyn";
 import {
   MUELLE_PAGE_CLASS,
   MuellePriorityBadge,
+  MuelleSearchBox,
   MuelleSignatureTimeline,
   MuelleStatusBadge,
   errorMessage,
@@ -154,12 +155,11 @@ export default function OrdersPage() {
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <ITInput
+            <MuelleSearchBox
               name="muelleOrderSearch"
               value={query}
               placeholder={t("orders.search")}
-              onChange={(e) => setQuery(e.target.value)}
-              className="w-64"
+              onChange={setQuery}
             />
             {me?.permissions.canRequestQuotation && (
               <button
