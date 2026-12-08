@@ -56,7 +56,14 @@
       "toAttend": "Cotizaciones por atender",
       "toAttendHint": "Compras",
       "config": "Configuración",
-      "configHint": "Personas, roles y áreas"
+      "configHint": "Personas, roles y áreas",
+      "newThisWeek_one": "{{count}} nuevo esta semana",
+      "newThisWeek_other": "{{count}} nuevos esta semana",
+      "ticketsOpen_one": "{{count}} en proceso",
+      "ticketsOpen_other": "{{count}} en proceso",
+      "publish": "Publicar aviso",
+      "publishHint": "Para tu área",
+      "publishHintAll": "Para tu área o todo el hotel"
     },
     "announcementsTitle": "Avisos del hotel",
     "important": "Importante",
@@ -255,6 +262,17 @@
       "date": "Fecha de solicitud",
       "print": "Imprimir / Guardar PDF",
       "hint": "En la ventana de impresión elige Guardar como PDF."
+    },
+    "signaturePath": "Firmas: Solicitante → Jefe de área → Gerente de Compras → Dirección / Vo.Bo.",
+    "pickOne": "Elige una orden para ver su ruta de firmas.",
+    "signNow": "Revisar y firmar",
+    "viewPdf": "Ver / descargar PDF",
+    "openDetail": "Abrir detalle",
+    "stepHint": {
+      "solicitante": "Solicitud creada",
+      "head": "Revisa y autoriza",
+      "purchasing": "Cotiza y aprueba",
+      "direction": "Visto bueno final"
     }
   },
   "announcements": {
@@ -311,7 +329,11 @@
     "makePublic": "Hacer público",
     "makeArea": "Hacer solo del área",
     "madePublic": "Ahora lo ve todo el hotel",
-    "madeArea": "Ahora solo lo ve su área"
+    "madeArea": "Ahora solo lo ve su área",
+    "view": "Ver",
+    "download": "Descargar",
+    "allAreas": "Todas las áreas",
+    "byArea": "Filtrar por área"
   },
   "admin": {
     "title": "Configuración de Muelle",

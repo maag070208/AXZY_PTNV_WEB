@@ -11,7 +11,7 @@ import {
   ITText,
   ITToast,
 } from "@axzydev/axzy_ui_system";
-import { FaBook, FaFileAlt, FaPlus, FaTrash, FaUpload } from "react-icons/fa";
+import { FaBook, FaDownload, FaEye, FaPlus, FaTrash, FaUpload } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { departmentsApi } from "@entities/department";
 import {
@@ -41,6 +41,8 @@ export default function ManualsPage() {
   const [rows, setRows] = useState<MuelleManual[]>([]);
   const [view, setView] = useState<string>("all");
   const [query, setQuery] = useState("");
+  /** Filtro por área (nombre del departamento); vacío = todas. */
+  const [area, setArea] = useState("");
   const [departments, setDepartments] = useState<{ id: string; name: string }[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -80,7 +82,16 @@ export default function ManualsPage() {
   // Vistas del zip: Todos / Para todo el hotel / De mi área / Otras áreas (admin).
   const VIEWS = ["all", "public", "mine", ...(isAdmin ? ["others"] : [])] as const;
   const isForEveryone = (row: MuelleManual) => row.isPublic || row.departmentId === null;
+  // Áreas con documentos, para los chips del encabezado (como en el diseño).
+  const areas = useMemo(
+    () =>
+      [...new Set(rows.map((row) => row.departmentName).filter((name): name is string => Boolean(name)))].sort(
+        (a, b) => a.localeCompare(b)
+      ),
+    [rows]
+  );
   const visible = rows.filter((row) => {
+    if (area && row.departmentName !== area) return false;
     if (view === "public" && !isForEveryone(row)) return false;
     if (view === "mine" && (row.departmentId !== myDepartment || myDepartment === null)) return false;
     if (view === "others" && (isForEveryone(row) || row.departmentId === myDepartment)) return false;
@@ -209,6 +220,27 @@ export default function ManualsPage() {
           </ITFlex>
         </ITFlex>
 
+        {areas.length > 1 && (
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label={t("manuals.byArea")}>
+            {["", ...areas].map((name) => (
+              <button
+                key={name || "all"}
+                type="button"
+                role="tab"
+                aria-selected={area === name}
+                onClick={() => setArea(name)}
+                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition ${
+                  area === name
+                    ? "bg-[#152b4a]! text-white!"
+                    : "border border-slate-200! bg-white! text-slate-700! hover:bg-slate-50!"
+                }`}
+              >
+                {name || t("manuals.allAreas")}
+              </button>
+            ))}
+          </div>
+        )}
+
         {visible.length === 0 ? (
           <ITCard>
             <ITText className="text-[12px] text-slate-400">{t("manuals.empty")}</ITText>
@@ -243,25 +275,39 @@ export default function ManualsPage() {
                     })}{" "}
                     · {formatBytes(row.sizeBytes)}
                   </ITText>
-                  <ITFlex gap={2} className="mt-auto">
+                  <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
                     <ITButton
                       variant="outlined"
                       color="primary"
                       size="sm"
-                      icon={<FaFileAlt size={10} />}
-                      label={t("manuals.open")}
-                      onClick={() => void muelleApi.downloadManual(row.id, row.fileName)}
+                      icon={<FaEye size={11} />}
+                      label={t("manuals.view")}
+                      onClick={() =>
+                        void muelleApi.downloadManual(row.id, row.fileName).catch((err) => setError(errorMessage(err)))
+                      }
                     />
-                    {row.canDelete && row.departmentId && (
-                      <ITButton
-                        variant="outlined"
-                        color="secondary"
-                        size="sm"
-                        label={row.isPublic ? t("manuals.makeArea") : t("manuals.makePublic")}
-                        onClick={() => void togglePublic(row)}
-                      />
-                    )}
-                    {row.canDelete && (
+                    <ITButton
+                      variant="outlined"
+                      color="secondary"
+                      size="sm"
+                      icon={<FaDownload size={10} />}
+                      label={t("manuals.download")}
+                      onClick={() =>
+                        void muelleApi.downloadManual(row.id, row.fileName, true).catch((err) => setError(errorMessage(err)))
+                      }
+                    />
+                  </div>
+                  {row.canDelete && (
+                    <ITFlex gap={2} wrap="wrap">
+                      {row.departmentId && (
+                        <ITButton
+                          variant="outlined"
+                          color="secondary"
+                          size="sm"
+                          label={row.isPublic ? t("manuals.makeArea") : t("manuals.makePublic")}
+                          onClick={() => void togglePublic(row)}
+                        />
+                      )}
                       <ITButton
                         variant="outlined"
                         color="danger"
@@ -270,8 +316,8 @@ export default function ManualsPage() {
                         label={t("common:actions.delete")}
                         onClick={() => setToDelete(row)}
                       />
-                    )}
-                  </ITFlex>
+                    </ITFlex>
+                  )}
                 </ITFlex>
               </ITCard>
             ))}

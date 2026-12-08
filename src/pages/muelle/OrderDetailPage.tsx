@@ -36,20 +36,10 @@ import {
   formatDate,
   formatDateTime,
   money,
+  ORDER_STEPS as STEPS,
+  CURRENT_STEP,
+  latestSignature,
 } from "./shared";
-
-const STEPS = ["solicitante", "head", "purchasing", "direction"] as const;
-type Step = (typeof STEPS)[number];
-
-const CURRENT_STEP: Record<string, Step | null> = {
-  pending_head: "head",
-  pending_purchasing: "purchasing",
-  pending_direction: "direction",
-  authorized: null,
-  fulfilled: null,
-  rejected: null,
-  cancelled: null,
-};
 
 type DialogKind = "approve" | "reject" | null;
 type ConfirmKind = "fulfill" | "cancel" | null;
@@ -127,8 +117,7 @@ export default function OrderDetailPage() {
   }
 
   const currentStep = CURRENT_STEP[order.status] ?? null;
-  const latestOf = (step: string) =>
-    [...order.signatures].reverse().find((signature) => signature.step === step) ?? null;
+  const latestOf = (step: string) => latestSignature(order.signatures, step);
 
   return (
     <AppPage

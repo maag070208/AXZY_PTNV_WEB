@@ -7,6 +7,7 @@ import {
   FaCog,
   FaFileInvoiceDollar,
   FaInbox,
+  FaPen,
   FaPlus,
   FaRegCheckSquare,
   FaSearch,
@@ -318,7 +319,10 @@ export default function MuelleHomePage() {
   const shownAnnouncements = announcements.filter((row) => matches(query, row.title, row.body, row.departmentName));
   const shownPublic = publicManuals.filter((row) => matches(query, row.title, row.description, row.departmentName));
   const shownArea = areaManuals.filter((row) => matches(query, row.title, row.description));
-  const myTickets = tickets.filter((ticket) => ticket.createdById === user?.id).slice(0, 3);
+  const mine = tickets.filter((ticket) => ticket.createdById === user?.id);
+  const myTickets = mine.slice(0, 3);
+  const openTickets = mine.filter((ticket) => ticket.status !== "CLOSED").length;
+  const myOrders = (summary?.myOrders ?? []).slice(0, 3);
 
   // Contraseña provisional: el cambio obligatorio vive en la zona privada.
   if (signedIn && user?.mustChangePassword) return <Navigate to="/dashboard" replace />;
@@ -336,7 +340,9 @@ export default function MuelleHomePage() {
     {
       id: "announcements",
       label: t("home.tiles.announcements"),
-      hint: t("home.tiles.announcementsHint"),
+      hint: summary?.counts.announcementsThisWeek
+        ? t("home.tiles.newThisWeek", { count: summary.counts.announcementsThisWeek })
+        : t("home.tiles.announcementsHint"),
       icon: <FaBullhorn size={16} />,
       onOpen: signedIn ? () => navigate("/muelle/announcements") : () => scrollTo("portal-announcements"),
     },
@@ -350,7 +356,11 @@ export default function MuelleHomePage() {
     {
       id: "tickets",
       label: t("home.tiles.tickets"),
-      hint: signedIn ? t("home.tiles.ticketsHint") : t("home.signInToSee"),
+      hint: !signedIn
+        ? t("home.signInToSee")
+        : openTickets > 0
+          ? t("home.tiles.ticketsOpen", { count: openTickets })
+          : t("home.tiles.ticketsHint"),
       icon: <FaRegCheckSquare size={16} />,
       onOpen: requireLogin("/tickets"),
     },
@@ -381,6 +391,15 @@ export default function MuelleHomePage() {
       icon: <FaInbox size={16} />,
       onOpen: () => navigate("/muelle/quotations?view=to_attend"),
       badge: summary?.counts.toAttendQuotations ?? 0,
+    });
+  }
+  if (perms?.canPublishArea) {
+    tiles.push({
+      id: "publish",
+      label: t("home.tiles.publish"),
+      hint: perms.canPublishAll ? t("home.tiles.publishHintAll") : t("home.tiles.publishHint"),
+      icon: <FaPen size={15} />,
+      onOpen: () => navigate("/muelle/announcements?new=1"),
     });
   }
   if (perms?.canManage) {
@@ -674,6 +693,35 @@ export default function MuelleHomePage() {
                   + {t("home.tiles.newOrder")}
                 </button>
               </div>
+            )}
+
+            {myOrders.length > 0 && (
+              <SideCard
+                title={t("home.myOrders")}
+                action={
+                  <button
+                    type="button"
+                    onClick={() => navigate("/muelle/purchase-orders")}
+                    className="flex cursor-pointer items-center gap-1 text-[13px] font-semibold text-[#1f5a73]! hover:underline"
+                  >
+                    {t("home.seeAll")} <FaArrowRight size={9} />
+                  </button>
+                }
+              >
+                {myOrders.map((order) => (
+                  <button
+                    key={order.id}
+                    type="button"
+                    onClick={() => navigate(`/muelle/purchase-orders/${order.id}`)}
+                    className="flex w-full cursor-pointer items-center justify-between gap-2 border-t border-slate-100! py-2.5 text-left first:border-t-0"
+                  >
+                    <span className="min-w-0 truncate text-[13px] text-slate-700">
+                      <span className="font-semibold text-slate-900">{order.folio}</span> · {order.firstProduct}
+                    </span>
+                    <MuelleStatusBadge status={order.status} />
+                  </button>
+                ))}
+              </SideCard>
             )}
 
             {signedIn && (

@@ -176,6 +176,8 @@ export interface MuelleSummary {
   announcements: MuelleAnnouncement[];
   counts: {
     announcements: number;
+    /** Avisos de los últimos 7 días. */
+    announcementsThisWeek: number;
     myOrders: number;
     toSign: number;
     myQuotations: number;

@@ -2,7 +2,13 @@
 import { ITBadget } from "@axzydev/axzy_ui_system";
 import { useTranslation } from "react-i18next";
 import { dyn } from "@shared/i18n/dyn";
-import type { MuellePriority, MuelleQuotationStatus, MuelleStatus } from "@entities/muelle";
+import type {
+  MuelleOrderDetail,
+  MuellePriority,
+  MuelleQuotationStatus,
+  MuelleSignature,
+  MuelleStatus,
+} from "@entities/muelle";
 
 export const MUELLE_PAGE_CLASS = "m-0! p-0! px-8! min-w-full! pb-12!";
 
@@ -96,6 +102,70 @@ const QUOTATION_COLOR: Record<MuelleQuotationStatus, "warning" | "info" | "succe
   ordered: "success",
   cancelled: "gray",
 };
+
+/** Pasos de firma de una orden, en orden. */
+export const ORDER_STEPS = ["solicitante", "head", "purchasing", "direction"] as const;
+export type OrderStep = (typeof ORDER_STEPS)[number];
+
+/** Paso que tiene la orden en sus manos según su estado (null si ya no está en firmas). */
+export const CURRENT_STEP: Record<MuelleStatus, OrderStep | null> = {
+  pending_head: "head",
+  pending_purchasing: "purchasing",
+  pending_direction: "direction",
+  authorized: null,
+  fulfilled: null,
+  rejected: null,
+  cancelled: null,
+};
+
+/** Última firma de un paso (el historial solo crece; la más reciente manda). */
+export const latestSignature = (signatures: MuelleSignature[], step: string): MuelleSignature | null =>
+  [...signatures].reverse().find((signature) => signature.step === step) ?? null;
+
+/** Ruta de firmas en vertical: firmado, pendiente aquí o por venir. */
+export function MuelleSignatureTimeline({ order }: { order: Pick<MuelleOrderDetail, "status" | "signatures"> }) {
+  const { t, i18n } = useTranslation("muelle");
+  const tr = dyn(t);
+  const current = CURRENT_STEP[order.status] ?? null;
+  return (
+    <ol className="flex flex-col">
+      {ORDER_STEPS.map((step, index) => {
+        const signature = latestSignature(order.signatures, step);
+        const rejected = signature?.action === "rejected" || signature?.action === "cancelled";
+        const pending = !signature && current === step;
+        const circle = rejected
+          ? "bg-rose-600 text-white"
+          : signature
+            ? "bg-[#2f6f6a] text-white"
+            : pending
+              ? "bg-[#152b4a] text-white"
+              : "bg-slate-200 text-slate-500";
+        const hint = signature
+          ? `${signature.personName} · ${formatDateTime(signature.createdAt, i18n.language)}`
+          : pending
+            ? t("orders.detail.pendingHere")
+            : tr(`orders.stepHint.${step}`);
+        return (
+          <li key={step} className="relative flex gap-3 pb-4 last:pb-0">
+            {index < ORDER_STEPS.length - 1 && (
+              <span className="absolute left-[13px] top-7 h-[calc(100%-24px)] w-px bg-slate-200" aria-hidden />
+            )}
+            <span className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-bold ${circle}`}>
+              {rejected ? "✕" : signature ? "✓" : index + 1}
+            </span>
+            <span className="min-w-0 pt-0.5">
+              <span className="block text-[13px] font-bold text-slate-800">{tr(`step.${step}`)}</span>
+              <span className={`block text-[12px] ${pending ? "font-semibold text-[#152b4a]" : "text-slate-500"}`}>{hint}</span>
+              {signature?.comment && (
+                <span className="mt-0.5 block text-[12px] italic text-slate-600">“{signature.comment}”</span>
+              )}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 export function MuelleQuotationStatusBadge({ status }: { status: MuelleQuotationStatus }) {
   const { t } = useTranslation("muelle");

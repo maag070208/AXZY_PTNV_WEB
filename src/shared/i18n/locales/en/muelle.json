@@ -56,7 +56,14 @@
       "toAttend": "Quotes to attend",
       "toAttendHint": "Purchasing",
       "config": "Settings",
-      "configHint": "People, roles and areas"
+      "configHint": "People, roles and areas",
+      "newThisWeek_one": "{{count}} new this week",
+      "newThisWeek_other": "{{count}} new this week",
+      "ticketsOpen_one": "{{count}} in progress",
+      "ticketsOpen_other": "{{count}} in progress",
+      "publish": "Post announcement",
+      "publishHint": "For your area",
+      "publishHintAll": "For your area or the whole hotel"
     },
     "announcementsTitle": "Hotel announcements",
     "important": "Important",
@@ -255,6 +262,17 @@
       "date": "Request date",
       "print": "Print / Save PDF",
       "hint": "In the print window choose Save as PDF."
+    },
+    "signaturePath": "Signatures: Requester → Area head → Purchasing manager → Direction / Approval",
+    "pickOne": "Pick an order to see its signature path.",
+    "signNow": "Review and sign",
+    "viewPdf": "View / download PDF",
+    "openDetail": "Open details",
+    "stepHint": {
+      "solicitante": "Request created",
+      "head": "Reviews and authorizes",
+      "purchasing": "Quotes and approves",
+      "direction": "Final approval"
     }
   },
   "announcements": {
@@ -311,7 +329,11 @@
     "makePublic": "Make public",
     "makeArea": "Make area-only",
     "madePublic": "Now the whole hotel sees it",
-    "madeArea": "Now only its area sees it"
+    "madeArea": "Now only its area sees it",
+    "view": "View",
+    "download": "Download",
+    "allAreas": "All areas",
+    "byArea": "Filter by area"
   },
   "admin": {
     "title": "Muelle settings",

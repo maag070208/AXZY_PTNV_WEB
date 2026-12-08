@@ -12,6 +12,7 @@ import {
   ITToast,
 } from "@axzydev/axzy_ui_system";
 import { FaPen, FaPlus, FaRegBell, FaTrash } from "react-icons/fa";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { departmentsApi } from "@entities/department";
 import {
@@ -48,6 +49,7 @@ export default function AnnouncementsPage() {
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<MuelleAnnouncement | null>(null);
+  const [params, setParams] = useSearchParams();
 
   const load = () => {
     setError(null);
@@ -87,6 +89,16 @@ export default function AnnouncementsPage() {
       departmentId: canPublishAll ? "" : me?.person.departmentId ?? "",
     });
   };
+
+  // "Publicar aviso" del portal llega con ?new=1: abre el formulario una vez
+  // que se sabe si la persona puede publicar.
+  useEffect(() => {
+    if (!me || params.get("new") !== "1") return;
+    setParams({}, { replace: true });
+    if (canPublish) openNew();
+    // Solo reacciona a la llegada con ?new=1 y a cargar la persona.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me]);
 
   const openEdit = (row: MuelleAnnouncement) => {
     setEditingId(row.id);

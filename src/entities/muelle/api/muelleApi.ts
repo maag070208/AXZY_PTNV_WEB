@@ -45,9 +45,10 @@ export const muelleApi = {
   me: () => api.get<MuelleMe>("/muelle/me"),
   summary: () => api.get<MuelleSummary>("/muelle/summary"),
   publicPortal: () => api.get<MuellePublicPortal>("/muelle/public/portal"),
-  downloadPublicManual: async (id: string, fileName: string) => {
+  /** `download`: guardar el archivo; si no, se abre en otra pestaña ("Ver"). */
+  downloadPublicManual: async (id: string, fileName: string, download = false) => {
     const blob = await api.get<Blob>(`/muelle/public/manuals/${id}/file`, { responseType: "blob" });
-    openBlob(blob, fileName);
+    openBlob(blob, fileName, download);
   },
 
   announcements: () => api.get<MuelleAnnouncement[]>("/muelle/announcements"),
@@ -72,9 +73,10 @@ export const muelleApi = {
     isPublic: boolean;
     file: MuelleFilePayload;
   }) => api.post<MuelleManual>("/muelle/manuals", input),
-  downloadManual: async (id: string, fileName: string) => {
+  /** `download`: guardar el archivo; si no, se abre en otra pestaña ("Ver"). */
+  downloadManual: async (id: string, fileName: string, download = false) => {
     const blob = await api.get<Blob>(`/muelle/manuals/${id}/file`, { responseType: "blob" });
-    openBlob(blob, fileName);
+    openBlob(blob, fileName, download);
   },
   updateManual: (
     id: string,
