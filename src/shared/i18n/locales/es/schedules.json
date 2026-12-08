@@ -407,17 +407,19 @@
       "upload": "Cargar",
       "title": "Cargar rol desde Excel",
       "step": {
-        "upload": "Paso 1 de 2 · Sube la plantilla llena",
+        "upload": "Paso 1 de 2 · Semana del {{week}}",
         "review": "Paso 2 de 2 · Revisa antes de confirmar",
         "done": "Listo"
       },
-      "templateHint": "Baja la plantilla de esta semana, llénala (un turno o estado por celda) y arrástrala aquí.",
+      "weekRange": "{{from}} al {{to}} de {{toMonth}}",
+      "weekRangeCross": "{{from}} de {{fromMonth}} al {{to}} de {{toMonth}}",
       "howTo": [
-        "Descarga la plantilla: ya trae a tu gente y las fechas de la semana.",
-        "En cada día pon el turno (elígelo de la lista o escribe 7AM-3PM) o, si no trabaja: DESCANSO, VACACIONES, PERMISO CON GOCE, PERMISO SIN GOCE, INCAPACIDAD o FALTA.",
-        "Un turno por celda; el de noche (11PM-7AM) va en el día en que empieza. Celda vacía = no se cambia.",
-        "No cambies el No. EMPLEADO ni las fechas. Guarda y arrastra el archivo aquí; revisa la vista previa y confirma."
+        "Descarga la plantilla. Ya trae a tu personal asignado y las fechas de la semana.",
+        "En cada día elige de la lista el turno (por ejemplo 7AM-3PM) o el motivo si no trabaja (descanso, vacaciones, permiso, incapacidad o falta).",
+        "Un turno por celda. El turno de noche va en el día en que empieza. Si dejas una celda vacía, ese día no cambia.",
+        "Guarda el archivo y arrástralo aquí. En el siguiente paso revisas y confirmas."
       ],
+      "dontChange": "⚠️ No cambies el No. de empleado ni las fechas.",
       "downloadTemplate": "Descargar plantilla",
       "dropHint": "Arrastra aquí el archivo .xlsx de la plantilla",
       "chooseFile": "Elegir archivo",

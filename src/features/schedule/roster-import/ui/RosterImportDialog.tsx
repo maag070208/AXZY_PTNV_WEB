@@ -21,15 +21,28 @@ interface Props {
   onClose: () => void;
   fx: UseRosterImport;
   departmentId: string;
+  /** Primer día de la semana que se carga (`YYYY-MM-DD`). */
+  weekDate: string;
 }
 
 /**
  * Asistente de la carga del rol: subir (arrastrando) → revisar la cuadrícula
  * personas × 7 días con antes/después y errores → confirmar.
  */
-export default function RosterImportDialog({ open, onClose, fx, departmentId }: Props) {
+export default function RosterImportDialog({ open, onClose, fx, departmentId, weekDate }: Props) {
   const { t } = useTranslation("schedules");
   const [dragging, setDragging] = useState(false);
+
+  /** "3 al 9 de diciembre" o "29 de diciembre al 4 de enero", según la semana en pantalla. */
+  const weekRange = (start: string) => {
+    const from = new Date(`${start}T00:00:00Z`);
+    const to = new Date(from.getTime() + 6 * 86_400_000);
+    const month = (d: Date) => d.toLocaleDateString(dateLocale(), { month: "long", timeZone: "UTC" });
+    const vars = { from: from.getUTCDate(), to: to.getUTCDate(), fromMonth: month(from), toMonth: month(to) };
+    return from.getUTCMonth() === to.getUTCMonth()
+      ? t("roster.import.weekRange", vars)
+      : t("roster.import.weekRangeCross", vars);
+  };
 
   const stateText = (s: RosterImportCellState | null) =>
     !s ? "—" : s.dayType === "SHIFT" ? (s.scheduleName ?? "") : t(`roster.states.${s.dayType}` as never);
@@ -64,7 +77,7 @@ export default function RosterImportDialog({ open, onClose, fx, departmentId }: 
         icon={<FaFileExcel />}
         tone="primary"
         title={t("roster.import.title")}
-        subtitle={t(`roster.import.step.${fx.step}` as never)}
+        subtitle={t(`roster.import.step.${fx.step}` as never, { week: weekRange(weekDate) })}
       />
       <ITFlex direction="column" gap={3}>
         {fx.error && (
@@ -75,18 +88,9 @@ export default function RosterImportDialog({ open, onClose, fx, departmentId }: 
 
         {fx.step === "upload" && (
           <>
-            <ITFlex align="center" justify="between" gap={2} wrap="wrap">
-              <ITText muted className="!text-[13px]">{t("roster.import.templateHint")}</ITText>
-              <ITButton variant="outlined" color="secondary" size="sm" onClick={() => void fx.downloadTemplate(departmentId || undefined)}>
-                <ITFlex align="center" gap={1}>
-                  <FaDownload size={11} />
-                  <ITText as="span" className="text-[11px] font-bold">{t("roster.import.downloadTemplate")}</ITText>
-                </ITFlex>
-              </ITButton>
-            </ITFlex>
-            {/* Guía corta para quien llena la hoja (jefes de área). */}
-            {/* Números a mano: los estilos globales quitan los marcadores de lista. */}
-            <ol className="m-0 list-none space-y-1 rounded-xl bg-[#fff4cc] px-4 py-3 text-[13px] text-[#5a3e00]">
+            {/* Guía corta para quien llena la hoja (jefes de área). Números a
+                mano: los estilos globales quitan los marcadores de lista. */}
+            <ol className="m-0 list-none space-y-1.5 rounded-xl bg-[#fff4cc] px-4 py-3 text-[13px] text-[#5a3e00]">
               {(t("roster.import.howTo", { returnObjects: true }) as string[]).map((line, i) => (
                 <li key={line} className="flex gap-2">
                   <span className="font-bold">{i + 1}.</span>
@@ -94,6 +98,15 @@ export default function RosterImportDialog({ open, onClose, fx, departmentId }: 
                 </li>
               ))}
             </ol>
+            <ITText className="!text-[13px] font-bold text-[#9a3412]">{t("roster.import.dontChange")}</ITText>
+            <div>
+              <ITButton variant="outlined" color="secondary" size="sm" onClick={() => void fx.downloadTemplate(departmentId || undefined)}>
+                <ITFlex align="center" gap={1}>
+                  <FaDownload size={11} />
+                  <ITText as="span" className="text-[11px] font-bold">{t("roster.import.downloadTemplate")}</ITText>
+                </ITFlex>
+              </ITButton>
+            </div>
             <input
               ref={fx.inputRef}
               type="file"

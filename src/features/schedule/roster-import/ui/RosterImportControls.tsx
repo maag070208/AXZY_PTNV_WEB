@@ -34,7 +34,7 @@ export default function RosterImportControls({ weekDate, departmentId, disabled,
           <ITText as="span" className="text-[11px] font-bold">{t("roster.import.upload")}</ITText>
         </ITFlex>
       </ITButton>
-      <RosterImportDialog open={open} onClose={() => setOpen(false)} fx={fx} departmentId={departmentId} />
+      <RosterImportDialog open={open} onClose={() => setOpen(false)} fx={fx} departmentId={departmentId} weekDate={weekDate} />
     </>
   );
 }
