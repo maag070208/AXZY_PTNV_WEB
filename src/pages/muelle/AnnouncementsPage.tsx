@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { ITAlert, ITDialog, ITToast } from "@axzydev/axzy_ui_system";
-import { FaBullhorn, FaGlobeAmericas, FaPen, FaPlus, FaRegBell, FaThumbtack, FaTrash, FaUsers } from "react-icons/fa";
+import { FaBullhorn, FaPen, FaPlus, FaRegBell, FaThumbtack, FaTrash } from "react-icons/fa";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { departmentsApi } from "@entities/department";
 import { muelleApi, type MuelleAnnouncement, type MuelleMe } from "@entities/muelle";
 import { AppPage } from "@shared/ui/app-page";
 import { ConfirmDialog } from "@shared/ui/confirm-dialog";
-import { ProfileAvatar } from "@shared/ui/profile-avatar";
 import { dyn } from "@shared/i18n/dyn";
 import { MUELLE_PAGE_CLASS, MuelleSearchBox, errorMessage, formatDate, formatDateTime, localeOf } from "./shared";
 
@@ -19,7 +18,6 @@ interface FormState {
 }
 
 type Filter = "all" | "pinned" | "hotel" | "mine";
-type Group = "today" | "week" | "older";
 
 const EMPTY_FORM: FormState = { title: "", body: "", pinned: false, departmentId: "" };
 const TITLE_MAX = 160;
@@ -27,15 +25,16 @@ const BODY_MAX = 5000;
 const LONG_BODY = 280;
 const DAY = 24 * 60 * 60 * 1000;
 
-const isNew = (row: MuelleAnnouncement) => Date.now() - new Date(row.createdAt).getTime() < 7 * DAY;
-
-const groupOf = (row: MuelleAnnouncement): Group => {
-  const created = new Date(row.createdAt);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  if (created >= today) return "today";
-  return Date.now() - created.getTime() < 7 * DAY ? "week" : "older";
+/** Color fijo por área para el renglón superior de cada aviso (como en el diseño). */
+const AREA_COLORS = ["#2a8a8f", "#7048a8", "#3b5bdb", "#2f7d4f", "#b4405a", "#c77d16", "#1f5a73", "#8a5a2b"];
+const areaColor = (name: string | null): string => {
+  if (!name) return "#152b4a";
+  let hash = 0;
+  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return AREA_COLORS[hash % AREA_COLORS.length];
 };
+
+const isNew = (row: MuelleAnnouncement) => Date.now() - new Date(row.createdAt).getTime() < 7 * DAY;
 
 /** "hace 3 h", "ayer", "hace 5 días"; después de un mes, la fecha. */
 const relativeTime = (value: string, language: string): string => {
@@ -191,98 +190,31 @@ export default function AnnouncementsPage() {
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }, [rows, filter, area, query, myDepartment]);
 
-  const pinned = visible.filter((row) => row.pinned);
-  const feed = filter === "pinned" ? [] : visible.filter((row) => !row.pinned);
-  const groups = (["today", "week", "older"] as Group[])
-    .map((group) => ({ group, items: feed.filter((row) => groupOf(row) === group) }))
-    .filter((entry) => entry.items.length > 0);
-
-  const stats = {
-    total: rows.length,
-    week: rows.filter(isNew).length,
-    pinned: rows.filter((row) => row.pinned).length,
-  };
-
+  // Como en el diseño: fijados primero, luego del más nuevo al más viejo.
+  const ordered = [...visible.filter((row) => row.pinned), ...visible.filter((row) => !row.pinned)];
   const FILTERS: Filter[] = ["all", "pinned", "hotel", ...(myDepartment ? (["mine"] as Filter[]) : [])];
 
-  const renderCard = (row: MuelleAnnouncement, highlight = false) => {
+  const renderCard = (row: MuelleAnnouncement) => {
     const long = row.body.length > LONG_BODY;
     const open = expanded.has(row.id);
-    const forAll = row.departmentId === null;
+    const audience = row.departmentName ?? t("home.allHotel");
+    const color = row.pinned ? "#b7791f" : areaColor(row.departmentName);
     return (
       <article
         key={row.id}
-        className={`group relative overflow-hidden rounded-2xl border bg-white p-5 transition hover:shadow-md ${
-          highlight ? "border-amber-200! bg-[linear-gradient(180deg,#fffaf0,white_60%)]" : "border-slate-200!"
+        className={`group rounded-xl border px-5 py-4 ${
+          row.pinned ? "border-[#f0d9b5]! bg-[#fdf6ea]" : "border-slate-200! bg-white"
         }`}
       >
-        <span
-          className={`absolute inset-y-0 left-0 w-1 ${highlight ? "bg-amber-400" : forAll ? "bg-[#152b4a]" : "bg-[#5fb4bf]"}`}
-          aria-hidden
-        />
-        <div className="flex items-start gap-3">
-          <ProfileAvatar name={row.authorName} size="sm" />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-              <span className="font-semibold text-slate-700">{row.authorName}</span>
-              <span className="text-slate-400" title={formatDateTime(row.createdAt, i18n.language)}>
-                · {relativeTime(row.createdAt, i18n.language)}
-              </span>
-              {row.updatedAt !== row.createdAt && (
-                <span className="text-slate-400">
-                  · {t("announcements.updated", { date: formatDate(row.updatedAt, i18n.language) })}
-                </span>
-              )}
-            </div>
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <span
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
-                  forAll ? "bg-[#152b4a]/10 text-[#152b4a]" : "bg-[#5fb4bf]/15 text-[#1f5a73]"
-                }`}
-              >
-                {forAll ? <FaGlobeAmericas size={9} /> : <FaUsers size={9} />}
-                {row.departmentName ?? t("home.allHotel")}
-              </span>
-              {row.pinned && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700">
-                  <FaThumbtack size={9} /> {t("home.pinned")}
-                </span>
-              )}
-              {isNew(row) && (
-                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
-                  {t("announcements.newBadge")}
-                </span>
-              )}
-            </div>
-            <h3 className="mt-2 text-[17px]! font-bold leading-snug text-slate-900!">{row.title}</h3>
-            <p className={`mt-1.5 whitespace-pre-wrap text-[14px] leading-relaxed text-slate-600 ${long && !open ? "line-clamp-4" : ""}`}>
-              {row.body}
-            </p>
-            {long && (
-              <button
-                type="button"
-                onClick={() =>
-                  setExpanded((current) => {
-                    const next = new Set(current);
-                    if (next.has(row.id)) next.delete(row.id);
-                    else next.add(row.id);
-                    return next;
-                  })
-                }
-                className="mt-1 cursor-pointer bg-transparent! p-0 text-[12px] font-semibold text-[#1f5a73]! hover:underline"
-              >
-                {open ? t("announcements.showLess") : t("announcements.showMore")}
-              </button>
-            )}
-          </div>
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.08em]" style={{ color }}>
+            {row.pinned ? `${t("home.pinned")} · ${audience}` : audience}
+            {isNew(row) && <span className="ml-2 font-semibold normal-case tracking-normal text-slate-400">· {t("announcements.newBadge")}</span>}
+          </p>
           {(row.canEdit || row.canDelete) && (
-            <div className="flex shrink-0 gap-1 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+            <div className="-mr-2 -mt-1 flex shrink-0 gap-0.5 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
               {row.canEdit && (
-                <IconAction
-                  label={row.pinned ? t("announcements.unpin") : t("announcements.pin")}
-                  active={row.pinned}
-                  onClick={() => void togglePin(row)}
-                >
+                <IconAction label={row.pinned ? t("announcements.unpin") : t("announcements.pin")} onClick={() => void togglePin(row)}>
                   <FaThumbtack size={11} />
                 </IconAction>
               )}
@@ -299,6 +231,32 @@ export default function AnnouncementsPage() {
             </div>
           )}
         </div>
+        <h3 className="mt-1 text-[15px]! font-bold leading-snug text-slate-900!">{row.title}</h3>
+        <p className={`mt-1 whitespace-pre-wrap text-[13px] leading-relaxed text-slate-600 ${long && !open ? "line-clamp-3" : ""}`}>
+          {row.body}
+        </p>
+        {long && (
+          <button
+            type="button"
+            onClick={() =>
+              setExpanded((current) => {
+                const next = new Set(current);
+                if (next.has(row.id)) next.delete(row.id);
+                else next.add(row.id);
+                return next;
+              })
+            }
+            className="mt-0.5 cursor-pointer bg-transparent! p-0 text-[12px] font-semibold text-[#1f5a73]! hover:underline"
+          >
+            {open ? t("announcements.showLess") : t("announcements.showMore")}
+          </button>
+        )}
+        <p className="mt-2 text-[11px] text-slate-400" title={formatDateTime(row.createdAt, i18n.language)}>
+          {row.authorName} · {relativeTime(row.createdAt, i18n.language)}
+          {row.updatedAt !== row.createdAt
+            ? ` · ${t("announcements.updated", { date: formatDate(row.updatedAt, i18n.language) })}`
+            : ""}
+        </p>
       </article>
     );
   };
@@ -338,12 +296,7 @@ export default function AnnouncementsPage() {
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <MuelleSearchBox
-              name="muelleAnnouncementSearch"
-              value={query}
-              placeholder={t("announcements.search")}
-              onChange={setQuery}
-            />
+            <MuelleSearchBox name="muelleAnnouncementSearch" value={query} placeholder={t("announcements.search")} onChange={setQuery} />
             {canPublish && (
               <button
                 type="button"
@@ -356,99 +309,60 @@ export default function AnnouncementsPage() {
           </div>
         </div>
 
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="flex flex-col gap-6">
-            {loading && <p className="text-[13px] text-slate-400">{t("common:actions.loading")}</p>}
+        {loading && <p className="text-[13px] text-slate-400">{t("common:actions.loading")}</p>}
 
-            {!loading && visible.length === 0 && (
-              <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-300! bg-white px-6 py-12 text-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#5fb4bf]/15 text-[#1f5a73]">
-                  <FaBullhorn size={18} />
-                </span>
-                <p className="text-[14px] font-semibold text-slate-700">
-                  {rows.length === 0 ? t("announcements.empty") : t("announcements.noMatch")}
-                </p>
-                {canPublish && rows.length === 0 && (
+        {!loading && ordered.length === 0 && (
+          <div className="rounded-xl border border-slate-200! bg-white px-5 py-10 text-center">
+            <p className="text-[13px] text-slate-500">
+              {rows.length === 0 ? t("announcements.empty") : t("announcements.noMatch")}
+            </p>
+            {canPublish && rows.length === 0 && (
+              <button
+                type="button"
+                onClick={openNew}
+                className="mt-3 cursor-pointer rounded-xl bg-[#152b4a]! px-4 py-2 text-[13px] font-bold text-white!"
+              >
+                {t("announcements.publishFirst")}
+              </button>
+            )}
+          </div>
+        )}
+
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="flex flex-col gap-2.5">{ordered.map((row) => renderCard(row))}</div>
+
+          {/* Áreas con avisos: un clic filtra la lista. */}
+          {areas.length > 0 && (
+            <aside className="rounded-xl border border-slate-200! bg-white px-4 py-3.5 lg:sticky lg:top-4">
+              <div className="mb-1.5 flex items-center justify-between">
+                <p className="text-[13px] font-bold text-slate-900">{t("announcements.byArea")}</p>
+                {area && (
                   <button
                     type="button"
-                    onClick={openNew}
-                    className="cursor-pointer rounded-xl bg-[#152b4a]! px-4 py-2 text-[13px] font-bold text-white!"
+                    onClick={() => setArea(null)}
+                    className="cursor-pointer bg-transparent! p-0 text-[12px] font-semibold text-[#1f5a73]!"
                   >
-                    {t("announcements.publishFirst")}
+                    {t("announcements.filters.all")}
                   </button>
                 )}
               </div>
-            )}
-
-            {pinned.length > 0 && (
-              <section className="flex flex-col gap-3">
-                <h2 className="flex items-center gap-2 text-[12px]! font-bold uppercase tracking-[0.12em] text-amber-700!">
-                  <FaThumbtack size={11} /> {t("announcements.pinnedSection")}
-                </h2>
-                {pinned.map((row) => renderCard(row, true))}
-              </section>
-            )}
-
-            {groups.map(({ group, items }) => (
-              <section key={group} className="flex flex-col gap-3">
-                <h2 className="text-[12px]! font-bold uppercase tracking-[0.12em] text-slate-500!">
-                  {tr(`announcements.groups.${group}`)}
-                </h2>
-                {items.map((row) => renderCard(row))}
-              </section>
-            ))}
-          </div>
-
-          {/* Resumen y áreas: un clic en un área filtra el muro. */}
-          <aside className="flex flex-col gap-4 lg:sticky lg:top-4">
-            <div className="grid grid-cols-3 gap-2 rounded-2xl border border-slate-200! bg-white p-4 text-center">
-              {(
-                [
-                  ["total", stats.total],
-                  ["week", stats.week],
-                  ["pinned", stats.pinned],
-                ] as const
-              ).map(([key, value]) => (
-                <div key={key}>
-                  <p className="text-[22px] font-bold leading-none text-slate-900">{value}</p>
-                  <p className="mt-1 text-[11px] font-semibold text-slate-500">{tr(`announcements.stats.${key}`)}</p>
-                </div>
+              {areas.map(([name, count]) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={area === name}
+                  onClick={() => setArea(area === name ? null : name)}
+                  className={`flex w-full cursor-pointer items-center gap-2 border-t border-slate-100! py-2 text-left text-[12.5px] first-of-type:border-t-0 ${
+                    area === name ? "bg-transparent! font-bold text-slate-900!" : "bg-transparent! text-slate-600! hover:text-slate-900!"
+                  }`}
+                >
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: areaColor(name) }} aria-hidden />
+                  <span className="flex-1 truncate">{name}</span>
+                  <span className="text-[11px] text-slate-400">{count}</span>
+                </button>
               ))}
-            </div>
-
-            {areas.length > 0 && (
-              <div className="rounded-2xl border border-slate-200! bg-white p-4">
-                <p className="mb-2 text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500">
-                  {t("announcements.byArea")}
-                </p>
-                <div className="flex flex-col">
-                  {areas.map(([name, count]) => (
-                    <button
-                      key={name}
-                      type="button"
-                      aria-pressed={area === name}
-                      onClick={() => setArea(area === name ? null : name)}
-                      className={`flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-left text-[13px] ${
-                        area === name ? "bg-[#152b4a]! text-white!" : "bg-transparent! text-slate-700! hover:bg-slate-50!"
-                      }`}
-                    >
-                      <span className="truncate">{name}</span>
-                      <span className={`text-[12px] font-bold ${area === name ? "text-white/80" : "text-slate-400"}`}>{count}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {canPublish && (
-              <div className="rounded-2xl bg-[#173f52] p-4 text-white">
-                <p className="text-[14px] font-bold">{t("announcements.tipTitle")}</p>
-                <p className="mt-1 text-[12px] leading-relaxed text-white/75">
-                  {canPublishAll ? t("announcements.tipAll") : t("announcements.tipArea")}
-                </p>
-              </div>
-            )}
-          </aside>
+            </aside>
+          )}
         </div>
       </div>
 
@@ -586,13 +500,11 @@ function IconAction({
   onClick,
   children,
   danger = false,
-  active = false,
 }: {
   label: string;
   onClick: () => void;
   children: React.ReactNode;
   danger?: boolean;
-  active?: boolean;
 }) {
   return (
     <button
@@ -600,12 +512,8 @@ function IconAction({
       title={label}
       aria-label={label}
       onClick={onClick}
-      className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg! border transition ${
-        danger
-          ? "border-slate-200! bg-white! text-slate-400! hover:border-rose-200! hover:bg-rose-50! hover:text-rose-600!"
-          : active
-            ? "border-amber-200! bg-amber-50! text-amber-600!"
-            : "border-slate-200! bg-white! text-slate-500! hover:bg-slate-50! hover:text-slate-800!"
+      className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-md! bg-transparent! transition ${
+        danger ? "text-slate-400! hover:bg-rose-50! hover:text-rose-600!" : "text-slate-400! hover:bg-black/5! hover:text-slate-800!"
       }`}
     >
       {children}

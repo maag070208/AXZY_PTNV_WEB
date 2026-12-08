@@ -316,21 +316,7 @@
     },
     "noMatch": "Ningún aviso coincide con los filtros.",
     "publishFirst": "Publicar el primer aviso",
-    "pinnedSection": "Fijados",
-    "groups": {
-      "today": "Hoy",
-      "week": "Esta semana",
-      "older": "Anteriores"
-    },
-    "stats": {
-      "total": "Avisos",
-      "week": "Esta semana",
-      "pinned": "Fijados"
-    },
-    "byArea": "Por área",
-    "tipTitle": "¿Algo que todos deban saber?",
-    "tipAll": "Publica para todo el hotel o para un área. Fija arriba lo importante para que nadie se lo pierda.",
-    "tipArea": "Publica para tu área. Fija arriba lo importante para que nadie se lo pierda."
+    "byArea": "Por área"
   },
   "manuals": {
     "title": "Manuales y procedimientos",

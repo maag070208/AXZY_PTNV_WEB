@@ -316,21 +316,7 @@
     },
     "noMatch": "No notices match the filters.",
     "publishFirst": "Publish the first notice",
-    "pinnedSection": "Pinned",
-    "groups": {
-      "today": "Today",
-      "week": "This week",
-      "older": "Earlier"
-    },
-    "stats": {
-      "total": "Notices",
-      "week": "This week",
-      "pinned": "Pinned"
-    },
-    "byArea": "By area",
-    "tipTitle": "Something everyone should know?",
-    "tipAll": "Publish to the whole hotel or to one area. Pin what matters so nobody misses it.",
-    "tipArea": "Publish to your area. Pin what matters so nobody misses it."
+    "byArea": "By area"
   },
   "manuals": {
     "title": "Manuals and procedures",
