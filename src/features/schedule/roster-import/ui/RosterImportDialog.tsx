@@ -84,6 +84,12 @@ export default function RosterImportDialog({ open, onClose, fx, departmentId }: 
                 </ITFlex>
               </ITButton>
             </ITFlex>
+            {/* Guía corta para quien llena la hoja (jefes de área). */}
+            <ol className="m-0 list-decimal space-y-1 rounded-xl bg-[#fff4cc] py-3 pl-8 pr-4 text-[13px] text-[#5a3e00]">
+              {(t("roster.import.howTo", { returnObjects: true }) as string[]).map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ol>
             <input
               ref={fx.inputRef}
               type="file"

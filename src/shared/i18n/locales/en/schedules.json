@@ -412,6 +412,12 @@
         "done": "Done"
       },
       "templateHint": "Download this week's template, fill it in (one shift or state per cell) and drop it here.",
+      "howTo": [
+        "Download the template: it already lists your people and the week's dates.",
+        "For each day enter the shift (pick it from the list or type 7AM-3PM) or, if they don't work, one of the template codes: DESCANSO, VACACIONES, PERMISO CON GOCE, PERMISO SIN GOCE, INCAPACIDAD or FALTA.",
+        "One shift per cell; a night shift (11PM-7AM) goes on the day it starts. Empty cell = unchanged.",
+        "Don't change the employee number or the dates. Save and drop the file here; check the preview and confirm."
+      ],
       "downloadTemplate": "Download template",
       "dropHint": "Drop the template .xlsx file here",
       "chooseFile": "Choose file",
