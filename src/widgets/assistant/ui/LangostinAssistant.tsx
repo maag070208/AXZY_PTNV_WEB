@@ -14,7 +14,7 @@ import { helpScreenFor, isHelpHidden, type HelpAction } from "../model/helpRegis
 import { ITButton } from "@axzydev/axzy_ui_system";
 import { LuArrowLeft, LuSparkles } from "react-icons/lu";
 import { ASSISTANT_AGENTS, type AssistantAgent } from "../model/agents";
-import { useSeason } from "../model/useSeason";
+import { isChristmasSeason, useSeason } from "@shared/lib/season";
 import { useChristmasMusic } from "../lib/useChristmasMusic";
 import MusicPlayer from "./MusicPlayer";
 import { emitAppEvent, onAppEvent } from "@shared/lib/appEvents";
@@ -27,7 +27,7 @@ type Message = { id: number; from: "agent" | "user"; text: string };
  * dónde ir según el rol. Es determinista (nivel 1): solo ofrece lo registrado en
  * `helpRegistry`, nunca inventa rutas y no ejecuta acciones que cambien datos.
  */
-export default function LangostinAssistant() {
+export default function LangostinAssistant({ guest = false }: { guest?: boolean } = {}) {
   const { t } = useTranslation("langostin");
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -52,6 +52,8 @@ export default function LangostinAssistant() {
   const [showPlayer, setShowPlayer] = useState(false);
   // Con música sonando, Langostín se pone sus audífonos
   const djMode = music.available && music.playing;
+  // En la portada, en temporada navideña, se ve de DJ aunque la música esté en pausa
+  const djLook = djMode || (pathname === "/" && isChristmasSeason(season));
   const reduced = usePrefersReducedMotion();
 
   const canCreateTicket = useCan("tickets.create");
@@ -146,7 +148,7 @@ export default function LangostinAssistant() {
 
   // Formularios disponibles aquí: con el permiso de la persona y en esta pantalla.
   const availableAgents = ASSISTANT_AGENTS.filter(
-    (agent) => !agent.screens || agent.screens.includes(screen.screenId),
+    (agent) => !guest && (!agent.screens || agent.screens.includes(screen.screenId)),
   );
   const activeAgent = availableAgents.find((agent) => agent.id === agentId) ?? null;
 
@@ -185,8 +187,9 @@ export default function LangostinAssistant() {
 
   // Oferta proactiva según la pantalla: en Tickets, el alta de ticket; en el
   // tablero, la de tarea. Sólo aparece si el permiso de esa pantalla está.
-  const offerAgent =
-    screen.screenId === "tickets.list" && canCreateTicket
+  const offerAgent = guest
+    ? null
+    : screen.screenId === "tickets.list" && canCreateTicket
       ? { agentId: "ticket", labelKey: "help.agentTicket" as const, bubbleKey: "help.ticketOfferBubble" as const }
       : (screen.screenId === "tickets.kanban" || screen.screenId === "tickets.tasks") && canAssignTasks
         ? { agentId: "task", labelKey: "help.agentTask" as const, bubbleKey: "help.taskOfferBubble" as const }
@@ -220,7 +223,8 @@ export default function LangostinAssistant() {
     push({ from: "agent", text: action.answer ?? t("help.unknown") });
   };
 
-  const navActions = screen.actions.filter((action) => action.to);
+  // Sin sesión no hay rutas privadas a las que llevar ni formularios que usen la API
+  const navActions = guest ? [] : screen.actions.filter((action) => action.to);
   const infoActions = screen.actions.filter((action) => !action.to);
 
   if (hidden) return null;
@@ -281,7 +285,7 @@ export default function LangostinAssistant() {
             className="relative z-[1] px-5 pb-3 pt-4"
             style={season ? { background: `linear-gradient(110deg, ${season.tint}, transparent 78%)` } : undefined}
           >
-            <LangostinAvatar anim={djMode ? "dj" : (season?.anim ?? "wave")} size={54} />
+            <LangostinAvatar anim={djLook ? "dj" : (season?.anim ?? "wave")} size={54} />
             <ITFlex direction="column" gap={0.5} className="min-w-0 flex-1">
               <ITText className="!text-[17px] font-bold leading-tight">{t("help.name")}</ITText>
               <ITFlex align="center" gap={1} className="min-w-0">
@@ -459,7 +463,7 @@ export default function LangostinAssistant() {
         style={{ boxShadow: `0 10px 28px -8px rgba(13,47,64,0.5), 0 0 0 3px ${season?.ring ?? "var(--color-primary-600)"}` }}
         className="fixed bottom-5 right-5 z-50 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-[var(--it-card-bg)] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[color:var(--color-primary)]"
       >
-        <LangostinAvatar anim={djMode ? "dj" : open ? "ok" : (season?.anim ?? "idle")} size={30} />
+        <LangostinAvatar anim={djLook ? "dj" : open ? "ok" : (season?.anim ?? "idle")} size={30} />
         {season && (
           <ITText as="span" aria-hidden className="absolute -left-2 -top-2 text-[16px] drop-shadow-sm">
             {season.emoji}

@@ -2,6 +2,8 @@ import { Blobatar } from "@blobatar/react";
 import type { IconType } from "react-icons";
 import { LuArrowRight, LuBoxes, LuChefHat, LuClock, LuTicket } from "react-icons/lu";
 import { useTranslation } from "react-i18next";
+import { isChristmasSeason, useSeason } from "@shared/lib/season";
+import SeasonLayer from "@shared/ui/season-layer/SeasonLayer";
 import LottieLoader from "@shared/ui/lottie-loader/ui/LottieLoader";
 import "./login.css";
 import { ITText, ITFlex } from "@axzydev/axzy_ui_system";
@@ -30,9 +32,13 @@ const FEATURES: {
  */
 export default function LoginBrandPanel() {
   const { t: tt } = useTranslation(["auth"]);
+  const christmas = isChristmasSeason(useSeason());
 
   return (
     <aside className="login-brand relative flex flex-col overflow-hidden px-6 py-7 lg:w-1/2 lg:justify-between lg:px-10 lg:py-10">
+      {/* Nieve de temporada (decorativa, no tapa el formulario: es otro panel) */}
+      {christmas && <SeasonLayer />}
+
       {/* Círculos decorativos */}
       <div aria-hidden className="login-orb pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full" />
       <div aria-hidden className="login-orb login-orb--faint pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full" />
@@ -50,6 +56,12 @@ export default function LoginBrandPanel() {
           <ITText className="login-on-brand-muted mt-0.5 block text-[10.5px] font-semibold uppercase tracking-[0.18em]">
             {tt("login.brand.eyebrow")}
           </ITText>
+          {christmas && (
+            <ITText className="login-on-brand mt-1 block text-[12px] font-semibold">
+              <span aria-hidden>🎄 </span>
+              {tt("login.brand.seasonGreeting")}
+            </ITText>
+          )}
         </div>
       </div>
 

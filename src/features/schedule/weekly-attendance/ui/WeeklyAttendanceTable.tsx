@@ -47,6 +47,9 @@ const STATUSES: WeeklyAttendanceDayStatus[] = [
   "INCOMPLETE",
   "REST",
   "REST_WORKED",
+  "VACATION",
+  "PERMISSION",
+  "SICK",
   "NO_INFO",
   "FUTURE",
 ];

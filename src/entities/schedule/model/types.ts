@@ -123,6 +123,9 @@ export type WeeklyAttendanceDayStatus =
   | "INCOMPLETE"
   | "REST"
   | "REST_WORKED"
+  | "VACATION"
+  | "PERMISSION"
+  | "SICK"
   | "NO_INFO"
   | "FUTURE";
 
@@ -156,6 +159,9 @@ export interface WeeklyAttendanceTotals {
   missingMin: number;
   absences: number;
   incompleteDays: number;
+  vacationDays: number;
+  permissionDays: number;
+  sickDays: number;
   workedDays: number;
 }
 
@@ -263,12 +269,21 @@ export interface PayrollClosureRow {
 
 export type RosterCellSource = "ROSTER" | "BASE" | "NONE";
 
+/** Estado del día en el rol semanal (`ScheduleRosterEntry.dayType`). */
+export type RosterDayType = "SHIFT" | "REST" | "VACATION" | "PERMISSION" | "SICK" | "ABSENT";
+/** Estados que no son turno (los que se pintan como estado). */
+export type RosterStateType = Exclude<RosterDayType, "SHIFT">;
+export const ROSTER_STATE_TYPES: RosterStateType[] = ["REST", "VACATION", "PERMISSION", "SICK", "ABSENT"];
+
 export interface RosterCell {
   date: string; // YYYY-MM-DD
   source: RosterCellSource;
   scheduleId: string | null;
   scheduleName: string | null;
   restDay: boolean;
+  /** `null` = sin entrada de rol (manda el horario base). */
+  dayType: RosterDayType | null;
+  note: string | null;
   startTime: string | null;
   endTime: string | null;
 }
@@ -280,6 +295,8 @@ export interface RosterPerson {
   departmentId: string | null;
   departmentName: string | null;
   baseScheduleName: string | null;
+  /** INCIDENCIAS de la semana. */
+  weekNote: string | null;
   cells: RosterCell[];
 }
 
@@ -294,13 +311,77 @@ export interface RosterQuery {
   departmentId?: string;
 }
 
-/** Exactamente uno de scheduleId / restDay:true / clear:true por entrada. */
+/** Exactamente uno de scheduleId / restDay:true / dayType (estado) / clear:true por entrada. */
 export interface RosterEntry {
   userId: string;
   date: string;
   scheduleId?: string | null;
   restDay?: boolean;
+  dayType?: RosterStateType;
+  note?: string | null;
   clear?: boolean;
+}
+
+/** Estado de una celda en la previsualización de la carga (antes / después). */
+export interface RosterImportCellState {
+  dayType: RosterDayType;
+  scheduleName: string | null;
+}
+
+export type RosterImportCellErrorCode =
+  | "SCHEDULE_NOT_FOUND"
+  | "SCHEDULE_AMBIGUOUS"
+  | "SCHEDULE_INACTIVE"
+  | "ONE_SHIFT_PER_CELL";
+
+export type RosterImportRowErrorCode =
+  | "EMPLOYEE_NUMBER_MISSING"
+  | "EMPLOYEE_NOT_FOUND"
+  | "OUT_OF_SCOPE"
+  | "DUPLICATE_EMPLOYEE";
+
+export interface RosterImportCell {
+  date: string;
+  raw: string;
+  action: "KEEP" | "SET" | "ERROR";
+  before: RosterImportCellState | null;
+  after: RosterImportCellState | null;
+  unchanged: boolean;
+  error: { code: RosterImportCellErrorCode; candidates?: string[] } | null;
+}
+
+export interface RosterImportRow {
+  row: number;
+  employeeNumber: string;
+  name: string;
+  area: string;
+  departmentName: string | null;
+  rowError: { code: RosterImportRowErrorCode } | null;
+  cells: RosterImportCell[];
+  weekNote: string | null;
+  valid: boolean;
+}
+
+export interface RosterImportPreview {
+  rows: RosterImportRow[];
+  summary: {
+    rows: number;
+    validRows: number;
+    errorRows: number;
+    outOfScopeRows: number;
+    changedCells: number;
+    unchangedCells: number;
+    errorCells: number;
+  };
+  week: { start: string; days: string[]; closed: boolean };
+}
+
+export interface RosterImportResult {
+  week: string;
+  rowsApplied: number;
+  rowsSkipped: number;
+  cellsWritten: number;
+  weekNotes: number;
 }
 
 /** Pre-nómina semanal en forma neutra (`POST /schedules/weekly-attendance/pre-payroll`). */

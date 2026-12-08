@@ -1,0 +1,13 @@
+/* Parpadeo escalonado de los focos de la guirnalda. */
+.xmas-bulb {
+  animation: xmas-glow 2s ease-in-out infinite;
+}
+
+@keyframes xmas-glow {
+  50% { opacity: 0.45; }
+}
+
+/* Sin movimiento: los focos quedan fijos. */
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb { animation: none; }
+}

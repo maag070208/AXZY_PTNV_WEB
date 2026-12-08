@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ITAlert,
   ITButton,
@@ -10,15 +10,17 @@ import {
   ITText,
   ITToast,
 } from "@axzydev/axzy_ui_system";
-import { LuChevronLeft, LuChevronRight, LuCircleHelp, LuCopy, LuPlus, LuSave, LuUndo2, LuX } from "react-icons/lu";
+import { LuChevronDown, LuChevronLeft, LuChevronRight, LuCircleHelp, LuCopy, LuPencil, LuPlus, LuSave, LuUndo2, LuX } from "react-icons/lu";
 import { useTranslation } from "react-i18next";
 import { useBlocker } from "react-router-dom";
 import { useCan } from "@entities/user";
 import { dateLocale } from "@shared/i18n";
 import { LangostinState } from "@shared/ui/langostin";
 import { ConfirmDialog } from "@shared/ui/confirm-dialog";
-import { REST_VALUE, cellKey, useShiftRoster } from "../model/useShiftRoster";
-import { BASE_TONE, REST_TONE, buildToneMap, type Tone } from "../model/shiftColors";
+import { ROSTER_STATE_TYPES, toDayKey, type RosterPerson } from "@entities/schedule";
+import { REST_VALUE, cellKey, savedValue, stateValue, useShiftRoster } from "../model/useShiftRoster";
+import { BASE_TONE, REST_TONE, STATE_TONES, buildToneMap, type Tone } from "../model/shiftColors";
+import CellEditorDialog from "./CellEditorDialog";
 import NewShiftDialog from "./NewShiftDialog";
 import BulkAssignPanel from "./BulkAssignPanel";
 import RosterRow from "./RosterRow";
@@ -26,6 +28,8 @@ import RosterHelpDialog from "./RosterHelpDialog";
 import HelpHint from "./HelpHint";
 
 const HELP_KEY = "roster.helpSeen";
+/** Pincel especial: al tocar una celda abre su editor (estado + nota) en vez de pintar. */
+const EDIT_BRUSH = "__EDIT__";
 
 const dayHeader = (iso: string) => {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -39,7 +43,19 @@ const dayHeader = (iso: string) => {
  * Rol semanal: empleados × 7 días; cada celda elige el turno de esa fecha
  * (anula el horario base). Edición solo con `schedules.manage`.
  */
-export default function ShiftRoster() {
+/** Lo que el rol le da a quien pinta los controles de carga (la página los compone: un feature no importa a otro). */
+export interface RosterImportSlotContext {
+  /** Primer día de la semana en pantalla (`YYYY-MM-DD`). */
+  weekDate: string;
+  departmentId: string;
+  disabled: boolean;
+  /** Ejecuta la acción pidiendo confirmar si hay cambios sin guardar. */
+  guard: (action: () => void) => void;
+  /** Avisa y recarga la semana (`reloadTrigger`). */
+  onImported: (message: string) => void;
+}
+
+export default function ShiftRoster({ importSlot }: { importSlot?: (ctx: RosterImportSlotContext) => ReactNode } = {}) {
   const { t } = useTranslation(["schedules", "common"]);
   const canManage = useCan("schedules.manage");
   const fx = useShiftRoster();
@@ -49,6 +65,10 @@ export default function ShiftRoster() {
   const [tab, setTab] = useState<"bulk" | "grid">("grid");
   const [helpOpen, setHelpOpen] = useState(false);
   const [copyConfirm, setCopyConfirm] = useState(false);
+  /** Celda abierta en el editor (`userId|fecha`). */
+  const [editKey, setEditKey] = useState<string | null>(null);
+  /** Departamentos desplegados en la vista «Todos» (todo plegado al entrar). */
+  const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
   /** Acción pendiente que descartaría cambios sin guardar. */
   const [pending, setPending] = useState<(() => void) | null>(null);
 
@@ -112,13 +132,13 @@ export default function ShiftRoster() {
 
   const paintPerson = useCallback((userId: string) => {
     const f = latest.current;
-    if (f.brush === null) return;
+    if (f.brush === null || f.brush === EDIT_BRUSH) return;
     const person = f.week?.people.find((p) => p.userId === userId);
     if (person) f.paintCells(person.cells.map((c) => cellKey(userId, c.date)), f.brush);
   }, []);
 
   const paintDay = (day: string) => {
-    if (fx.brush === null) return;
+    if (fx.brush === null || fx.brush === EDIT_BRUSH) return;
     fx.paintCells(fx.visiblePeople.map((p) => cellKey(p.userId, day)), fx.brush);
   };
 
@@ -133,6 +153,11 @@ export default function ShiftRoster() {
     if (f.brush === null || e.button !== 0) return;
     const key = (e.target as Element).closest<HTMLElement>("[data-k]")?.dataset.k;
     if (!key) return;
+    if (f.brush === EDIT_BRUSH) {
+      e.preventDefault();
+      setEditKey(key);
+      return;
+    }
     e.preventDefault();
     // En táctil el puntero queda capturado por la celda inicial: se libera para seguir el arrastre.
     const el = e.target as Element;
@@ -146,7 +171,14 @@ export default function ShiftRoster() {
     if (pointerType.current === "mouse") return; // con mouse ya pintó el pointerdown
     const f = latest.current;
     const key = (e.target as Element).closest<HTMLElement>("[data-k]")?.dataset.k;
-    if (key && f.brush !== null) f.paintCells([key], f.brush);
+    if (key && f.brush === EDIT_BRUSH) setEditKey(key);
+    else if (key && f.brush !== null) f.paintCells([key], f.brush);
+  };
+
+  const onGridDoubleClick = (e: React.MouseEvent<HTMLElement>) => {
+    if (!editable) return;
+    const key = (e.target as Element).closest<HTMLElement>("[data-k]")?.dataset.k;
+    if (key) setEditKey(key);
   };
 
   const onGridPointerMove = (e: React.PointerEvent<HTMLElement>) => {
@@ -198,9 +230,41 @@ export default function ShiftRoster() {
     );
   };
 
+  /** Vista «Todos»: personas agrupadas por departamento (plegadas al entrar). */
+  const searching = fx.search.trim() !== "";
+  const groups = useMemo(() => {
+    if (fx.departmentId !== "") return null;
+    const map = new Map<string, { id: string; name: string; people: RosterPerson[] }>();
+    for (const p of fx.visiblePeople) {
+      const id = p.departmentId ?? "__NONE__";
+      const g = map.get(id) ?? { id, name: p.departmentName ?? t("roster.noDepartment"), people: [] };
+      g.people.push(p);
+      map.set(id, g);
+    }
+    return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }, [fx.departmentId, fx.visiblePeople, t]);
+
+  const renderRow = (p: RosterPerson) => (
+    <RosterRow
+      key={p.userId}
+      person={p}
+      vals={p.cells.map((c) => fx.edits[cellKey(p.userId, c.date)])}
+      notes={p.cells.map((c) => fx.noteEdits[cellKey(p.userId, c.date)])}
+      editable={editable}
+      painting={fx.brush !== null && fx.brush !== EDIT_BRUSH}
+      tones={tones}
+      byId={byId}
+      onPaintPerson={paintPerson}
+    />
+  );
+
+  const editCell = editKey ? fx.cellIndex.get(editKey) : undefined;
+  const editPerson = editKey ? fx.week?.people.find((p) => p.userId === editKey.split("|")[0]) : undefined;
+
   return (
     <ITFlex direction="column" gap={3} className="min-w-0 pb-24">
-      <ITCard contentClassName="!p-3" className="bento-rise">
+      {/* Semana y departamento pegados arriba: para brincar de área en área sin scroll */}
+      <ITCard contentClassName="!p-3" className="bento-rise sticky top-0 z-40">
         <ITFlex align="end" wrap="wrap" gap={2.5}>
           <ITFlex align="end" gap={1} className="min-w-[280px] flex-[1.3]">
             <ITButton
@@ -239,7 +303,8 @@ export default function ShiftRoster() {
               name="rosterDepartment"
               label={t("roster.department")}
               options={[
-                { value: "", label: t("roster.allDepartments") },
+                // «Todos» solo para quien ve todo el hotel; nadie abre en él.
+                ...(fx.restrictedToArea ? [] : [{ value: "", label: t("roster.allDepartments") }]),
                 ...fx.departments.data.map((d) => ({ value: d.id, label: d.name })),
               ]}
               value={fx.departmentId}
@@ -273,6 +338,16 @@ export default function ShiftRoster() {
                   <ITText as="span" className="text-[11px] font-bold">{t("roster.copyPrevious")}</ITText>
                 </ITFlex>
               </ITButton>
+              {importSlot?.({
+                weekDate: toDayKey(fx.rangeValue[0]),
+                departmentId: fx.departmentId,
+                disabled: !editable || fx.saving,
+                guard,
+                onImported: (message) => {
+                  fx.setNotice(message);
+                  fx.reload();
+                },
+              })}
             </ITFlex>
           )}
         </ITFlex>
@@ -368,7 +443,25 @@ export default function ShiftRoster() {
               <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
                 {fx.schedules.map((sc) => chip(sc.id, sc.name, tones.get(sc.id) ?? BASE_TONE))}
                 {chip(REST_VALUE, t("roster.rest"), REST_TONE)}
+                {ROSTER_STATE_TYPES.filter((x) => x !== "REST").map((x) =>
+                  chip(stateValue(x), t(`roster.states.${x}` as never), STATE_TONES[x] ?? REST_TONE)
+                )}
                 {chip("", t("roster.baseBrush"), BASE_TONE)}
+                <button
+                  type="button"
+                  aria-pressed={fx.brush === EDIT_BRUSH}
+                  onClick={() => fx.setBrush(EDIT_BRUSH)}
+                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border-[1.5px] bg-white px-3 py-1.5 text-[14px] font-semibold leading-tight transition hover:brightness-95"
+                  style={{
+                    borderColor: "var(--color-primary)",
+                    color: "var(--color-primary)",
+                    outline: fx.brush === EDIT_BRUSH ? "2px solid #111827" : undefined,
+                    outlineOffset: fx.brush === EDIT_BRUSH ? 2 : undefined,
+                  }}
+                >
+                  <LuPencil size={13} />
+                  {t("roster.editCell")}
+                </button>
                 {canManage && (
                   <button
                     type="button"
@@ -402,7 +495,7 @@ export default function ShiftRoster() {
         <div className="min-w-0 overflow-hidden rounded-[10px] border border-slate-200 bg-white">
           {/* El scroll horizontal vive dentro de la tarjeta, no en la página */}
           <div className="max-h-[70vh] max-w-full overflow-auto overscroll-contain">
-            <table onPointerDown={onGridPointerDown} onPointerMove={onGridPointerMove} onClick={onGridClick} className="w-full min-w-[680px] select-none border-separate border-spacing-0 text-[13px]">
+            <table onPointerDown={onGridPointerDown} onPointerMove={onGridPointerMove} onClick={onGridClick} onDoubleClick={onGridDoubleClick} className="w-full min-w-[680px] select-none border-separate border-spacing-0 text-[13px]">
               <thead>
                 <tr>
                   <th className="sticky left-0 top-0 z-30 min-w-[120px] sm:min-w-[170px] border-b border-slate-200 bg-slate-50 px-3 py-2 text-left font-bold text-slate-600">
@@ -435,18 +528,37 @@ export default function ShiftRoster() {
                 </tr>
               </thead>
               <tbody>
-                {fx.visiblePeople.map((p) => (
-                  <RosterRow
-                    key={p.userId}
-                    person={p}
-                    vals={p.cells.map((c) => fx.edits[cellKey(p.userId, c.date)])}
-                    editable={editable}
-                    painting={fx.brush !== null}
-                    tones={tones}
-                    byId={byId}
-                    onPaintPerson={paintPerson}
-                  />
-                ))}
+                {groups
+                  ? groups.map((g) => {
+                      const open = searching || openGroups.has(g.id);
+                      return (
+                        <Fragment key={g.id}>
+                          <tr>
+                            <td colSpan={week.days.length + 1} className="border-b border-slate-200 bg-slate-100 p-0">
+                              <button
+                                type="button"
+                                aria-expanded={open}
+                                onClick={() =>
+                                  setOpenGroups((prev) => {
+                                    const next = new Set(prev);
+                                    if (next.has(g.id)) next.delete(g.id);
+                                    else next.add(g.id);
+                                    return next;
+                                  })
+                                }
+                                className="sticky left-0 flex w-full min-w-[260px] items-center gap-2 px-3 py-2 text-left font-bold text-slate-700"
+                              >
+                                <LuChevronDown size={14} className={`transition ${open ? "" : "-rotate-90"}`} />
+                                {g.name}
+                                <span className="rounded-full bg-white px-2 text-[12px] font-semibold text-slate-500">{g.people.length}</span>
+                              </button>
+                            </td>
+                          </tr>
+                          {open && g.people.map(renderRow)}
+                        </Fragment>
+                      );
+                    })
+                  : fx.visiblePeople.map(renderRow)}
               </tbody>
             </table>
           </div>
@@ -471,6 +583,21 @@ export default function ShiftRoster() {
         </div>
       )}
 
+      <CellEditorDialog
+        open={!!editKey && !!editCell}
+        title={editCell && editPerson ? `${editPerson.name} · ${dayHeader(editCell.date).name} ${dayHeader(editCell.date).date}` : ""}
+        schedules={fx.schedules}
+        value={editKey && editCell ? (editKey in fx.edits ? fx.edits[editKey] : savedValue(editCell)) : ""}
+        note={editKey && editCell ? (editKey in fx.noteEdits ? fx.noteEdits[editKey] : (editCell.note ?? "")) : ""}
+        onClose={() => setEditKey(null)}
+        onApply={(value, note) => {
+          if (editKey) {
+            fx.paintCells([editKey], value);
+            fx.setNote(editKey, note);
+          }
+          setEditKey(null);
+        }}
+      />
       <RosterHelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
       <NewShiftDialog
         open={newShiftOpen}

@@ -8,6 +8,7 @@ import {
   toFilePayload,
   type MuelleMe,
   type MuelleQuotation,
+  type MuelleQuotationOption,
   type MuelleQuotationStatus,
 } from "@entities/muelle";
 import { ConfirmDialog } from "@shared/ui/confirm-dialog";
@@ -54,10 +55,14 @@ export default function QuotationDetailPage() {
   const [viewing, setViewing] = useState<ViewerFile | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [showOptionForm, setShowOptionForm] = useState(false);
+  // Opción en edición (null = alta).
+  const [editingOptionId, setEditingOptionId] = useState<string | null>(null);
 
   // Formulario de opción (solo Compras).
   const [supplier, setSupplier] = useState("");
-  const [price, setPrice] = useState("");
+  // Precio unitario por renglón (id del renglón → texto capturado).
+  const [prices, setPrices] = useState<Record<string, string>>({});
+  const [openBreakdown, setOpenBreakdown] = useState<string | null>(null);
   const [deliveryDays, setDeliveryDays] = useState("");
   const [notes, setNotes] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -117,24 +122,52 @@ export default function QuotationDetailPage() {
         : t("quotations.banner.ready")
       : tr(`quotations.banner.${row.status}`);
 
+  // Total de la opción en captura: Σ precio unitario × cantidad (el servidor lo recalcula).
+  const draftTotal = row.items.reduce(
+    (sum, item) => sum + (Number(prices[item.id]) || 0) * (item.quantity ?? 0),
+    0
+  );
+  const pricesComplete = row.items.length > 0 && row.items.every((item) => prices[item.id] !== undefined && prices[item.id] !== "");
+
+  const resetOptionForm = () => {
+    setEditingOptionId(null);
+    setSupplier("");
+    setPrices({});
+    setDeliveryDays("");
+    setNotes("");
+    setFile(null);
+    setShowOptionForm(false);
+  };
+
+  // Abre el formulario de opción prellenado con la opción a editar.
+  const startEditOption = (option: MuelleQuotationOption) => {
+    setEditingOptionId(option.id);
+    setSupplier(option.supplier);
+    setDeliveryDays(option.deliveryDays !== null ? String(option.deliveryDays) : "");
+    setNotes(option.notes ?? "");
+    setFile(null);
+    setPrices(Object.fromEntries(option.items.map((line) => [line.quotationItemId, String(line.unitPrice)])));
+    setShowOptionForm(true);
+  };
+
   const addOption = async (event: FormEvent) => {
     event.preventDefault();
-    const amount = Number(price);
-    if (!supplier.trim() || !Number.isFinite(amount) || amount < 0) return;
+    const lines = row.items.map((item) => ({
+      quotationItemId: item.id,
+      unitPrice: Number(prices[item.id]),
+    }));
+    if (!supplier.trim() || lines.some((line) => !Number.isFinite(line.unitPrice) || line.unitPrice < 0)) return;
     await run(async () => {
-      await muelleApi.addQuotationOption(row.id, {
+      const payload = {
         supplier: supplier.trim(),
-        totalPrice: amount,
+        items: lines,
         deliveryDays: deliveryDays ? Number(deliveryDays) : null,
         notes: notes.trim() || null,
         file: file ? await toFilePayload(file) : null,
-      });
-      setSupplier("");
-      setPrice("");
-      setDeliveryDays("");
-      setNotes("");
-      setFile(null);
-      setShowOptionForm(false);
+      };
+      if (editingOptionId) await muelleApi.updateQuotationOption(row.id, editingOptionId, payload);
+      else await muelleApi.addQuotationOption(row.id, payload);
+      resetOptionForm();
     });
   };
 
@@ -291,7 +324,13 @@ export default function QuotationDetailPage() {
               size="sm"
               icon={<FaPlus size={10} />}
               label={t("quotations.addOption.title")}
-              onClick={() => setShowOptionForm((open) => !open)}
+              onClick={() => {
+                if (showOptionForm && !editingOptionId) resetOptionForm();
+                else {
+                  resetOptionForm();
+                  setShowOptionForm(true);
+                }
+              }}
             />
           )}
         </ITFlex>
@@ -299,24 +338,13 @@ export default function QuotationDetailPage() {
         {canAddOption && showOptionForm && (
           <form onSubmit={(event) => void addOption(event)} className={CARD}>
             <ITGrid container columns={12} spacing={3}>
-              <ITGrid item xs={12} md={4}>
+              <ITGrid item xs={12} md={5}>
                 <ITInput
                   name="muelleOptionSupplier"
                   label={t("quotations.addOption.supplier")}
                   value={supplier}
                   maxLength={120}
                   onChange={(e) => setSupplier(e.target.value)}
-                  required
-                />
-              </ITGrid>
-              <ITGrid item xs={12} md={3}>
-                <ITInput
-                  name="muelleOptionPrice"
-                  type="number"
-                  min={0}
-                  label={t("quotations.addOption.price")}
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
                   required
                 />
               </ITGrid>
@@ -340,6 +368,48 @@ export default function QuotationDetailPage() {
                 />
               </ITGrid>
               <ITGrid item xs={12}>
+                <ITText className="mb-1 text-[11px] font-semibold text-slate-500">
+                  {t("quotations.addOption.pricesTitle")}
+                </ITText>
+                <table className="w-full text-[12px]">
+                  <thead>
+                    <tr className="text-left text-slate-500">
+                      <th className="py-1 pr-3 font-semibold">{t("quotations.form.product")}</th>
+                      <th className="py-1 pr-3 text-right font-semibold">{t("quotations.form.quantity")}</th>
+                      <th className="py-1 pr-3 font-semibold">{t("quotations.addOption.unitPrice")}</th>
+                      <th className="py-1 text-right font-semibold">{t("quotations.addOption.lineTotal")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {row.items.map((item) => (
+                      <tr key={item.id} className="border-t border-slate-100">
+                        <td className="py-1.5 pr-3 text-slate-800">{item.product}</td>
+                        <td className="py-1.5 pr-3 text-right tabular-nums">
+                          {item.quantity ?? "—"} {item.unit}
+                        </td>
+                        <td className="py-1.5 pr-3">
+                          <ITInput
+                            name={`muelleOptionUnitPrice-${item.id}`}
+                            type="number"
+                            min={0}
+                            label=""
+                            value={prices[item.id] ?? ""}
+                            onChange={(e) => setPrices((prev) => ({ ...prev, [item.id]: e.target.value }))}
+                            required
+                          />
+                        </td>
+                        <td className="py-1.5 text-right tabular-nums">
+                          {money((Number(prices[item.id]) || 0) * (item.quantity ?? 0), i18n.language)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <ITText className="mt-2 text-right text-[14px] font-bold text-slate-900">
+                  {t("quotations.addOption.total", { total: money(draftTotal, i18n.language) })}
+                </ITText>
+              </ITGrid>
+              <ITGrid item xs={12}>
                 <ITText className="text-[11px] font-semibold text-slate-500">{t("quotations.addOption.file")}</ITText>
                 <input
                   type="file"
@@ -354,14 +424,14 @@ export default function QuotationDetailPage() {
                 variant="outlined"
                 color="secondary"
                 label={t("common:actions.cancel")}
-                onClick={() => setShowOptionForm(false)}
+                onClick={resetOptionForm}
               />
               <ITButton
                 type="submit"
                 variant="filled"
                 color="primary"
-                label={t("quotations.addOption.submit")}
-                disabled={busy || !supplier.trim() || !price}
+                label={editingOptionId ? t("quotations.addOption.save") : t("quotations.addOption.submit")}
+                disabled={busy || !supplier.trim() || !pricesComplete}
               />
             </ITFlex>
           </form>
@@ -402,6 +472,37 @@ export default function QuotationDetailPage() {
                     : t("quotations.options.noDelivery")}
                 </ITText>
                 {option.notes && <ITText className="text-[12px] text-slate-700">{option.notes}</ITText>}
+                {option.items.length > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      className="self-start text-[11px] font-semibold text-[color:var(--color-primary)]!"
+                      onClick={() => setOpenBreakdown((cur) => (cur === option.id ? null : option.id))}
+                    >
+                      {openBreakdown === option.id
+                        ? t("quotations.options.hideBreakdown")
+                        : t("quotations.options.showBreakdown")}
+                    </button>
+                    {openBreakdown === option.id && (
+                      <ul className="flex flex-col gap-1 rounded-lg bg-slate-50 p-2 text-[11px] text-slate-700">
+                        {option.items.map((line) => {
+                          const item = row.items.find((it) => it.id === line.quotationItemId);
+                          if (!item) return null;
+                          return (
+                            <li key={line.quotationItemId} className="flex justify-between gap-2">
+                              <span className="min-w-0 truncate">
+                                {item.product} · {item.quantity ?? "—"} {item.unit}
+                              </span>
+                              <span className="shrink-0 tabular-nums">
+                                {money(line.unitPrice, i18n.language)} c/u
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </>
+                )}
                 <ITFlex gap={2} className="mt-2" wrap="wrap">
                   {option.hasFile && option.fileName && (
                     <ITButton
@@ -417,6 +518,16 @@ export default function QuotationDetailPage() {
                           load: () => muelleApi.quotationOptionFile(row.id, option.id),
                         })
                       }
+                    />
+                  )}
+                  {canAddOption && !isChosen && (
+                    <ITButton
+                      variant="outlined"
+                      color="secondary"
+                      size="sm"
+                      label={t("quotations.options.edit")}
+                      disabled={busy}
+                      onClick={() => startEditOption(option)}
                     />
                   )}
                   {canChoose && !isChosen && (

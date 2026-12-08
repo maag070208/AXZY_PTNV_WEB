@@ -2,8 +2,8 @@ import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import type { CSSProperties } from "react";
 import type { RosterPerson, Schedule } from "@entities/schedule";
-import { REST_VALUE, cellKey, savedValue } from "../model/useShiftRoster";
-import { BASE_TONE, REST_TONE, type Tone } from "../model/shiftColors";
+import { REST_VALUE, cellKey, savedValue, valueState } from "../model/useShiftRoster";
+import { BASE_TONE, REST_TONE, STATE_TONES, type Tone } from "../model/shiftColors";
 import { dateLocale } from "@shared/i18n";
 
 const EMPTY_TONE: Tone = { background: "#ffffff", color: "#6b7280" };
@@ -22,6 +22,8 @@ interface Props {
   person: RosterPerson;
   /** Valor editado por celda (undefined = sin cambio), en el orden de los días. */
   vals: (string | undefined)[];
+  /** Nota del día editada por celda (undefined = sin cambio). */
+  notes: (string | undefined)[];
   editable: boolean;
   painting: boolean;
   tones: Map<string, Tone>;
@@ -30,7 +32,7 @@ interface Props {
 }
 
 /** Fila de una persona; memoizada por persona + valores de sus celdas. */
-function RosterRow({ person: p, vals, editable, painting, tones, byId, onPaintPerson }: Props) {
+function RosterRow({ person: p, vals, notes, editable, painting, tones, byId, onPaintPerson }: Props) {
   const { t } = useTranslation("schedules");
   return (
     <tr>
@@ -45,11 +47,13 @@ function RosterRow({ person: p, vals, editable, painting, tones, byId, onPaintPe
           >
             <span className="block font-semibold text-slate-800">{p.name}</span>
             {p.employeeNumber && <span className="block text-[12px] text-slate-500">#{p.employeeNumber}</span>}
+            {p.weekNote && <span className="block text-[11px] italic text-amber-700" title={t("roster.weekNote")}>{p.weekNote}</span>}
           </button>
         ) : (
           <>
             <span className="block font-semibold text-slate-800">{p.name}</span>
             {p.employeeNumber && <span className="block text-[12px] text-slate-500">#{p.employeeNumber}</span>}
+            {p.weekNote && <span className="block text-[11px] italic text-amber-700" title={t("roster.weekNote")}>{p.weekNote}</span>}
           </>
         )}
       </td>
@@ -84,6 +88,10 @@ function RosterRow({ person: p, vals, editable, painting, tones, byId, onPaintPe
         } else if (value === REST_VALUE) {
           tone = REST_TONE;
           label = t("roster.rest");
+        } else if (valueState(value)) {
+          const state = valueState(value) as string;
+          tone = STATE_TONES[state] ?? REST_TONE;
+          label = t(`roster.states.${state}` as never);
         } else {
           tone = tones.get(value) ?? BASE_TONE;
           label = byId.get(value)?.name ?? cell.scheduleName ?? "";
@@ -98,7 +106,8 @@ function RosterRow({ person: p, vals, editable, painting, tones, byId, onPaintPe
           boxShadow: dirty ? "inset 0 0 0 2px #d99a1e" : undefined,
         };
         const d = dayParts(cell.date);
-        const title = `${p.name}, ${d.name} ${d.date}: ${label}`;
+        const note = notes[i] !== undefined ? notes[i] : (cell.note ?? "");
+        const title = `${p.name}, ${d.name} ${d.date}: ${label}${note ? ` — ${note}` : ""}`;
         const cls = "block min-h-[38px] w-full whitespace-normal break-words rounded-lg px-1.5 py-1 text-center text-[13px] leading-tight";
         return (
           <td key={cell.date} className="border-b border-slate-100 p-1.5 text-center align-middle">
@@ -112,10 +121,12 @@ function RosterRow({ person: p, vals, editable, painting, tones, byId, onPaintPe
                 className={`${cls} cursor-pointer`}
               >
                 {label}
+                {note && <span aria-hidden="true"> ✎</span>}
               </button>
             ) : (
               <div className={cls} style={style} title={title}>
                 {label}
+                {note && <span aria-hidden="true"> ✎</span>}
               </div>
             )}
           </td>
@@ -136,5 +147,6 @@ export default memo(
     a.tones === b.tones &&
     a.byId === b.byId &&
     a.onPaintPerson === b.onPaintPerson &&
-    sameVals(a.vals, b.vals),
+    sameVals(a.vals, b.vals) &&
+    sameVals(a.notes, b.notes),
 );

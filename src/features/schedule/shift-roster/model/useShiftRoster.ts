@@ -3,16 +3,35 @@ import { useTranslation } from "react-i18next";
 import {
   scheduleApi,
   toDayKey,
+  ROSTER_STATE_TYPES,
   type RosterCell,
   type RosterEntry,
+  type RosterStateType,
   type RosterWeek,
   type Schedule,
 } from "@entities/schedule";
 import { useDepartmentOptions } from "@entities/department";
 import { useWeekStartDay } from "@entities/sys-config";
+import { useCurrentDepartmentId, usePermission } from "@entities/user";
 
 /** Valor del select para «Descanso»; "" = «Horario base» (quita el rol). */
 export const REST_VALUE = "__REST__";
+
+/** Valor de un estado del día sin turno (`__VACATION__`…; el descanso es `REST_VALUE`). */
+export const stateValue = (type: RosterStateType): string => `__${type}__`;
+/** Estado que representa un valor del select (null = turno o «horario base»). */
+export const valueState = (value: string): RosterStateType | null =>
+  ROSTER_STATE_TYPES.find((type) => stateValue(type) === value) ?? null;
+
+/** Último departamento elegido (RH/ADMIN): nadie abre en «Todos». */
+const DEPARTMENT_KEY = "roster.department";
+const readSavedDepartment = (): string => {
+  try {
+    return localStorage.getItem(DEPARTMENT_KEY) ?? "";
+  } catch {
+    return "";
+  }
+};
 
 const shiftDays = (date: Date, days: number) => {
   const next = new Date(date);
@@ -23,8 +42,11 @@ const shiftDays = (date: Date, days: number) => {
 export const cellKey = (userId: string, date: string) => `${userId}|${date}`;
 
 /** Valor del select que representa lo ya guardado en la celda. */
-export const savedValue = (cell: RosterCell): string =>
-  cell.source !== "ROSTER" ? "" : cell.restDay ? REST_VALUE : (cell.scheduleId ?? "");
+export const savedValue = (cell: RosterCell): string => {
+  if (cell.source !== "ROSTER") return "";
+  if (cell.dayType && cell.dayType !== "SHIFT") return stateValue(cell.dayType);
+  return cell.restDay ? REST_VALUE : (cell.scheduleId ?? "");
+};
 
 const errorMessage = (e: unknown, fallback: string) => (e instanceof Error && e.message ? e.message : fallback);
 
@@ -35,7 +57,8 @@ const errorMessage = (e: unknown, fallback: string) => (e instanceof Error && e.
 export const useShiftRoster = () => {
   const { t } = useTranslation("schedules");
   const [weekDate, setWeekDate] = useState(() => new Date());
-  const [departmentId, setDepartmentId] = useState("");
+  /** `null` = aún sin decidir (se resuelve al cargar los departamentos); "" = «Todos». */
+  const [departmentId, setDepartmentIdState] = useState<string | null>(null);
   const [week, setWeek] = useState<RosterWeek | null>(null);
   const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,6 +72,8 @@ export const useShiftRoster = () => {
   /** Pila de mapas previos para «Deshacer» (máx. 30). */
   const undoRef = useRef<Record<string, string>[]>([]);
   const [undoCount, setUndoCount] = useState(0);
+  /** Notas del día sin guardar (`userId|fecha` → texto). */
+  const [noteEdits, setNoteEditsState] = useState<Record<string, string>>({});
   const [search, setSearch] = useState("");
   /** Pincel: null = ninguno; "" = horario base; REST_VALUE; o scheduleId. */
   const [brush, setBrush] = useState<string | null>(null);
@@ -57,10 +82,44 @@ export const useShiftRoster = () => {
     editsRef.current = next;
     setEditsState(next);
   }, []);
-  const departments = useDepartmentOptions();
+  const departmentList = useDepartmentOptions();
+  const viewScope = usePermission("schedules.view");
+  const manageScope = usePermission("schedules.manage");
+  const ownDepartmentId = useCurrentDepartmentId();
+  /** Con alcance AREA solo existe su departamento (y no hay «Todos»). */
+  const restrictedToArea = viewScope === "AREA" || manageScope === "AREA";
+  const departments = useMemo(
+    () => ({
+      ...departmentList,
+      data: restrictedToArea ? departmentList.data.filter((d) => d.id === ownDepartmentId) : departmentList.data,
+    }),
+    [departmentList, restrictedToArea, ownDepartmentId]
+  );
   const weekStart = useWeekStartDay();
 
   const date = toDayKey(weekDate);
+
+  // Departamento inicial: AREA abre en el suyo; RH/ADMIN en el último elegido o el primero de la lista.
+  useEffect(() => {
+    if (departmentId !== null) return;
+    if (restrictedToArea) {
+      setDepartmentIdState(ownDepartmentId ?? "");
+      return;
+    }
+    if (departmentList.loading) return;
+    const saved = readSavedDepartment();
+    const pick = departmentList.data.find((d) => d.id === saved) ?? departmentList.data[0];
+    setDepartmentIdState(pick?.id ?? "");
+  }, [departmentId, restrictedToArea, ownDepartmentId, departmentList.loading, departmentList.data]);
+
+  const setDepartmentId = useCallback((id: string) => {
+    setDepartmentIdState(id);
+    try {
+      if (id) localStorage.setItem(DEPARTMENT_KEY, id);
+    } catch {
+      /* sin localStorage: no se recuerda */
+    }
+  }, []);
 
   const rangeValue = useMemo<[Date, Date]>(() => {
     const offset = (weekDate.getDay() - weekStart + 7) % 7;
@@ -82,6 +141,7 @@ export const useShiftRoster = () => {
   }, [reloadSchedules]);
 
   useEffect(() => {
+    if (departmentId === null) return; // esperando el departamento inicial
     let active = true;
     setLoading(true);
     setError(null);
@@ -91,6 +151,7 @@ export const useShiftRoster = () => {
         if (!active) return;
         setWeek(res);
         setEdits({});
+        setNoteEditsState({});
         undoRef.current = [];
         setUndoCount(0);
       })
@@ -103,7 +164,7 @@ export const useShiftRoster = () => {
 
   const reload = useCallback(() => setReloadKey((k) => k + 1), []);
 
-  const dirtyCount = Object.keys(edits).length;
+  const dirtyCount = new Set([...Object.keys(edits), ...Object.keys(noteEdits)]).size;
   const closed = week?.closed ?? false;
 
   /** Personas visibles tras el filtro de búsqueda (nombre o número de empleado). */
@@ -168,16 +229,42 @@ export const useShiftRoster = () => {
     undoRef.current = [];
     setUndoCount(0);
     setEdits({});
+    setNoteEditsState({});
+  };
+
+  /** Nota del día de una celda: vacía = sin nota. Solo aplica si la celda queda con entrada de rol. */
+  const setNote = (key: string, text: string) => {
+    const cell = cellIndex.get(key);
+    const saved = cell?.note ?? "";
+    setNoteEditsState((prev) => {
+      const next = { ...prev };
+      if (text === saved) delete next[key];
+      else next[key] = text;
+      return next;
+    });
   };
 
   const save = async () => {
-    const entries: RosterEntry[] = Object.entries(edits).map(([key, value]) => {
+    const keys = [...new Set([...Object.keys(edits), ...Object.keys(noteEdits)])];
+    const entries: RosterEntry[] = [];
+    for (const key of keys) {
       const [userId, cellDate] = key.split("|");
-      if (value === "") return { userId, date: cellDate, clear: true };
-      if (value === REST_VALUE) return { userId, date: cellDate, restDay: true };
-      return { userId, date: cellDate, scheduleId: value };
-    });
-    if (!entries.length) return;
+      const cell = cellIndex.get(key);
+      const value = key in edits ? edits[key] : cell ? savedValue(cell) : "";
+      const note = key in noteEdits ? { note: noteEdits[key] } : {};
+      if (value === "") {
+        // Sin entrada de rol no hay dónde guardar una nota: solo se limpia lo editado.
+        if (key in edits) entries.push({ userId, date: cellDate, clear: true });
+        continue;
+      }
+      const state = valueState(value);
+      if (state) entries.push({ userId, date: cellDate, dayType: state, ...note });
+      else entries.push({ userId, date: cellDate, scheduleId: value, ...note });
+    }
+    if (!entries.length) {
+      setNoteEditsState({});
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -228,9 +315,11 @@ export const useShiftRoster = () => {
     previousWeek: () => setWeekDate((d) => shiftDays(d, -7)),
     nextWeek: () => setWeekDate((d) => shiftDays(d, 7)),
     rangeValue,
-    departmentId,
+    departmentId: departmentId ?? "",
     setDepartmentId,
     departments,
+    /** Con alcance AREA no existe «Todos». */
+    restrictedToArea,
     week,
     schedules,
     reloadSchedules,
@@ -244,6 +333,10 @@ export const useShiftRoster = () => {
     dirtyCount,
     hasRosterCells,
     edits,
+    noteEdits,
+    setNote,
+    cellIndex,
+    reload,
     search,
     setSearch,
     visiblePeople,

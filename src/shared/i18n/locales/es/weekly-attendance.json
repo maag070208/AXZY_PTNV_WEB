@@ -47,10 +47,16 @@
     "INCOMPLETE": "Checada incompleta",
     "REST": "Descanso",
     "REST_WORKED": "Descanso trabajado",
+    "VACATION": "Vacaciones",
+    "PERMISSION": "Permiso",
+    "SICK": "Incapacidad",
     "NO_INFO": "Sin información",
     "FUTURE": "Por venir"
   },
   "statusShort": {
+    "VACATION": "Vaca",
+    "PERMISSION": "Perm",
+    "SICK": "Inc",
     "ABSENCE": "Falta",
     "REST": "Descanso",
     "NO_INFO": "S/I",

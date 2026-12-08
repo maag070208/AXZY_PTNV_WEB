@@ -1,1 +1,1 @@
-export { default as ShiftRoster } from "./ui/ShiftRoster";
+export { default as ShiftRoster, type RosterImportSlotContext } from "./ui/ShiftRoster";

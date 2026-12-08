@@ -1,5 +1,5 @@
 import { ITLayout, ITSidebarProps, ITToast, type ITNavigationItem } from "@axzydev/axzy_ui_system";
-import { useEffect, useState, useCallback, type ReactNode } from "react";
+import { useEffect, useRef, useState, useCallback, type ReactNode } from "react";
 import {
   FaBoxes,
   FaDoorOpen,
@@ -46,6 +46,7 @@ const NAV_ROOT = { state: { navRoot: true } } as const;
 export default function PrivateRoutes() {
   const { t: tt, i18n } = useTranslation(["common"]);
   const navigate = useNavigate();
+  const loggingOut = useRef(false);
   const location = useLocation();
   const dispatch = useDispatch<AppDispatch>();
   const { token, user } = useSelector((s: RootState) => s.auth);
@@ -137,6 +138,8 @@ export default function PrivateRoutes() {
   useAblyNotifications(user?.id, handleNewNotification);
 
   if (!token) {
+    // `replace`: "atrás" no debe devolver a la pantalla protegida.
+    if (loggingOut.current) return <Navigate to="/" replace />;
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
@@ -214,10 +217,10 @@ export default function PrivateRoutes() {
   );
 
   const handleLogout = () => {
+    // Tras salir se vuelve a la intranet pública (Muelle), no a /login: el
+    // guard de abajo lee esta marca al ver la sesión vacía.
+    loggingOut.current = true;
     dispatch(logout());
-    // Tras salir se vuelve a la intranet pública; `replace`: "atrás" no debe
-    // devolver a la pantalla protegida.
-    navigate("/", { replace: true });
   };
 
   const sidebar: ITSidebarProps = {
@@ -263,6 +266,7 @@ export default function PrivateRoutes() {
           ? `${API_CONSTANTS.BASE_URL}${user.photoUrl}`
           : blobatarDataUri(user.name ?? user.username),
         menuItems: [
+          { label: tt("nav.goToMuelle"), onClick: () => navigate("/") },
           {
             label:
               unreadCount > 0

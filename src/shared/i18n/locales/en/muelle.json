@@ -2,6 +2,7 @@
   "home": {
     "title": "Muelle",
     "greeting": "Hi, {{name}}",
+    "seasonGreeting": "Happy holidays!",
     "subtitle": "The whole hotel, one place",
     "noDepartment": "No area assigned",
     "quickAccess": "Quick access",
@@ -102,7 +103,14 @@
     "publicDetail": "Public",
     "onlyArea": "{{area}} only",
     "noTickets": "You haven't raised any tickets.",
-    "noResults": "Nothing matches your search."
+    "noResults": "Nothing matches your search.",
+    "christmas": {
+      "eyebrow": "HOLIDAY SEASON",
+      "greeting": "Happy holidays, {{name}}",
+      "greetingGuest": "Happy holidays",
+      "bannerTitle": "Merry Christmas and a prosperous New Year!",
+      "bannerMessage": "Thank you for your work this year. From the whole Puerto Nuevo Hotel & Villas team."
+    }
   },
   "status": {
     "pending_head": "With area head",
@@ -463,8 +471,11 @@
       "delivery": "Delivery: {{days}} day(s)",
       "noDelivery": "Delivery: not set",
       "file": "View quote",
+      "edit": "Edit",
       "choose": "Choose this",
-      "chosen": "Chosen"
+      "chosen": "Chosen",
+      "showBreakdown": "Show breakdown",
+      "hideBreakdown": "Hide breakdown"
     },
     "markReady": "Mark as ready",
     "cancel": "Cancel quotation",
@@ -476,7 +487,12 @@
       "days": "Delivery days",
       "notes": "Notes",
       "file": "Quote file (optional)",
-      "submit": "Add option"
+      "save": "Save changes",
+      "submit": "Add option",
+      "pricesTitle": "Unit price per item",
+      "unitPrice": "Unit price (MXN)",
+      "lineTotal": "Amount",
+      "total": "Option total: {{total}}"
     },
     "neededFor": "Needed by",
     "banner": {

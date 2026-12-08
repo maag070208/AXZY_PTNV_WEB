@@ -1,0 +1,32 @@
+.season-flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: #ffffff;
+  filter: blur(0.4px);
+  animation-name: season-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes season-fall {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--drift, 12px), 420px, 0); }
+}
+
+/* Sin movimiento: se ocultan los copos. */
+@media (prefers-reduced-motion: reduce) {
+  .season-flake { animation: none; display: none; }
+}
+
+/* Variante portada: caída con vaivén (como el mockup), sin desenfoque. */
+.season-layer--festive .season-flake {
+  filter: none;
+  animation-name: season-fall-sway;
+}
+
+@keyframes season-fall-sway {
+  from { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(14px, 230px, 0); }
+  to { transform: translate3d(-6px, 470px, 0); }
+}

@@ -47,10 +47,16 @@
     "INCOMPLETE": "Incomplete punch",
     "REST": "Day off",
     "REST_WORKED": "Day off worked",
+    "VACATION": "Vacation",
+    "PERMISSION": "Permission",
+    "SICK": "Sick leave",
     "NO_INFO": "No information",
     "FUTURE": "Upcoming"
   },
   "statusShort": {
+    "VACATION": "Vac",
+    "PERMISSION": "Perm",
+    "SICK": "Sick",
     "ABSENCE": "Absence",
     "REST": "Day off",
     "NO_INFO": "N/A",

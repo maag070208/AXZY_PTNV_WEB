@@ -125,6 +125,8 @@ export const muelleApi = {
     api.post<MuelleQuotation>("/muelle/quotations", input),
   addQuotationOption: (id: string, input: MuelleQuotationOptionInput) =>
     api.post<MuelleQuotation>(`/muelle/quotations/${id}/options`, input),
+  updateQuotationOption: (id: string, optionId: string, input: MuelleQuotationOptionInput) =>
+    api.patch<MuelleQuotation>(`/muelle/quotations/${id}/options/${optionId}`, input),
   markQuotationReady: (id: string) =>
     api.post<MuelleQuotation>(`/muelle/quotations/${id}/ready`, {}),
   chooseQuotationOption: (id: string, optionId: string) =>

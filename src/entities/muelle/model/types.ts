@@ -231,8 +231,17 @@ export interface MuelleSummary {
 export type MuelleQuotationStatus = "requested" | "in_review" | "ready" | "ordered" | "cancelled";
 export type MuelleQuotationView = "mine" | "to_attend" | "all";
 
+/** Precio unitario de una opción para un renglón de la cotización. */
+export interface MuelleQuotationOptionLine {
+  quotationItemId: string;
+  unitPrice: number | null;
+  notes: string | null;
+}
+
 export interface MuelleQuotationOption {
   id: string;
+  /** Desglose por renglón; vacío en opciones antiguas con solo total. */
+  items: MuelleQuotationOptionLine[];
   supplier: string;
   totalPrice: number | null;
   deliveryDays: number | null;
@@ -291,7 +300,9 @@ export interface MuelleQuotationInput {
 
 export interface MuelleQuotationOptionInput {
   supplier: string;
-  totalPrice: number;
+  /** Con `items` el servidor calcula el total. */
+  totalPrice?: number;
+  items?: { quotationItemId: string; unitPrice: number; notes?: string | null }[];
   deliveryDays: number | null;
   notes: string | null;
   file: MuelleFilePayload | null;

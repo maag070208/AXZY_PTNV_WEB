@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { seasonForDate, type Season } from "./seasons";
+import { currentSeason, type Season } from "./seasons";
 
 /**
  * Temporada vigente, **dinámica**: se calcula con la fecha local al montar, se
@@ -8,11 +8,11 @@ import { seasonForDate, type Season } from "./seasons";
  * (o de temporada) se refleja solo, sin recargar la página.
  */
 export const useSeason = (): Season | null => {
-  const [season, setSeason] = useState<Season | null>(() => seasonForDate());
+  const [season, setSeason] = useState<Season | null>(() => currentSeason());
 
   useEffect(() => {
     const refresh = () => {
-      const next = seasonForDate();
+      const next = currentSeason();
       setSeason((prev) => (prev?.key === next?.key ? prev : next));
     };
     const interval = window.setInterval(refresh, 15 * 60 * 1000);

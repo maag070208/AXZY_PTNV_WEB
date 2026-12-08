@@ -108,15 +108,23 @@ export default function NewOrderPage() {
         const items = row.items.length > 0 ? row.items : [{ product: row.product, quantity: row.quantity, unit: row.unit }];
         // Con un solo renglón el total cotizado se vuelve precio unitario; con varios
         // se deja vacío (el total no se reparte solo) y se avisa el total cotizado.
-        setQuotedTotal(items.length > 1 ? chosen.totalPrice : null);
+        const breakdown = new Map(chosen.items.map((line) => [line.quotationItemId, line.unitPrice]));
+        const hasBreakdown = breakdown.size > 0;
+        setQuotedTotal(items.length > 1 && !hasBreakdown ? chosen.totalPrice : null);
         setSupplier(chosen.supplier);
         setJustification(row.details?.trim() || row.product);
         if (row.neededBy) setRequiredDate(new Date(`${row.neededBy.slice(0, 10)}T12:00:00`));
         setLines(
           items.map((item) => {
             const quantity = item.quantity && item.quantity > 0 ? item.quantity : 1;
+            const itemId = "id" in item ? (item as { id: string }).id : null;
+            const lineUnit = itemId ? breakdown.get(itemId) : undefined;
             const unitPrice =
-              items.length === 1 && chosen.totalPrice !== null ? String(round2(chosen.totalPrice / quantity)) : "";
+              lineUnit !== undefined && lineUnit !== null
+                ? String(lineUnit)
+                : hasBreakdown
+                  ? ""
+                  : items.length === 1 && chosen.totalPrice !== null ? String(round2(chosen.totalPrice / quantity)) : "";
             return { ...emptyLine(), product: item.product, quantity: String(quantity), unit: item.unit, unitPrice };
           })
         );

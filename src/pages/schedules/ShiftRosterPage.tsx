@@ -2,7 +2,7 @@ import { AppPage } from "@shared/ui/app-page";
 import { FaRegCalendarAlt } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ShiftRoster } from "@features/schedule";
+import { RosterImportControls, ShiftRoster } from "@features/schedule";
 import { useGoBack } from "@shared/lib/useGoBack";
 
 export default function ShiftRosterPage() {
@@ -23,7 +23,7 @@ export default function ShiftRosterPage() {
       ]}
       backAction={() => goBack("/schedules")}
     >
-      <ShiftRoster />
+      <ShiftRoster importSlot={(ctx) => <RosterImportControls {...ctx} />} />
     </AppPage>
   );
 }

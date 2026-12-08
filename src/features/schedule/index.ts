@@ -10,3 +10,6 @@ export type { DownloadOvertimePdf } from "./overtime-approval/model/types";
 export { WeeklyAttendancePanel, WeeklyAttendanceFilters, PayrollHistoryPanel, useWeeklyAttendance, usePayrollHistory } from "./weekly-attendance";
 export type { DownloadWeeklyAttendancePdf } from "./weekly-attendance";
 export { ShiftRoster } from "./shift-roster";
+
+export type { RosterImportSlotContext } from "./shift-roster";
+export { RosterImportControls } from "./roster-import";

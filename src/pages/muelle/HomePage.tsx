@@ -32,6 +32,8 @@ import {
 } from "@entities/muelle";
 import { dyn } from "@shared/i18n/dyn";
 import { blobatarDataUri } from "@shared/lib/blobatar";
+import { isChristmasSeason, useSeason } from "@shared/lib/season";
+import SeasonLayer from "@shared/ui/season-layer/SeasonLayer";
 import { API_CONSTANTS } from "@shared/api/constants/API_CONSTANTS";
 import {
   MuelleQuotationStatusBadge,
@@ -42,6 +44,21 @@ import {
   AnnouncementImage,
 } from "./shared";
 import { MuelleFileViewer, type ViewerFile } from "./FileViewer";
+import {
+  ChristmasBanner,
+  ChristmasGarland,
+  ChristmasStar,
+  ChristmasWave,
+  HollyIcon,
+  SnowCap,
+} from "./christmas/ChristmasDecor";
+
+/** Pastillas de color de los íconos de acceso en temporada (rojo, verde, dorado). */
+const XMAS_PILLS = [
+  "bg-[#fbe3df]! text-[#b0302b]!",
+  "bg-[#e1f0e6]! text-[#2f7a4f]!",
+  "bg-[#f8ecd0]! text-[#9a6a12]!",
+];
 
 /** Nombre del departamento sin acentos ni signos, para emparejar el módulo del área. */
 const normalize = (value: string): string =>
@@ -94,14 +111,23 @@ function MuelleMark() {
 }
 
 /** Tarjeta blanca sobre el encabezado de color (accesos del portal). */
-function HeroTile({ tile }: { tile: Tile }) {
+function HeroTile({ tile, festive = false, index = 0 }: { tile: Tile; festive?: boolean; index?: number }) {
   return (
     <button
       type="button"
       onClick={tile.onOpen}
-      className="relative flex h-full w-full cursor-pointer flex-col items-start rounded-2xl bg-white! p-5 text-left shadow-[0_6px_20px_-12px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(0,0,0,0.5)]"
+      className={`relative flex h-full w-full cursor-pointer flex-col items-start rounded-2xl p-5 text-left transition hover:-translate-y-0.5 ${
+        festive
+          ? "bg-[#fffdf8]! shadow-[0_8px_22px_rgba(0,0,0,0.18)]"
+          : "bg-white! shadow-[0_6px_20px_-12px_rgba(0,0,0,0.45)] hover:shadow-[0_14px_30px_-14px_rgba(0,0,0,0.5)]"
+      }`}
     >
-      <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#e6eef1]! text-[#244b5e]!">
+      {festive && <SnowCap />}
+      <span
+        className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl ${
+          festive ? XMAS_PILLS[index % XMAS_PILLS.length] : "bg-[#e6eef1]! text-[#244b5e]!"
+        }`}
+      >
         {tile.icon}
       </span>
       <span className="text-[16px] font-bold text-slate-900">{tile.label}</span>
@@ -115,10 +141,13 @@ function HeroTile({ tile }: { tile: Tile }) {
   );
 }
 
-function SectionTitle({ id, title, action, onAction }: { id?: string; title: string; action?: string; onAction?: () => void }) {
+function SectionTitle({ id, title, action, onAction, festive = false }: { id?: string; title: string; action?: string; onAction?: () => void; festive?: boolean }) {
   return (
     <div id={id} className="mb-4 flex scroll-mt-6 items-end justify-between gap-3">
-      <h2 className="font-serif text-[28px]! font-normal leading-none text-slate-900!">{title}</h2>
+      <h2 className="flex items-center gap-2 font-serif text-[28px]! font-normal leading-none text-slate-900!">
+        {festive && <HollyIcon />}
+        {title}
+      </h2>
       {action && (
         <button
           type="button"
@@ -233,6 +262,7 @@ const TICKET_TONE: Record<Ticket["status"], string> = {
  */
 export default function MuelleHomePage() {
   const { t, i18n } = useTranslation(["muelle", "common", "tickets"]);
+  const christmas = isChristmasSeason(useSeason());
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
   const { token, user } = useSelector((s: RootState) => s.auth);
@@ -431,14 +461,21 @@ export default function MuelleHomePage() {
     setTickets([]);
   };
 
-  const greeting = signedIn && firstName
-    ? `${tr(greetingKey(new Date().getHours()))}, ${firstName}`
-    : t("home.welcome");
+  const greeting = christmas
+    ? signedIn && firstName
+      ? t("home.christmas.greeting", { name: firstName })
+      : t("home.christmas.greetingGuest")
+    : signedIn && firstName
+      ? `${tr(greetingKey(new Date().getHours()))}, ${firstName}`
+      : t("home.welcome");
 
   return (
-    <div className="min-h-screen bg-[#f4f2ed] pb-16">
+    <div className={`min-h-screen pb-16 ${christmas ? "bg-[#f5f1ea]" : "bg-[#f4f2ed]"}`}>
+      {/* En temporada, barra y encabezado comparten el fondo, la nieve, la guirnalda y la onda. */}
+      <div className={christmas ? "relative overflow-hidden bg-[#173a44]" : "contents"}>
+      {christmas && <SeasonLayer festive count={22} />}
       {/* Barra del portal: marca, búsqueda y sesión. */}
-      <header className="bg-[#173f52]">
+      <header className={christmas ? "relative" : "bg-[#173f52]"}>
         <div className={`${CONTAINER} flex flex-wrap items-center gap-x-6 gap-y-3 py-4`}>
           <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex cursor-pointer items-center gap-3 text-left">
             <MuelleMark />
@@ -511,10 +548,17 @@ export default function MuelleHomePage() {
       </header>
 
       {/* Encabezado de color: saludo, rol y accesos. */}
-      <section className="bg-[linear-gradient(180deg,#23495d,#1f4357)]">
-        <div className={`${CONTAINER} pb-10 pt-12`}>
+      <section className={`relative overflow-hidden ${christmas ? "" : "bg-[linear-gradient(180deg,#23495d,#1f4357)]"}`}>
+        {christmas && <ChristmasGarland />}
+        <div className={`${CONTAINER} relative pb-10 ${christmas ? "pt-16" : "pt-12"}`}>
           <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
             <div className="min-w-0">
+              {christmas && (
+                <p className="mb-1 flex items-center gap-2 text-[12px] font-bold tracking-[0.14em] text-[#f2c14e]">
+                  <ChristmasStar />
+                  {t("home.christmas.eyebrow")}
+                </p>
+              )}
               <h1 className="font-serif text-[34px]! font-normal leading-[1.1] text-white! sm:text-[46px]!">{greeting}</h1>
               <p className="mt-2 text-[16px] text-white/80">
                 {signedIn && roleLabel ? `${roleLabel} · ` : ""}
@@ -543,12 +587,20 @@ export default function MuelleHomePage() {
           <div className="flex flex-wrap gap-3 sm:gap-4">
             {tiles.map((tile) => (
               <div key={tile.id} className="min-w-0 grow basis-[calc(50%-8px)] md:basis-[220px]">
-                <HeroTile tile={tile} />
+                <HeroTile tile={tile} festive={christmas} index={tiles.indexOf(tile)} />
               </div>
             ))}
           </div>
         </div>
       </section>
+      {christmas && <ChristmasWave />}
+      </div>
+
+      {christmas && (
+        <div className={`${CONTAINER} mt-6`}>
+          <ChristmasBanner title={t("home.christmas.bannerTitle")} message={t("home.christmas.bannerMessage")} />
+        </div>
+      )}
 
       <main className={`${CONTAINER} pt-10`}>
         {error && (
@@ -566,6 +618,7 @@ export default function MuelleHomePage() {
           <div className="min-w-0">
             <SectionTitle
               id="portal-announcements"
+              festive={christmas}
               title={t("home.announcementsTitle")}
               action={signedIn ? t("home.seeAll") : undefined}
               onAction={() => navigate("/muelle/announcements")}
@@ -585,6 +638,7 @@ export default function MuelleHomePage() {
             <div className="mt-12">
               <SectionTitle
                 id="portal-manuals"
+                festive={christmas}
                 title={t("home.manualsTitle")}
                 action={signedIn ? t("home.library") : undefined}
                 onAction={() => navigate("/muelle/manuals")}
@@ -635,10 +689,15 @@ export default function MuelleHomePage() {
             )}
 
             {area && (
-              <div className="rounded-2xl bg-[linear-gradient(160deg,#23495d,#163a4b)] p-5 text-white shadow-sm">
+              <div
+                className={`relative overflow-hidden rounded-2xl p-5 text-white shadow-sm ${
+                  christmas ? "bg-[#1f4a3f]" : "bg-[linear-gradient(160deg,#23495d,#163a4b)]"
+                }`}
+              >
+                {christmas && <SnowCap inset={false} />}
                 <div className="mb-4 flex items-center justify-between">
                   <span className="text-[16px] font-bold">{t("home.areaPurchases")}</span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#f3e2c7]">
+                  <span className={`text-[10px] font-bold uppercase tracking-wider ${christmas ? "text-[#f2c14e]" : "text-[#f3e2c7]"}`}>
                     {t("home.headsAndManagers")}
                   </span>
                 </div>
@@ -687,7 +746,9 @@ export default function MuelleHomePage() {
                 <button
                   type="button"
                   onClick={() => navigate("/muelle/purchase-orders/new")}
-                  className="mt-2 w-full cursor-pointer rounded-xl bg-[#f3e2c7]! py-2.5 text-[13px] font-bold text-[#5b3a12]! transition hover:bg-[#f7ead5]!"
+                  className={`mt-2 w-full cursor-pointer rounded-xl py-2.5 text-[13px] font-bold text-[#5b3a12]! transition ${
+                    christmas ? "bg-[#f2c14e]! hover:bg-[#f5cd6c]!" : "bg-[#f3e2c7]! hover:bg-[#f7ead5]!"
+                  }`}
                 >
                   + {t("home.tiles.newOrder")}
                 </button>

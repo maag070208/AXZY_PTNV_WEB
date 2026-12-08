@@ -382,6 +382,59 @@
       "errorsShort": "Mistakes"
     },
     "restShort": "Off",
-    "customShift": "+ Other hours (set the time)"
+    "customShift": "+ Other hours (set the time)",
+    "states": {
+      "REST": "Day off",
+      "VACATION": "Vacation",
+      "PERMISSION": "Permission",
+      "SICK": "Sick leave",
+      "ABSENT": "Absent"
+    },
+    "weekNote": "Week notes",
+    "noDepartment": "No department",
+    "editCell": "Edit cell (state and note)",
+    "cellEditor": {
+      "title": "Edit cell",
+      "state": "Day state",
+      "note": "Day note (optional)",
+      "noteNeedsState": "Pick a state or shift to write a note.",
+      "apply": "Apply"
+    },
+    "import": {
+      "template": "Template",
+      "upload": "Upload",
+      "title": "Load roster from Excel",
+      "step": {
+        "upload": "Step 1 of 2 · Upload the filled template",
+        "review": "Step 2 of 2 · Review before confirming",
+        "done": "Done"
+      },
+      "templateHint": "Download this week's template, fill it in (one shift or state per cell) and drop it here.",
+      "downloadTemplate": "Download template",
+      "dropHint": "Drop the template .xlsx file here",
+      "chooseFile": "Choose file",
+      "reading": "Reading…",
+      "summary": "{{valid}} of {{total}} people ready · {{changed}} cells change · {{errors}} with errors",
+      "changeFile": "Change file",
+      "confirm": "Confirm ({{count}})",
+      "confirming": "Saving…",
+      "errorsSkipped": "{{count}} row(s) with errors will not be loaded; fix them in the file and upload again if you need them.",
+      "row": "row {{row}}",
+      "same": "unchanged",
+      "done": "Roster loaded: {{cells}} cells for {{rows}} people.",
+      "close": "Close",
+      "rowErrors": {
+        "EMPLOYEE_NUMBER_MISSING": "Employee number is missing",
+        "EMPLOYEE_NOT_FOUND": "Unknown number or not active staff",
+        "OUT_OF_SCOPE": "Outside your scope",
+        "DUPLICATE_EMPLOYEE": "Number repeated in the file"
+      },
+      "cellErrors": {
+        "SCHEDULE_NOT_FOUND": "Unknown schedule",
+        "SCHEDULE_AMBIGUOUS": "Several schedules match",
+        "SCHEDULE_INACTIVE": "Inactive schedule",
+        "ONE_SHIFT_PER_CELL": "One shift per cell: put rotations day by day"
+      }
+    }
   }
 }

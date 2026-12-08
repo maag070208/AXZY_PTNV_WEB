@@ -7,6 +7,8 @@ import type {
   PayrollClosureRow,
   PayrollReviewState,
   RosterEntry,
+  RosterImportPreview,
+  RosterImportResult,
   RosterQuery,
   RosterWeek,
   Schedule,
@@ -48,6 +50,30 @@ export const scheduleApi = {
   rosterQuery: (query: RosterQuery) => api.post<RosterWeek>(`/schedules/roster/query`, query),
   rosterSave: (entries: RosterEntry[]) =>
     api.put<{ saved: number; cleared: number }>(`/schedules/roster`, { entries }),
+  /** Plantilla Excel del rol (personas del alcance, 7 días de la semana, INCIDENCIAS). */
+  rosterTemplate: (weekDate: string, departmentId?: string) =>
+    api.get<Blob>(
+      `/schedules/roster/template?weekDate=${weekDate}${departmentId ? `&departmentId=${departmentId}` : ""}`,
+      { responseType: "blob" }
+    ),
+  /** Carga del rol, paso 1: qué haría el archivo (no escribe nada). */
+  rosterImportPreview: (file: File, weekDate: string) => {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("weekDate", weekDate);
+    return api.post<RosterImportPreview>(`/schedules/roster/import/preview`, form, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+  /** Paso 2: la carga real (vuelve a resolver el archivo en el servidor). */
+  rosterImport: (file: File, weekDate: string) => {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("weekDate", weekDate);
+    return api.post<RosterImportResult>(`/schedules/roster/import`, form, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
   rosterCopyWeek: (data: { fromWeekDate: string; toWeekDate: string; userIds?: string[] }) =>
     api.post<{ copied: number }>(`/schedules/roster/copy-week`, data),
 

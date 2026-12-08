@@ -7,7 +7,7 @@ import type { PermissionScope, Permission } from "./types";
  * de `app` (regla FSD en `eslint.config.js`).
  */
 interface AuthStateLike {
-  auth: { user: { role?: string; permissions?: Partial<Record<Permission, PermissionScope>> } | null };
+  auth: { user: { role?: string; departmentId?: string | null; permissions?: Partial<Record<Permission, PermissionScope>> } | null };
 }
 
 const NO_PERMISSIONS: Partial<Record<Permission, PermissionScope>> = {};
@@ -18,6 +18,10 @@ export const usePermissions = (): Partial<Record<Permission, PermissionScope>> =
 
 /** Rol de la sesión (solo para elegir el acomodo del tablero; los accesos los deciden los permisos). */
 export const useCurrentRole = (): string | null => useSelector((state: AuthStateLike) => state.auth.user?.role ?? null);
+
+/** Departamento de la sesión (para los alcances AREA). */
+export const useCurrentDepartmentId = (): string | null =>
+  useSelector((state: AuthStateLike) => state.auth.user?.departmentId ?? null);
 
 /** Alcance efectivo del permiso para la sesión actual (NINGUNO si no aplica). */
 export const usePermission = (permission: Permission): PermissionScope =>

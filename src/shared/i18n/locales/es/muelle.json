@@ -2,6 +2,7 @@
   "home": {
     "title": "Muelle",
     "greeting": "Hola, {{name}}",
+    "seasonGreeting": "¡Felices fiestas!",
     "subtitle": "Todo el hotel, un solo lugar",
     "noDepartment": "Sin área asignada",
     "quickAccess": "Accesos rápidos",
@@ -102,7 +103,14 @@
     "publicDetail": "Públicos",
     "onlyArea": "Solo {{area}}",
     "noTickets": "No has levantado tickets.",
-    "noResults": "Nada coincide con tu búsqueda."
+    "noResults": "Nada coincide con tu búsqueda.",
+    "christmas": {
+      "eyebrow": "TEMPORADA NAVIDEÑA",
+      "greeting": "Felices fiestas, {{name}}",
+      "greetingGuest": "Felices fiestas",
+      "bannerTitle": "¡Feliz Navidad y próspero Año Nuevo!",
+      "bannerMessage": "Gracias por su trabajo este año. De parte de todo el equipo de Puerto Nuevo Hotel & Villas."
+    }
   },
   "status": {
     "pending_head": "Con jefe de área",
@@ -463,8 +471,11 @@
       "delivery": "Entrega: {{days}} día(s)",
       "noDelivery": "Entrega: sin definir",
       "file": "Ver cotización",
+      "edit": "Editar",
       "choose": "Elegir esta",
-      "chosen": "Elegida"
+      "chosen": "Elegida",
+      "showBreakdown": "Ver desglose",
+      "hideBreakdown": "Ocultar desglose"
     },
     "markReady": "Marcar como lista",
     "cancel": "Cancelar cotización",
@@ -476,7 +487,12 @@
       "days": "Días de entrega",
       "notes": "Notas",
       "file": "Archivo de cotización (opcional)",
-      "submit": "Agregar opción"
+      "save": "Guardar cambios",
+      "submit": "Agregar opción",
+      "pricesTitle": "Precio unitario por renglón",
+      "unitPrice": "Precio unitario (MXN)",
+      "lineTotal": "Importe",
+      "total": "Total de la opción: {{total}}"
     },
     "neededFor": "Se necesita para",
     "banner": {

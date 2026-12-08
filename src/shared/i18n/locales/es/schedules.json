@@ -382,6 +382,59 @@
       "errorsShort": "Errores"
     },
     "restShort": "Desc.",
-    "customShift": "+ Otro horario (pon la hora)"
+    "customShift": "+ Otro horario (pon la hora)",
+    "states": {
+      "REST": "Descanso",
+      "VACATION": "Vacaciones",
+      "PERMISSION": "Permiso",
+      "SICK": "Incapacidad",
+      "ABSENT": "Falta"
+    },
+    "weekNote": "Incidencias de la semana",
+    "noDepartment": "Sin departamento",
+    "editCell": "Editar celda (estado y nota)",
+    "cellEditor": {
+      "title": "Editar celda",
+      "state": "Estado del día",
+      "note": "Nota del día (opcional)",
+      "noteNeedsState": "Elige un estado o turno para poder escribir una nota.",
+      "apply": "Aplicar"
+    },
+    "import": {
+      "template": "Plantilla",
+      "upload": "Cargar",
+      "title": "Cargar rol desde Excel",
+      "step": {
+        "upload": "Paso 1 de 2 · Sube la plantilla llena",
+        "review": "Paso 2 de 2 · Revisa antes de confirmar",
+        "done": "Listo"
+      },
+      "templateHint": "Baja la plantilla de esta semana, llénala (un turno o estado por celda) y arrástrala aquí.",
+      "downloadTemplate": "Descargar plantilla",
+      "dropHint": "Arrastra aquí el archivo .xlsx de la plantilla",
+      "chooseFile": "Elegir archivo",
+      "reading": "Leyendo…",
+      "summary": "{{valid}} de {{total}} personas listas · {{changed}} celdas cambian · {{errors}} con errores",
+      "changeFile": "Cambiar archivo",
+      "confirm": "Confirmar ({{count}})",
+      "confirming": "Guardando…",
+      "errorsSkipped": "{{count}} fila(s) con errores no se cargarán; corrígelas en el archivo y vuelve a subirlo si las necesitas.",
+      "row": "fila {{row}}",
+      "same": "sin cambio",
+      "done": "Rol cargado: {{cells}} celdas de {{rows}} personas.",
+      "close": "Cerrar",
+      "rowErrors": {
+        "EMPLOYEE_NUMBER_MISSING": "Falta el número de empleado",
+        "EMPLOYEE_NOT_FOUND": "Número inexistente o no es personal activo",
+        "OUT_OF_SCOPE": "Fuera de tu alcance",
+        "DUPLICATE_EMPLOYEE": "Número repetido en el archivo"
+      },
+      "cellErrors": {
+        "SCHEDULE_NOT_FOUND": "Horario inexistente",
+        "SCHEDULE_AMBIGUOUS": "Varios horarios coinciden",
+        "SCHEDULE_INACTIVE": "Horario inactivo",
+        "ONE_SHIFT_PER_CELL": "Un turno por celda: la rotación se pone día por día"
+      }
+    }
   }
 }

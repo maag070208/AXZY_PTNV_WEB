@@ -1,4 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { useSelector } from "react-redux";
+import type { RootState } from "@app/store";
+import { LangostinAssistant } from "@widgets/assistant";
 import LoginPage from "@pages/auth/LoginPage";
 import PrivateRoutes from "./guards/PrivateRoutes";
 import RequiresPermission from "./guards/RequirePermission";
@@ -145,13 +148,27 @@ import { LinenFlowPage, LinenRestockPage } from "@pages/hotel-linen/RestockPages
 import { LinenPurchasesPage } from "@pages/hotel-linen/PurchasePages";
 import { LinenTabletPage } from "@pages/hotel-linen/TabletPages";
 
+/**
+ * Portada pública con Langostín (modo DJ). Sin sesión el asistente va en modo
+ * invitado: solo ayuda informativa y música, sin formularios ni rutas privadas.
+ */
+function HomeWithAssistant() {
+  const hasSession = useSelector((s: RootState) => Boolean(s.auth.token && s.auth.user));
+  return (
+    <>
+      <MuelleHomePage />
+      <LangostinAssistant guest={!hasSession} />
+    </>
+  );
+}
+
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       {/* La intranet es la página principal: abierta sin sesión (avisos y
           manuales) y con más información al iniciar sesión. */}
-      <Route path="/" element={<MuelleHomePage />} />
+      <Route path="/" element={<HomeWithAssistant />} />
       <Route path="/muelle" element={<Navigate to="/" replace />} />
 
       <Route element={<PrivateRoutes />}>
