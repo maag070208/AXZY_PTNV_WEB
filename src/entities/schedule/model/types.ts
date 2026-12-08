@@ -124,7 +124,8 @@ export type WeeklyAttendanceDayStatus =
   | "REST"
   | "REST_WORKED"
   | "VACATION"
-  | "PERMISSION"
+  | "PERMISSION_PAID"
+  | "PERMISSION_UNPAID"
   | "SICK"
   | "NO_INFO"
   | "FUTURE";
@@ -160,7 +161,8 @@ export interface WeeklyAttendanceTotals {
   absences: number;
   incompleteDays: number;
   vacationDays: number;
-  permissionDays: number;
+  permissionPaidDays: number;
+  permissionUnpaidDays: number;
   sickDays: number;
   workedDays: number;
 }
@@ -270,10 +272,10 @@ export interface PayrollClosureRow {
 export type RosterCellSource = "ROSTER" | "BASE" | "NONE";
 
 /** Estado del día en el rol semanal (`ScheduleRosterEntry.dayType`). */
-export type RosterDayType = "SHIFT" | "REST" | "VACATION" | "PERMISSION" | "SICK" | "ABSENT";
+export type RosterDayType = "SHIFT" | "REST" | "VACATION" | "PERMISSION_PAID" | "PERMISSION_UNPAID" | "SICK" | "ABSENT";
 /** Estados que no son turno (los que se pintan como estado). */
 export type RosterStateType = Exclude<RosterDayType, "SHIFT">;
-export const ROSTER_STATE_TYPES: RosterStateType[] = ["REST", "VACATION", "PERMISSION", "SICK", "ABSENT"];
+export const ROSTER_STATE_TYPES: RosterStateType[] = ["REST", "VACATION", "PERMISSION_PAID", "PERMISSION_UNPAID", "SICK", "ABSENT"];
 
 export interface RosterCell {
   date: string; // YYYY-MM-DD
@@ -282,7 +284,7 @@ export interface RosterCell {
   scheduleName: string | null;
   restDay: boolean;
   /** `null` = sin entrada de rol (manda el horario base). */
-  dayType: RosterDayType | null;
+  dayType: RosterDayType | "UNAVAILABLE" | null;
   note: string | null;
   startTime: string | null;
   endTime: string | null;
@@ -297,6 +299,8 @@ export interface RosterPerson {
   baseScheduleName: string | null;
   /** INCIDENCIAS de la semana. */
   weekNote: string | null;
+  /** Dentro del alcance de `schedules.manage` de quien consulta (si no, solo lectura). */
+  editable: boolean;
   cells: RosterCell[];
 }
 
@@ -348,6 +352,8 @@ export interface RosterImportCell {
   after: RosterImportCellState | null;
   unchanged: boolean;
   error: { code: RosterImportCellErrorCode; candidates?: string[] } | null;
+  /** Aviso que no bloquea: «PERMISO» se tomó como con goce. */
+  warning: "PERMISSION_ASSUMED_PAID" | null;
 }
 
 export interface RosterImportRow {
@@ -372,6 +378,7 @@ export interface RosterImportPreview {
     changedCells: number;
     unchangedCells: number;
     errorCells: number;
+    warningCells: number;
   };
   week: { start: string; days: string[]; closed: boolean };
 }
@@ -380,6 +387,13 @@ export interface RosterImportResult {
   week: string;
   rowsApplied: number;
   rowsSkipped: number;
+  /** Cada fila no guardada con su día y motivo. */
+  skipped: {
+    row: number;
+    employeeNumber: string;
+    name: string;
+    problems: { date: string | null; raw: string; code: RosterImportRowErrorCode | RosterImportCellErrorCode; candidates?: string[] }[];
+  }[];
   cellsWritten: number;
   weekNotes: number;
 }

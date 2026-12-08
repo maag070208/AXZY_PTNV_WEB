@@ -74,6 +74,9 @@ export const scheduleApi = {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },
+  /** INCIDENCIAS por persona y semana (texto vacío la borra). */
+  rosterSaveWeekNotes: (weekNotes: { userId: string; weekDate: string; text: string }[]) =>
+    api.put<{ saved: number; cleared: number }>(`/schedules/roster`, { entries: [], weekNotes }),
   rosterCopyWeek: (data: { fromWeekDate: string; toWeekDate: string; userIds?: string[] }) =>
     api.post<{ copied: number }>(`/schedules/roster/copy-week`, data),
 

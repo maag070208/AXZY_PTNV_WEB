@@ -23,7 +23,8 @@ export const WEEKLY_STATUS_COLORS: Record<WeeklyAttendanceDayStatus, { backgroun
   REST: { background: "#e9edf2", text: "#475569" },
   REST_WORKED: { background: "#d8e6ef", text: "#0f3d5c" },
   VACATION: { background: "#dbeafe", text: "#1e40af" },
-  PERMISSION: { background: "#fef3c7", text: "#92400e" },
+  PERMISSION_PAID: { background: "#fae8ff", text: "#86198f" },
+  PERMISSION_UNPAID: { background: "#fef3c7", text: "#92400e" },
   SICK: { background: "#ffedd5", text: "#9a3412" },
   NO_INFO: { background: "#fef08a", text: "#713f12" },
   FUTURE: { background: "#f8fafc", text: "#94a3b8" },
@@ -40,10 +41,10 @@ export const WEEKLY_APPROVAL_COLORS: Record<WeeklyAttendanceApproval, string> = 
 };
 
 /** Estados que se muestran como una sola celda con su nombre (sin horas). */
-export const WEEKLY_MERGED_STATUSES: WeeklyAttendanceDayStatus[] = ["ABSENCE", "REST", "VACATION", "PERMISSION", "SICK", "NO_INFO", "FUTURE"];
+export const WEEKLY_MERGED_STATUSES: WeeklyAttendanceDayStatus[] = ["ABSENCE", "REST", "VACATION", "PERMISSION_PAID", "PERMISSION_UNPAID", "SICK", "NO_INFO", "FUTURE"];
 
 /** Orden de la simbología. */
-export const WEEKLY_LEGEND: WeeklyAttendanceDayStatus[] = ["NO_INFO", "OVERTIME", "ABSENCE", "INCOMPLETE", "REST", "REST_WORKED", "VACATION", "PERMISSION", "SICK"];
+export const WEEKLY_LEGEND: WeeklyAttendanceDayStatus[] = ["NO_INFO", "OVERTIME", "ABSENCE", "INCOMPLETE", "REST", "REST_WORKED", "VACATION", "PERMISSION_PAID", "PERMISSION_UNPAID", "SICK"];
 
 /** Color de `ITBadget` por estado del día (tabla y simbología). */
 export type WeeklyBadgeColor = "success" | "warning" | "danger" | "gray" | "info";
@@ -56,7 +57,8 @@ export const WEEKLY_STATUS_BADGE: Record<WeeklyAttendanceDayStatus, WeeklyBadgeC
   REST: "gray",
   REST_WORKED: "info",
   VACATION: "info",
-  PERMISSION: "warning",
+  PERMISSION_PAID: "info",
+  PERMISSION_UNPAID: "warning",
   SICK: "warning",
   NO_INFO: "warning",
   FUTURE: "gray",

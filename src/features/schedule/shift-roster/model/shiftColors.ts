@@ -26,7 +26,9 @@ export const REST_TONE: Tone = { background: "#e2e8f0", color: "#334155", border
 /** Estados del día sin turno (el descanso usa `REST_TONE`). */
 export const STATE_TONES: Record<string, Tone> = {
   VACATION: { background: "#dbeafe", color: "#1e40af", borderColor: "#93c5fd" },
-  PERMISSION: { background: "#fae8ff", color: "#86198f", borderColor: "#f0abfc" },
+  PERMISSION_PAID: { background: "#fae8ff", color: "#86198f", borderColor: "#f0abfc" },
+  PERMISSION_UNPAID: { background: "#fef3c7", color: "#92400e", borderColor: "#fcd34d" },
+  UNAVAILABLE: { background: "#f1f5f9", color: "#94a3b8", borderColor: "#cbd5e1" },
   SICK: { background: "#ffedd5", color: "#9a3412", borderColor: "#fdba74" },
   ABSENT: { background: "#fee2e2", color: "#991b1b", borderColor: "#fca5a5" },
 };

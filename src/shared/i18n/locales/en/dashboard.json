@@ -16,7 +16,11 @@
       "NOT_YET": "Not their time yet",
       "REST": "Day off",
       "NO_SCHEDULE": "No schedule",
-      "UNLINKED": "Not linked to the time clock"
+      "UNLINKED": "Not linked to the time clock",
+      "VACATION": "Vacation",
+      "PERMISSION_PAID": "Paid permission",
+      "PERMISSION_UNPAID": "Unpaid permission",
+      "SICK": "Sick leave"
     },
     "onSite": "On site",
     "people": "People",

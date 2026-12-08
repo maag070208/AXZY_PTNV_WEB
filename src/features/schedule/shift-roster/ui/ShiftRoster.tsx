@@ -21,6 +21,7 @@ import { ROSTER_STATE_TYPES, toDayKey, type RosterPerson } from "@entities/sched
 import { REST_VALUE, cellKey, savedValue, stateValue, useShiftRoster } from "../model/useShiftRoster";
 import { BASE_TONE, REST_TONE, STATE_TONES, buildToneMap, type Tone } from "../model/shiftColors";
 import CellEditorDialog from "./CellEditorDialog";
+import WeekNoteDialog from "./WeekNoteDialog";
 import NewShiftDialog from "./NewShiftDialog";
 import BulkAssignPanel from "./BulkAssignPanel";
 import RosterRow from "./RosterRow";
@@ -67,6 +68,8 @@ export default function ShiftRoster({ importSlot }: { importSlot?: (ctx: RosterI
   const [copyConfirm, setCopyConfirm] = useState(false);
   /** Celda abierta en el editor (`userId|fecha`). */
   const [editKey, setEditKey] = useState<string | null>(null);
+  /** Persona abierta en el editor de INCIDENCIAS de la semana. */
+  const [weekNoteUserId, setWeekNoteUserId] = useState<string | null>(null);
   /** Departamentos desplegados en la vista «Todos» (todo plegado al entrar). */
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
   /** Acción pendiente que descartaría cambios sin guardar. */
@@ -120,10 +123,10 @@ export default function ShiftRoster({ importSlot }: { importSlot?: (ctx: RosterI
   const tones = useMemo(() => buildToneMap(fx.schedules.map((s) => s.id)), [fx.schedules]);
   const byId = useMemo(() => new Map(fx.schedules.map((s) => [s.id, s])), [fx.schedules]);
 
-  // Como en la guía: siempre hay un pincel elegido (el primer turno) para pintar de inmediato.
+  // Por defecto un clic en la celda abre su editor (estado + nota); para pintar en bloque se elige un turno o estado.
   useEffect(() => {
-    if (fx.brush === null && fx.schedules.length) fx.setBrush(fx.schedules[0].id);
-  }, [fx.brush, fx.schedules]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (fx.brush === null) fx.setBrush(EDIT_BRUSH);
+  }, [fx.brush]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Siempre apunta a la última versión del estado: los handlers de abajo son estables.
   const latest = useRef(fx);
@@ -178,7 +181,7 @@ export default function ShiftRoster({ importSlot }: { importSlot?: (ctx: RosterI
   const onGridDoubleClick = (e: React.MouseEvent<HTMLElement>) => {
     if (!editable) return;
     const key = (e.target as Element).closest<HTMLElement>("[data-k]")?.dataset.k;
-    if (key) setEditKey(key);
+    if (key && fx.cellIndex.get(key)?.dayType !== "UNAVAILABLE" && fx.week?.people.find((p) => p.userId === key.split("|")[0])?.editable) setEditKey(key);
   };
 
   const onGridPointerMove = (e: React.PointerEvent<HTMLElement>) => {
@@ -255,9 +258,11 @@ export default function ShiftRoster({ importSlot }: { importSlot?: (ctx: RosterI
       tones={tones}
       byId={byId}
       onPaintPerson={paintPerson}
+      onEditWeekNote={setWeekNoteUserId}
     />
   );
 
+  const weekNotePerson = weekNoteUserId ? fx.week?.people.find((p) => p.userId === weekNoteUserId) : undefined;
   const editCell = editKey ? fx.cellIndex.get(editKey) : undefined;
   const editPerson = editKey ? fx.week?.people.find((p) => p.userId === editKey.split("|")[0]) : undefined;
 
@@ -441,12 +446,6 @@ export default function ShiftRoster({ importSlot }: { importSlot?: (ctx: RosterI
                 <HelpHint text={t("roster.help.brush")} />
               </div>
               <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-                {fx.schedules.map((sc) => chip(sc.id, sc.name, tones.get(sc.id) ?? BASE_TONE))}
-                {chip(REST_VALUE, t("roster.rest"), REST_TONE)}
-                {ROSTER_STATE_TYPES.filter((x) => x !== "REST").map((x) =>
-                  chip(stateValue(x), t(`roster.states.${x}` as never), STATE_TONES[x] ?? REST_TONE)
-                )}
-                {chip("", t("roster.baseBrush"), BASE_TONE)}
                 <button
                   type="button"
                   aria-pressed={fx.brush === EDIT_BRUSH}
@@ -462,6 +461,12 @@ export default function ShiftRoster({ importSlot }: { importSlot?: (ctx: RosterI
                   <LuPencil size={13} />
                   {t("roster.editCell")}
                 </button>
+                {fx.schedules.map((sc) => chip(sc.id, sc.name, tones.get(sc.id) ?? BASE_TONE))}
+                {chip(REST_VALUE, t("roster.rest"), REST_TONE)}
+                {ROSTER_STATE_TYPES.filter((x) => x !== "REST").map((x) =>
+                  chip(stateValue(x), t(`roster.states.${x}` as never), STATE_TONES[x] ?? REST_TONE)
+                )}
+                {chip("", t("roster.baseBrush"), BASE_TONE)}
                 {canManage && (
                   <button
                     type="button"
@@ -583,6 +588,16 @@ export default function ShiftRoster({ importSlot }: { importSlot?: (ctx: RosterI
         </div>
       )}
 
+      <WeekNoteDialog
+        open={!!weekNotePerson}
+        title={weekNotePerson?.name ?? ""}
+        value={weekNotePerson?.weekNote ?? ""}
+        saving={fx.saving}
+        onClose={() => setWeekNoteUserId(null)}
+        onSave={(text) => {
+          if (weekNoteUserId) void fx.saveWeekNote(weekNoteUserId, text).then((ok) => ok && setWeekNoteUserId(null));
+        }}
+      />
       <CellEditorDialog
         open={!!editKey && !!editCell}
         title={editCell && editPerson ? `${editPerson.name} · ${dayHeader(editCell.date).name} ${dayHeader(editCell.date).date}` : ""}

@@ -80,7 +80,7 @@ export interface PeopleWidget {
   } | null;
 }
 
-export type TodayStatus = "PRESENT" | "LATE" | "NOT_ARRIVED" | "NOT_YET" | "REST" | "NO_SCHEDULE" | "UNLINKED";
+export type TodayStatus = "PRESENT" | "LATE" | "NOT_ARRIVED" | "NOT_YET" | "REST" | "NO_SCHEDULE" | "UNLINKED" | "VACATION" | "PERMISSION_PAID" | "PERMISSION_UNPAID" | "SICK";
 
 export interface AttendanceTodayRow {
   userId: string;

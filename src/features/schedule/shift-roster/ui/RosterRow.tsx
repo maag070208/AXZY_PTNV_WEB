@@ -29,11 +29,24 @@ interface Props {
   tones: Map<string, Tone>;
   byId: Map<string, Schedule>;
   onPaintPerson: (userId: string) => void;
+  /** Abre el editor de INCIDENCIAS de la semana (solo personas editables). */
+  onEditWeekNote?: (userId: string) => void;
 }
 
 /** Fila de una persona; memoizada por persona + valores de sus celdas. */
-function RosterRow({ person: p, vals, notes, editable, painting, tones, byId, onPaintPerson }: Props) {
+function RosterRow({ person: p, vals, notes, editable: canManage, painting, tones, byId, onPaintPerson, onEditWeekNote }: Props) {
   const { t } = useTranslation("schedules");
+  // Las personas fuera del alcance de quien consulta son de solo lectura.
+  const editable = canManage && p.editable;
+  const weekNoteLine = p.weekNote ? (
+    <span className="block text-[11px] italic text-amber-700" title={t("roster.weekNote")}>{p.weekNote}</span>
+  ) : null;
+  const weekNoteButton =
+    editable && onEditWeekNote ? (
+      <button type="button" onClick={() => onEditWeekNote(p.userId)} className="block text-[11px] font-semibold text-sky-700 hover:underline">
+        {p.weekNote ? t("roster.weekNoteEdit.button") : t("roster.weekNoteEdit.add")}
+      </button>
+    ) : null;
   return (
     <tr>
       <td className="sticky left-0 z-10 min-w-[120px] max-w-[150px] sm:min-w-[170px] sm:max-w-none border-b border-slate-100 bg-white px-3 py-1.5">
@@ -47,15 +60,17 @@ function RosterRow({ person: p, vals, notes, editable, painting, tones, byId, on
           >
             <span className="block font-semibold text-slate-800">{p.name}</span>
             {p.employeeNumber && <span className="block text-[12px] text-slate-500">#{p.employeeNumber}</span>}
-            {p.weekNote && <span className="block text-[11px] italic text-amber-700" title={t("roster.weekNote")}>{p.weekNote}</span>}
+            {weekNoteLine}
           </button>
         ) : (
           <>
             <span className="block font-semibold text-slate-800">{p.name}</span>
             {p.employeeNumber && <span className="block text-[12px] text-slate-500">#{p.employeeNumber}</span>}
-            {p.weekNote && <span className="block text-[11px] italic text-amber-700" title={t("roster.weekNote")}>{p.weekNote}</span>}
+            {weekNoteLine}
           </>
         )}
+        {weekNoteButton}
+        {!p.editable && canManage && <span className="block text-[10px] text-slate-400">{t("roster.readOnlyPerson")}</span>}
       </td>
       {p.cells.map((cell, i) => {
         const dirtyVal = vals[i];
@@ -85,6 +100,10 @@ function RosterRow({ person: p, vals, notes, editable, painting, tones, byId, on
             label = t("roster.baseOption");
             dashed = italic = true;
           }
+        } else if (value === "__UNAVAILABLE__") {
+          tone = STATE_TONES.UNAVAILABLE;
+          label = t("roster.states.UNAVAILABLE");
+          dashed = italic = true;
         } else if (value === REST_VALUE) {
           tone = REST_TONE;
           label = t("roster.rest");
@@ -147,6 +166,7 @@ export default memo(
     a.tones === b.tones &&
     a.byId === b.byId &&
     a.onPaintPerson === b.onPaintPerson &&
+    a.onEditWeekNote === b.onEditWeekNote &&
     sameVals(a.vals, b.vals) &&
     sameVals(a.notes, b.notes),
 );

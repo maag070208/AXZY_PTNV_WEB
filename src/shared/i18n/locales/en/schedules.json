@@ -386,9 +386,11 @@
     "states": {
       "REST": "Day off",
       "VACATION": "Vacation",
-      "PERMISSION": "Permission",
+      "PERMISSION_PAID": "Paid permission",
+      "PERMISSION_UNPAID": "Unpaid permission",
       "SICK": "Sick leave",
-      "ABSENT": "Absent"
+      "ABSENT": "Absent",
+      "UNAVAILABLE": "Unavailable"
     },
     "weekNote": "Week notes",
     "noDepartment": "No department",
@@ -434,7 +436,25 @@
         "SCHEDULE_AMBIGUOUS": "Several schedules match",
         "SCHEDULE_INACTIVE": "Inactive schedule",
         "ONE_SHIFT_PER_CELL": "One shift per cell: put rotations day by day"
-      }
-    }
+      },
+      "permissionAssumedPaid": "Taken as paid",
+      "warnings": "{{count}} cell(s) with a plain «PERMISO» were taken as paid; use PERMISO CON GOCE or PERMISO SIN GOCE.",
+      "skippedTitle": "Rows that were NOT saved",
+      "skippedHelp": "Fix these rows in the file and upload it again: what was already saved is not duplicated.",
+      "skippedColPerson": "Person",
+      "skippedColDay": "Day",
+      "skippedColReason": "Reason",
+      "wholeRow": "Whole row"
+    },
+    "weekNoteEdit": {
+      "title": "Week notes",
+      "placeholder": "E.g. 1 extra hour",
+      "button": "Notes",
+      "add": "+ Notes",
+      "save": "Save",
+      "error": "Could not save the note.",
+      "hint": "Informational note for this person's week."
+    },
+    "readOnlyPerson": "Other area: read only"
   }
 }

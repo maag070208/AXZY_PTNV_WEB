@@ -43,6 +43,7 @@ export const cellKey = (userId: string, date: string) => `${userId}|${date}`;
 
 /** Valor del select que representa lo ya guardado en la celda. */
 export const savedValue = (cell: RosterCell): string => {
+  if (cell.dayType === "UNAVAILABLE") return "__UNAVAILABLE__";
   if (cell.source !== "ROSTER") return "";
   if (cell.dayType && cell.dayType !== "SHIFT") return stateValue(cell.dayType);
   return cell.restDay ? REST_VALUE : (cell.scheduleId ?? "");
@@ -86,8 +87,10 @@ export const useShiftRoster = () => {
   const viewScope = usePermission("schedules.view");
   const manageScope = usePermission("schedules.manage");
   const ownDepartmentId = useCurrentDepartmentId();
-  /** Con alcance AREA solo existe su departamento (y no hay «Todos»). */
-  const restrictedToArea = viewScope === "AREA" || manageScope === "AREA";
+  /** Con view AREA solo existe su departamento (y no hay «Todos»). */
+  const restrictedToArea = viewScope === "AREA";
+  /** Con manage AREA (p. ej. MANAGER) abre en su departamento pero puede ver otras áreas. */
+  const opensInOwnArea = restrictedToArea || manageScope === "AREA";
   const departments = useMemo(
     () => ({
       ...departmentList,
@@ -102,15 +105,19 @@ export const useShiftRoster = () => {
   // Departamento inicial: AREA abre en el suyo; RH/ADMIN en el último elegido o el primero de la lista.
   useEffect(() => {
     if (departmentId !== null) return;
+    if (opensInOwnArea && ownDepartmentId) {
+      setDepartmentIdState(ownDepartmentId);
+      return;
+    }
     if (restrictedToArea) {
-      setDepartmentIdState(ownDepartmentId ?? "");
+      setDepartmentIdState("");
       return;
     }
     if (departmentList.loading) return;
     const saved = readSavedDepartment();
     const pick = departmentList.data.find((d) => d.id === saved) ?? departmentList.data[0];
     setDepartmentIdState(pick?.id ?? "");
-  }, [departmentId, restrictedToArea, ownDepartmentId, departmentList.loading, departmentList.data]);
+  }, [departmentId, restrictedToArea, opensInOwnArea, ownDepartmentId, departmentList.loading, departmentList.data]);
 
   const setDepartmentId = useCallback((id: string) => {
     setDepartmentIdState(id);
@@ -175,6 +182,9 @@ export const useShiftRoster = () => {
     return people.filter((p) => p.name.toLowerCase().includes(q) || (p.employeeNumber ?? "").toLowerCase().includes(q));
   }, [week, search]);
 
+  /** Personas editables por quien consulta (el resto es solo lectura). */
+  const editablePeople = useMemo(() => new Set((week?.people ?? []).filter((p) => p.editable).map((p) => p.userId)), [week]);
+
   /** Índice userId|fecha → celda, para pintar por coordenadas. */
   const cellIndex = useMemo(() => {
     const map = new Map<string, RosterCell>();
@@ -194,7 +204,7 @@ export const useShiftRoster = () => {
     let next: Record<string, string> | null = null;
     for (const key of keys) {
       const cell = cellIndex.get(key);
-      if (!cell) continue;
+      if (!cell || cell.dayType === "UNAVAILABLE" || !editablePeople.has(key.split("|")[0])) continue;
       const current = key in (next ?? prev) ? (next ?? prev)[key] : savedValue(cell);
       const target = value === savedValue(cell) ? null : value;
       if ((target ?? savedValue(cell)) === current) continue;
@@ -278,6 +288,23 @@ export const useShiftRoster = () => {
     }
   };
 
+  /** INCIDENCIAS de la semana de una persona (se guardan al momento; texto vacío la borra). */
+  const saveWeekNote = async (userId: string, text: string): Promise<boolean> => {
+    setSaving(true);
+    setError(null);
+    try {
+      await scheduleApi.rosterSaveWeekNotes([{ userId, weekDate: date, text }]);
+      setNotice(t("roster.saved", { count: 1 }));
+      reload();
+      return true;
+    } catch (e) {
+      setError(errorMessage(e, t("roster.weekNoteEdit.error")));
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
+
   /** Asigna en bloque (personas × días) SIN guardar: queda en los cambios pendientes como un solo paso de deshacer. */
   const stageBulk = (userIds: string[], days: string[], value: string) => {
     const keys: string[] = [];
@@ -335,6 +362,7 @@ export const useShiftRoster = () => {
     edits,
     noteEdits,
     setNote,
+    saveWeekNote,
     cellIndex,
     reload,
     search,

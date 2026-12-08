@@ -22,7 +22,14 @@ const STATUS_TONE: Record<TodayStatus, KpiTone> = {
   REST: "neutral",
   NO_SCHEDULE: "neutral",
   UNLINKED: "violet",
+  VACATION: "sky",
+  PERMISSION_PAID: "violet",
+  PERMISSION_UNPAID: "amber",
+  SICK: "rose",
 };
+
+/** Estados del rol que justifican el día: solo se muestran si alguien los tiene hoy. */
+const AWAY: TodayStatus[] = ["VACATION", "PERMISSION_PAID", "PERMISSION_UNPAID", "SICK"];
 
 const METRICS: TodayStatus[] = ["PRESENT", "LATE", "NOT_ARRIVED", "NOT_YET", "UNLINKED"];
 
@@ -69,6 +76,11 @@ export default function AttendanceTodayWidget() {
         return t("attendance.ownRest");
       case "UNLINKED":
         return t("attendance.ownUnlinked");
+      case "VACATION":
+      case "PERMISSION_PAID":
+      case "PERMISSION_UNPAID":
+      case "SICK":
+        return t(`attendance.status.${r.status}`);
       default:
         return t("attendance.noSchedule");
     }
@@ -107,6 +119,9 @@ export default function AttendanceTodayWidget() {
                 />
               ))}
               <Metric value={data.counts.onSite} label={t("attendance.onSite")} tone="sky" />
+              {AWAY.filter((s) => data.counts[s] > 0).map((s) => (
+                <Metric key={s} value={data.counts[s]} label={t(`attendance.status.${s}`)} tone={STATUS_TONE[s]} />
+              ))}
             </MetricGrid>
             <SectionLabel>{t("attendance.chartTitle")}</SectionLabel>
             <DonutChart

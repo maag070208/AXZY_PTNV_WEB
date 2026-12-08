@@ -48,14 +48,16 @@
     "REST": "Descanso",
     "REST_WORKED": "Descanso trabajado",
     "VACATION": "Vacaciones",
-    "PERMISSION": "Permiso",
+    "PERMISSION_PAID": "Permiso con goce",
+    "PERMISSION_UNPAID": "Permiso sin goce",
     "SICK": "Incapacidad",
     "NO_INFO": "Sin información",
     "FUTURE": "Por venir"
   },
   "statusShort": {
     "VACATION": "Vaca",
-    "PERMISSION": "Perm",
+    "PERMISSION_PAID": "P. c/goce",
+    "PERMISSION_UNPAID": "P. s/goce",
     "SICK": "Inc",
     "ABSENCE": "Falta",
     "REST": "Descanso",

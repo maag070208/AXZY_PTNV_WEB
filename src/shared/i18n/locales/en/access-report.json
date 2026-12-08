@@ -75,7 +75,11 @@
     "ABSENCE": "Absence",
     "REST": "Rest day",
     "PENDING": "Pending",
-    "NO_INFO": "No schedule"
+    "NO_INFO": "No schedule",
+    "VACATION": "Vacation",
+    "PERMISSION_PAID": "Paid permission",
+    "PERMISSION_UNPAID": "Unpaid permission",
+    "SICK": "Sick leave"
   },
   "legend": {
     "neutral": "Pending / rest day"

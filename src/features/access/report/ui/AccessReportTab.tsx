@@ -53,6 +53,10 @@ const DAY_STYLE: Record<AttendanceDayStatus, string> = {
   REST: "bg-slate-200 text-slate-600",
   PENDING: "border border-slate-300 bg-white text-slate-500",
   NO_INFO: "bg-slate-100 text-slate-400",
+  VACATION: "bg-sky-200 text-sky-900",
+  PERMISSION_PAID: "bg-violet-200 text-violet-900",
+  PERMISSION_UNPAID: "bg-amber-200 text-amber-900",
+  SICK: "bg-orange-200 text-orange-900",
 };
 
 /** Anillo del día de hoy. */

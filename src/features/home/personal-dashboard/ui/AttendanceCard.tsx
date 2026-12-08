@@ -49,6 +49,18 @@ export default function AttendanceCard({ attendance }: { attendance: AttendanceT
     { key: "NOT_YET", label: t("attendance.status.NOT_YET"), value: notYet, color: "#9aa3b2", tint: "#eef0f4", match: (r) => r.status === "NOT_YET", to: "/schedules/payroll" },
     { key: "ON_SITE", label: t("attendance.onSite"), value: onSite, color: "var(--color-violet-500)", match: (r) => r.onSite, to: "/access" },
     { key: "UNLINKED", label: t("attendance.status.UNLINKED"), value: unlinked, color: ORANGE, tint: "#fef1e3", match: (r) => r.status === "UNLINKED", to: "/hr/time-clock/employees" },
+    // Justificados por el rol (vacaciones, permisos, incapacidad): solo si alguien los tiene hoy.
+    ...(["VACATION", "PERMISSION_PAID", "PERMISSION_UNPAID", "SICK"] as const)
+      .map((s) => ({
+        key: s,
+        label: t(`attendance.status.${s}`),
+        value: (attendance?.rows ?? []).filter((r) => r.status === s).length,
+        color: "#64748b",
+        tint: "#eef2f7",
+        match: (r: AttendanceTodayRow) => r.status === s,
+        to: "/schedules/payroll",
+      }))
+      .filter((c) => c.value > 0),
   ];
   const selected = chips.find((c) => c.key === selectedKey) ?? null;
   const listRows = selected ? (attendance?.rows ?? []).filter(selected.match) : [];

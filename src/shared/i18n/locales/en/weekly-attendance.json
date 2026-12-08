@@ -48,14 +48,16 @@
     "REST": "Day off",
     "REST_WORKED": "Day off worked",
     "VACATION": "Vacation",
-    "PERMISSION": "Permission",
+    "PERMISSION_PAID": "Paid permission",
+    "PERMISSION_UNPAID": "Unpaid permission",
     "SICK": "Sick leave",
     "NO_INFO": "No information",
     "FUTURE": "Upcoming"
   },
   "statusShort": {
     "VACATION": "Vac",
-    "PERMISSION": "Perm",
+    "PERMISSION_PAID": "Paid perm.",
+    "PERMISSION_UNPAID": "Unpaid perm.",
     "SICK": "Sick",
     "ABSENCE": "Absence",
     "REST": "Day off",

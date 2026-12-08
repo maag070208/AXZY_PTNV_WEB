@@ -14,6 +14,8 @@ const dayLabel = (iso: string) => {
   return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${date}`;
 };
 
+const ROW_CODES: Record<string, true> = { EMPLOYEE_NUMBER_MISSING: true, EMPLOYEE_NOT_FOUND: true, OUT_OF_SCOPE: true, DUPLICATE_EMPLOYEE: true };
+
 interface Props {
   open: boolean;
   onClose: () => void;
@@ -37,6 +39,9 @@ export default function RosterImportDialog({ open, onClose, fx, departmentId }: 
     c.error
       ? `${t(`roster.import.cellErrors.${c.error.code}` as never)}${c.error.candidates?.length ? ` (${c.error.candidates.join(", ")})` : ""}`
       : null;
+
+  const problemText = (code: string) =>
+    code in ROW_CODES ? t(`roster.import.rowErrors.${code}` as never) : t(`roster.import.cellErrors.${code}` as never);
 
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
@@ -144,6 +149,7 @@ export default function RosterImportDialog({ open, onClose, fx, departmentId }: 
             </div>
             {closed && <ITAlert variant="warning">{t("roster.closedNotice")}</ITAlert>}
             {summary.errorRows > 0 && <ITAlert variant="warning">{t("roster.import.errorsSkipped", { count: summary.errorRows })}</ITAlert>}
+            {summary.warningCells > 0 && <ITAlert variant="info">{t("roster.import.warnings", { count: summary.warningCells })}</ITAlert>}
 
             <div className="max-h-[55vh] overflow-auto rounded-[10px] border border-slate-200 bg-white">
               <table className="w-full min-w-[760px] border-separate border-spacing-0 text-[12px]">
@@ -191,6 +197,7 @@ export default function RosterImportDialog({ open, onClose, fx, departmentId }: 
                                   )}
                                   <span className="block font-semibold text-slate-800">{stateText(c.after)}</span>
                                   {c.unchanged && <span className="block text-[10px] text-slate-400">{t("roster.import.same")}</span>}
+                                  {c.warning && <span className="block text-[10px] font-semibold text-amber-700">{t("roster.import.permissionAssumedPaid")}</span>}
                                 </>
                               )}
                             </td>
@@ -210,7 +217,43 @@ export default function RosterImportDialog({ open, onClose, fx, departmentId }: 
             <ITAlert variant="success">
               {t("roster.import.done", { cells: fx.result.cellsWritten, rows: fx.result.rowsApplied })}
             </ITAlert>
-            {fx.result.rowsSkipped > 0 && <ITAlert variant="warning">{t("roster.import.errorsSkipped", { count: fx.result.rowsSkipped })}</ITAlert>}
+            {fx.result.skipped.length > 0 && (
+              <div className="rounded-xl border-2 border-red-300 bg-red-50 p-3" role="alert">
+                <ITText className="block text-[14px] font-bold text-red-800">
+                  {t("roster.import.skippedTitle")} ({fx.result.skipped.length})
+                </ITText>
+                <ITText className="mb-2 block text-[12px] text-red-700">{t("roster.import.skippedHelp")}</ITText>
+                <div className="max-h-[40vh] overflow-auto rounded-lg border border-red-200 bg-white">
+                  <table className="w-full text-[12px]">
+                    <thead>
+                      <tr className="bg-red-100 text-left text-red-900">
+                        <th className="px-3 py-1.5">{t("roster.import.skippedColPerson")}</th>
+                        <th className="px-3 py-1.5">{t("roster.import.skippedColDay")}</th>
+                        <th className="px-3 py-1.5">{t("roster.import.skippedColReason")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {fx.result.skipped.flatMap((row) =>
+                        row.problems.map((p, i) => (
+                          <tr key={`${row.row}-${i}`} className="border-t border-red-100 align-top">
+                            <td className="px-3 py-1.5">
+                              <span className="font-semibold text-slate-800">{row.name || "—"}</span>
+                              <span className="block text-[11px] text-slate-500">#{row.employeeNumber || "?"} · {t("roster.import.row", { row: row.row })}</span>
+                            </td>
+                            <td className="px-3 py-1.5 whitespace-nowrap">{p.date ? dayLabel(p.date) : t("roster.import.wholeRow")}</td>
+                            <td className="px-3 py-1.5 text-red-800">
+                              {problemText(p.code)}
+                              {p.raw && p.date ? <span className="block text-[11px] text-slate-500">«{p.raw}»</span> : null}
+                              {p.candidates?.length ? <span className="block text-[11px] text-slate-500">{p.candidates.join(", ")}</span> : null}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
             <ITFlex justify="end">
               <ITButton variant="filled" color="primary" size="sm" onClick={close}>
                 <ITText as="span" className="text-[12px] font-bold !text-white">{t("roster.import.close")}</ITText>

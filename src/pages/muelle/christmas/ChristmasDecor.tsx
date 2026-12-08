@@ -72,18 +72,29 @@ export function HollyIcon() {
   );
 }
 
-/** "Nieve" acumulada sobre el borde superior de una tarjeta (el padre debe ser `relative`). */
+/** Contorno de nieve: lomitas irregulares arriba y dos gotas colgando abajo. */
+const SNOW_PATH =
+  "M0 10C0 4 6 2 14 3C40 0 70 4 100 2C140 0 180 4 220 2C250 1 280 1 292 3C298 4 300 7 300 10" +
+  "C300 12 296 12 290 12C270 12 262 13 258 15C255 17 251 17 250 14C248 12 236 12 200 12" +
+  "C160 12 120 13 96 12C88 12 86 13 85 17C84 20 80 20 79 16C78 13 74 12 60 12C40 12 20 12 10 12C4 12 0 12 0 10Z";
+
+/**
+ * "Nieve" acumulada sobre el borde superior de una tarjeta (el padre debe ser
+ * `relative`). `inset`: se asoma un poco por encima del borde (tarjetas sobre
+ * fondo oscuro); sin `inset` queda pegada al borde interior (paneles).
+ */
 export function SnowCap({ inset = true }: { inset?: boolean }) {
-  return inset ? (
-    <span
+  return (
+    <svg
       aria-hidden
-      className="pointer-events-none absolute -top-[5px] left-2.5 right-2.5 h-2.5 rounded-[10px] bg-white shadow-[0_2px_4px_rgba(0,0,0,0.08)]"
-    />
-  ) : (
-    <span
-      aria-hidden
-      className="pointer-events-none absolute left-0 right-0 top-0 h-1.5 rounded-b-[10px] bg-white"
-    />
+      viewBox="0 0 300 20"
+      preserveAspectRatio="none"
+      className={`pointer-events-none absolute h-[14px] drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.12)] ${
+        inset ? "-top-[6px] left-1.5 right-1.5 w-[calc(100%-12px)]" : "left-0 right-0 top-0 w-full"
+      }`}
+    >
+      <path d={SNOW_PATH} fill="#ffffff" />
+    </svg>
   );
 }
 

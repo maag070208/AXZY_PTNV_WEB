@@ -16,7 +16,11 @@
       "NOT_YET": "Aún no es su hora",
       "REST": "Descanso",
       "NO_SCHEDULE": "Sin horario",
-      "UNLINKED": "Sin vínculo al reloj"
+      "UNLINKED": "Sin vínculo al reloj",
+      "VACATION": "Vacaciones",
+      "PERMISSION_PAID": "Permiso con goce",
+      "PERMISSION_UNPAID": "Permiso sin goce",
+      "SICK": "Incapacidad"
     },
     "onSite": "En sitio",
     "people": "Personas",

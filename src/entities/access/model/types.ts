@@ -189,7 +189,17 @@ export interface AccessReportPdfMeta {
  * `ATTENDED` asistió · `LATE` con retardo · `ABSENCE` falta · `REST` descanso ·
  * `PENDING` futuro o de hoy antes de su entrada · `NO_INFO` sin horario ni registros.
  */
-export type AttendanceDayStatus = "ATTENDED" | "LATE" | "ABSENCE" | "REST" | "PENDING" | "NO_INFO";
+export type AttendanceDayStatus =
+  | "ATTENDED"
+  | "LATE"
+  | "ABSENCE"
+  | "REST"
+  | "PENDING"
+  | "NO_INFO"
+  | "VACATION"
+  | "PERMISSION_PAID"
+  | "PERMISSION_UNPAID"
+  | "SICK";
 
 export interface PeopleAttendanceDay {
   date: string;

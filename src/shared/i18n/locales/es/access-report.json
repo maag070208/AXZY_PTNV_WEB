@@ -75,7 +75,11 @@
     "ABSENCE": "Falta",
     "REST": "Descanso",
     "PENDING": "Pendiente",
-    "NO_INFO": "Sin horario"
+    "NO_INFO": "Sin horario",
+    "VACATION": "Vacaciones",
+    "PERMISSION_PAID": "Permiso con goce",
+    "PERMISSION_UNPAID": "Permiso sin goce",
+    "SICK": "Incapacidad"
   },
   "legend": {
     "neutral": "Pendiente / descanso"

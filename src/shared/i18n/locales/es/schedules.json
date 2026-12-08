@@ -386,9 +386,11 @@
     "states": {
       "REST": "Descanso",
       "VACATION": "Vacaciones",
-      "PERMISSION": "Permiso",
+      "PERMISSION_PAID": "Permiso con goce",
+      "PERMISSION_UNPAID": "Permiso sin goce",
       "SICK": "Incapacidad",
-      "ABSENT": "Falta"
+      "ABSENT": "Falta",
+      "UNAVAILABLE": "No disponible"
     },
     "weekNote": "Incidencias de la semana",
     "noDepartment": "Sin departamento",
@@ -434,7 +436,25 @@
         "SCHEDULE_AMBIGUOUS": "Varios horarios coinciden",
         "SCHEDULE_INACTIVE": "Horario inactivo",
         "ONE_SHIFT_PER_CELL": "Un turno por celda: la rotación se pone día por día"
-      }
-    }
+      },
+      "permissionAssumedPaid": "Se tomó como con goce",
+      "warnings": "{{count}} celda(s) con «PERMISO» a secas se tomaron como con goce; usa PERMISO CON GOCE o PERMISO SIN GOCE.",
+      "skippedTitle": "Filas que NO se guardaron",
+      "skippedHelp": "Corrige estas filas en el archivo y vuelve a subirlo: lo ya guardado no se duplica.",
+      "skippedColPerson": "Persona",
+      "skippedColDay": "Día",
+      "skippedColReason": "Motivo",
+      "wholeRow": "Toda la fila"
+    },
+    "weekNoteEdit": {
+      "title": "Incidencias de la semana",
+      "placeholder": "Ej. 1 hora extra",
+      "button": "Incidencias",
+      "add": "+ Incidencias",
+      "save": "Guardar",
+      "error": "No se pudo guardar la nota.",
+      "hint": "Nota informativa de la semana de esta persona."
+    },
+    "readOnlyPerson": "Otra área: solo lectura"
   }
 }
