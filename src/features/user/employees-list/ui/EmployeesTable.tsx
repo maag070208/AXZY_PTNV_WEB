@@ -66,9 +66,9 @@ export default function EmployeesTable({
     d.subareas.map((s) => ({ id: s.id, name: `${d.name} · ${s.name}` }))
   );
 
-  // Roles que admite el API para el personal (los marcados `staff` en /roles).
+  // El personal incluye a ADMIN/RH con número de empleado: se filtra por cualquier rol activo.
   const staffRoleOptions = useRolesCatalog()
-    .filter((role) => role.active && role.staff)
+    .filter((role) => role.active)
     .map((role) => ({ id: role.key, name: role.name }));
 
   const columns: Column<PersonalProfile>[] = [
