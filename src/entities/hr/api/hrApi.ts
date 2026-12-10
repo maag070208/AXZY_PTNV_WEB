@@ -12,7 +12,6 @@ import type {
   DocumentType,
   DocumentTypeScopeInput,
   Gender,
-  BloodType,
   DisciplinaryReport,
   DisciplinaryReportCreateInput,
 } from "../model/types";
@@ -79,15 +78,6 @@ export const personalApi = {
     api.patch<Gender>(`/hr/catalogs/genders/${id}`, data),
   deleteGender: (id: string) =>
     api.delete<{ soft: boolean; data: Gender }>(`/hr/catalogs/genders/${id}`),
-
-  bloodTypes: (includeInactive?: boolean) =>
-    api.get<BloodType[]>(`/hr/catalogs/blood-types${includeInactive ? "?includeInactive=true" : ""}`),
-  createBloodType: (name: string) =>
-    api.post<BloodType>(`/hr/catalogs/blood-types`, { name }),
-  updateBloodType: (id: string, data: { name?: string; active?: boolean }) =>
-    api.patch<BloodType>(`/hr/catalogs/blood-types/${id}`, data),
-  deleteBloodType: (id: string) =>
-    api.delete<{ soft: boolean; data: BloodType }>(`/hr/catalogs/blood-types/${id}`),
 
   disciplinaryReports: (params: ITDataTableFetchParamsPost) =>
     tableRequest<DisciplinaryReport>(`/hr/disciplinary-reports/query`, params),

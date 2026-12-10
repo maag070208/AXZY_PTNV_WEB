@@ -429,7 +429,7 @@ export const HELP_SCREENS: HelpScreen[] = [
     screenId: "catalogs",
     title: "Catálogos",
     route: "/catalogs",
-    explain: "Los catálogos que alimentan toda la app: departamentos, subáreas, tipos de dispositivo, documentos, géneros, tipos de sangre y categorías de ticket.",
+    explain: "Los catálogos que alimentan toda la app: departamentos, subáreas, tipos de dispositivo, documentos, géneros y categorías de ticket.",
     match: (p) => p.startsWith("/catalogs"),
     actions: [
       { label: "¿Qué catalogo edito para…?", answer: "Departamento y subárea están en Organización; los documentos obligatorios y los datos personales, en Personal; las categorías de ticket, en Tickets." },

@@ -98,7 +98,6 @@ export default function EmployeeInfoCards({ profile }: Props) {
       { label: f.nss, value: profile.nss },
     ] },
     { icon: <LuHeartPulse size={16} />, tone: "danger" as const, title: tt("detail.medicalTitle"), items: [
-      { label: f.bloodType, value: profile.bloodType?.name },
       { label: f.condition, value: profile.medicalConditions },
       { label: f.allergies, value: profile.allergies, wide: true },
     ] },

@@ -72,7 +72,6 @@ const formFromProfile = (p: PersonalProfile): FormState => ({
   maternalSurname: p.maternalSurname ?? "",
   email: p.email ?? "",
   genderId: p.gender?.id ?? "",
-  bloodTypeId: p.bloodType?.id ?? "",
   medicalConditions: p.medicalConditions ?? "",
   allergies: p.allergies ?? "",
   birthDate: p.birthDate ?? "",
@@ -342,15 +341,6 @@ export default function EmployeeProfileEditPage() {
                 label={tt("detail.fields.birthDate")}
                 value={dateStrToLocal(form.birthDate)}
                 onChange={dateField("birthDate")}
-              />
-            </Cell>
-            <Cell>
-              <ITSelect
-                name="bloodTypeId"
-                label={tt("detail.fields.bloodType")}
-                value={form.bloodTypeId ?? ""}
-                onChange={(e) => setForm((f) => ({ ...f, bloodTypeId: e.target.value }))}
-                options={[{ value: "", label: "—" }, ...detail.bloodTypes.map((b) => ({ value: b.id, label: b.name }))]}
               />
             </Cell>
           </Row>

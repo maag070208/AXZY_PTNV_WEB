@@ -18,7 +18,6 @@ import type {
   EmployeeDiscount,
   DiscountType,
   Gender,
-  BloodType,
 } from "@entities/hr";
 import {
   validateCurp,
@@ -55,7 +54,6 @@ const formFromProfile = (p: PersonalProfile): FormState => ({
   maternalSurname: p.maternalSurname ?? "",
   email: p.email ?? "",
   genderId: p.gender?.id ?? "",
-  bloodTypeId: p.bloodType?.id ?? "",
   medicalConditions: p.medicalConditions ?? "",
   allergies: p.allergies ?? "",
   birthDate: p.birthDate ?? "",
@@ -81,7 +79,6 @@ interface Props {
   onClose: () => void;
   profile: PersonalProfile | null;
   genders: Gender[];
-  bloodTypes: BloodType[];
   saving: boolean;
   onSave: (data: PersonalProfileUpdateInput, discounts: EmployeeDiscount[]) => Promise<boolean>;
 }
@@ -91,7 +88,6 @@ export default function EmployeeProfileEditDialog({
   onClose,
   profile,
   genders,
-  bloodTypes,
   saving,
   onSave,
 }: Props) {
@@ -276,15 +272,6 @@ export default function EmployeeProfileEditDialog({
 
   const medicalTab = (
     <ITFlex direction="column" gap={4} className="pt-4">
-      <div className="max-w-xs">
-        <ITSelect
-          name="bloodTypeId"
-          label={tt("detail.fields.bloodType")}
-          value={form.bloodTypeId ?? ""}
-          onChange={(e) => setForm((f) => ({ ...f, bloodTypeId: e.target.value }))}
-          options={[{ value: "", label: "—" }, ...bloodTypes.map((b) => ({ value: b.id, label: b.name }))]}
-        />
-      </div>
       <ITTextarea
         name="medicalConditions"
         label={tt("detail.fields.condition")}

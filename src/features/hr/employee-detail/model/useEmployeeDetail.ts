@@ -8,7 +8,6 @@ import type {
   EmployeeDocument,
   DocumentType,
   Gender,
-  BloodType,
 } from "@entities/hr";
 import { usersApi, useCan } from "@entities/user";
 import { describeClockSync, timeClockApi } from "@entities/time-clock";
@@ -35,7 +34,6 @@ export const useEmployeeDetail = (id: string | undefined) => {
   const [documents, setDocuments] = useState<EmployeeDocument[]>([]);
   const [documentTypes, setDocumentTypes] = useState<DocumentType[]>([]);
   const [genders, setGenders] = useState<Gender[]>([]);
-  const [bloodTypes, setBloodTypes] = useState<BloodType[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -52,18 +50,16 @@ export const useEmployeeDetail = (id: string | undefined) => {
     if (!id) return;
     setLoading(true);
     try {
-      const [p, docs, types, genders, bloods] = await Promise.all([
+      const [p, docs, types, genders] = await Promise.all([
         personalApi.get(id),
         personalApi.documents(id),
         personalApi.employeeDocumentTypes(id),
         personalApi.genders(),
-        personalApi.bloodTypes(),
       ]);
       setProfile(p);
       setDocuments(docs);
       setDocumentTypes(types);
       setGenders(genders);
-      setBloodTypes(bloods);
     } catch (e: any) {
       setError(e.message ?? i18n.t("employees:detail.loadError"));
     } finally {
@@ -174,7 +170,6 @@ export const useEmployeeDetail = (id: string | undefined) => {
     documents,
     documentTypes,
     genders,
-    bloodTypes,
     loading,
     saving,
     error,

@@ -16,12 +16,6 @@ export interface PersonalStats {
   roles: Record<PersonalRole, number>;
 }
 
-export interface BloodType {
-  id: string;
-  name: string;
-  active: boolean;
-}
-
 export interface DocumentType {
   id: string;
   name: string;
@@ -87,7 +81,6 @@ export interface PersonalProfile {
   photoUrl?: string | null;
 
   gender?: Gender | null;
-  bloodType?: BloodType | null;
   medicalConditions?: string | null;
   allergies?: string | null;
 
@@ -148,7 +141,6 @@ export interface PersonalProfileUpdateInput {
   email?: string | null;
 
   genderId?: string | null;
-  bloodTypeId?: string | null;
   medicalConditions?: string | null;
   allergies?: string | null;
 

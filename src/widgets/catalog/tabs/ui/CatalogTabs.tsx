@@ -2,7 +2,6 @@ import { useState } from "react";
 import { ITButton, ITCard, ITFlex, ITGrid, ITStack, ITText } from "@axzydev/axzy_ui_system";
 import {
   FaBuilding,
-  FaTint,
   FaFileAlt,
   FaMicrochip,
   FaNetworkWired,
@@ -18,7 +17,6 @@ import {
   DeviceTypesTab,
   DocumentTypesTab,
   GendersTab,
-  BloodTypesTab,
   TicketCategoriesTab,
 } from "@features/catalog";
 import { SysConfigTab } from "@features/sys-config";
@@ -34,7 +32,6 @@ export default function CatalogTabs() {
     { id: "deviceTypes", label: t("tabs.deviceTypes"), icon: <FaMicrochip size={12} />, canCreate: true, content: <DeviceTypesTab openCreateSignal={createSignal} /> },
     { id: "documentTypes", label: t("tabs.documentTypes"), icon: <FaFileAlt size={12} />, canCreate: true, content: <DocumentTypesTab openCreateSignal={createSignal} /> },
     { id: "genders", label: t("tabs.genders"), icon: <FaVenusMars size={12} />, canCreate: true, content: <GendersTab openCreateSignal={createSignal} /> },
-    { id: "bloodTypes", label: t("tabs.bloodTypes"), icon: <FaTint size={12} />, canCreate: true, content: <BloodTypesTab openCreateSignal={createSignal} /> },
     { id: "ticketCategories", label: t("tabs.categoriesTicket"), icon: <FaTags size={12} />, canCreate: true, content: <TicketCategoriesTab openCreateSignal={createSignal} /> },
     { id: "notifications", label: t("tabs.notifications"), icon: <FaEnvelope size={12} />, canCreate: false, content: <SysConfigTab /> },
   ];
@@ -42,7 +39,7 @@ export default function CatalogTabs() {
   const groups = [
     { id: "organization", label: t("groups.organization"), ids: ["departments", "subareas"] },
     { id: "inventory", label: t("groups.inventory"), ids: ["deviceTypes"] },
-    { id: "employees", label: t("groups.personal"), ids: ["documentTypes", "genders", "bloodTypes"] },
+    { id: "employees", label: t("groups.personal"), ids: ["documentTypes", "genders"] },
     { id: "tickets", label: t("groups.tickets"), ids: ["ticketCategories"] },
     { id: "system", label: t("groups.system"), ids: ["notifications"] },
   ];
