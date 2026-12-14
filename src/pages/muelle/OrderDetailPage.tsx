@@ -5,6 +5,7 @@ import {
   ITDialog,
   ITFlex,
   ITGrid,
+  ITInput,
   ITText,
   ITTextarea,
   ITToast,
@@ -27,6 +28,7 @@ import { PanelCard } from "@shared/ui/panel-card";
 import { StickyActions } from "@shared/ui/sticky-actions";
 import { useGoBack } from "@shared/lib/useGoBack";
 import { dyn } from "@shared/i18n/dyn";
+import { PurchaseQuotesPanel } from "./PurchaseQuotesPanel";
 import {
   MUELLE_PAGE_CLASS,
   MuellePriorityBadge,
@@ -62,6 +64,8 @@ export default function OrderDetailPage() {
   const [dialog, setDialog] = useState<DialogKind>(null);
   const [confirm, setConfirm] = useState<ConfirmKind>(null);
   const [comment, setComment] = useState("");
+  /** v3: Nº de OC que captura Compras al comprar. */
+  const [purchaseOrderNumber, setPurchaseOrderNumber] = useState("");
   const [busy, setBusy] = useState(false);
   const [viewing, setViewing] = useState<ViewerFile | null>(null);
 
@@ -98,7 +102,8 @@ export default function OrderDetailPage() {
 
   const approve = () => run(() => muelleApi.approveOrder(id, comment.trim() || undefined), t("orders.detail.signed"));
   const reject = () => run(() => muelleApi.rejectOrder(id, comment.trim()), t("orders.detail.rejected"));
-  const fulfill = () => run(() => muelleApi.fulfillOrder(id), t("orders.detail.fulfilled"));
+  const fulfill = () =>
+    run(() => muelleApi.fulfillOrder(id, purchaseOrderNumber.trim(), comment.trim() || undefined), t("orders.detail.fulfilled"));
   const cancel = () => run(() => muelleApi.cancelOrder(id), t("orders.detail.cancelled"));
 
   if (!order) {
@@ -181,6 +186,16 @@ export default function OrderDetailPage() {
               disabled={busy}
             />
           )}
+          {order.canConfirmReceipt && (
+            <ITButton
+              variant="filled"
+              color="primary"
+              icon={<FaCheck size={11} />}
+              label={t("orders.detail.confirmReceipt")}
+              onClick={() => void run(() => muelleApi.confirmReceipt(id), t("orders.detail.receiptDone"))}
+              disabled={busy}
+            />
+          )}
           {order.canCancel && (
             <ITButton
               variant="outlined"
@@ -198,6 +213,8 @@ export default function OrderDetailPage() {
             {error}
           </ITAlert>
         )}
+
+        <PurchaseQuotesPanel order={order} onChange={setOrder} />
 
         <PanelCard>
           <ITFlex justify="between" align="start" gap={3} wrap="wrap" className="mb-3">
@@ -434,9 +451,20 @@ export default function OrderDetailPage() {
         onConfirm={() => void (confirm === "fulfill" ? fulfill() : cancel())}
         title={confirm === "fulfill" ? t("orders.detail.fulfill") : t("orders.detail.cancelTitle")}
         message={
-          confirm === "fulfill"
-            ? t("orders.detail.confirmFulfill", { folio: order.folio })
-            : t("orders.detail.cancelHint")
+          confirm === "fulfill" ? (
+            <ITFlex direction="column" gap={2}>
+              <span>{t("orders.detail.confirmFulfill", { folio: order.folio })}</span>
+              <ITInput
+                name="purchaseOrderNumber"
+                label="Nº de orden de compra"
+                value={purchaseOrderNumber}
+                onChange={(event) => setPurchaseOrderNumber(event.target.value)}
+                placeholder="OC-2026-0007"
+              />
+            </ITFlex>
+          ) : (
+            t("orders.detail.cancelHint")
+          )
         }
         confirmLabel={
           confirm === "fulfill" ? t("orders.detail.fulfill") : t("orders.detail.cancel")

@@ -13,7 +13,7 @@ import { ProfileAvatar } from "@shared/ui/profile-avatar";
 import { dyn } from "@shared/i18n/dyn";
 import { MUELLE_PAGE_CLASS, MuelleSearchBox, errorMessage, money } from "./shared";
 
-type Flag = "isHead" | "isManager" | "isPurchasing" | "isDirection" | "isAdmin";
+type Flag = "isHead" | "isManager" | "isPurchasing" | "isDirection" | "isAdmin" | "isFeedbackReviewer";
 type Tab = "people" | "areas";
 
 /** Roles de Muelle en el orden de la ruta de firmas, cada uno con su color. */
@@ -22,10 +22,11 @@ const ROLES: { flag: Flag; key: string; on: string; dot: string }[] = [
   { flag: "isManager", key: "manager", on: "bg-[#3b5bdb]! text-white! border-[#3b5bdb]!", dot: "bg-[#3b5bdb]" },
   { flag: "isPurchasing", key: "purchasing", on: "bg-[#c77d16]! text-white! border-[#c77d16]!", dot: "bg-[#c77d16]" },
   { flag: "isDirection", key: "direction", on: "bg-[#7048a8]! text-white! border-[#7048a8]!", dot: "bg-[#7048a8]" },
+  { flag: "isFeedbackReviewer", key: "feedback", on: "bg-[#0f766e]! text-white! border-[#0f766e]!", dot: "bg-[#0f766e]" },
   { flag: "isAdmin", key: "admin", on: "bg-[#152b4a]! text-white! border-[#152b4a]!", dot: "bg-[#152b4a]" },
 ];
 
-const ROW_GRID = "grid grid-cols-[minmax(220px,1.6fr)_minmax(120px,1fr)_repeat(5,92px)] items-center gap-2";
+const ROW_GRID = "grid grid-cols-[minmax(220px,1.6fr)_minmax(120px,1fr)_repeat(6,92px)] items-center gap-2";
 
 const hasAnyRole = (person: MuelleAdminPerson) => ROLES.some((role) => person[role.flag]);
 

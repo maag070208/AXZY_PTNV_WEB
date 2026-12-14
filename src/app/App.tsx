@@ -36,6 +36,13 @@ import {
   MuelleQuotationsPage,
   MuelleQuotationNewPage,
   MuelleQuotationDetailPage,
+  MuelleSuppliersPage,
+  MuelleCalendarPage,
+  MuelleSurveysPage,
+  MuelleSurveyDetailPage,
+  MuelleFeedbackPage,
+  MuelleFeedbackInboxPage,
+  MuelleDirectoryPage,
 } from "@pages/muelle";
 import DashboardPage from "@pages/inventory/DashboardPage";
 import InventoryMismatchesPage from "@pages/inventory/InventoryMismatchesPage";
@@ -182,6 +189,13 @@ export default function App() {
         <Route path="/muelle/quotations/:id" element={<MuelleQuotationDetailPage />} />
         <Route path="/muelle/manuals" element={<MuelleManualsPage />} />
         <Route path="/muelle/admin" element={<MuelleAdminPage />} />
+        <Route path="/muelle/suppliers" element={<MuelleSuppliersPage />} />
+        <Route path="/muelle/directory" element={<MuelleDirectoryPage />} />
+        <Route path="/muelle/calendar" element={<MuelleCalendarPage />} />
+        <Route path="/muelle/surveys" element={<MuelleSurveysPage />} />
+        <Route path="/muelle/surveys/:id" element={<MuelleSurveyDetailPage />} />
+        <Route path="/muelle/feedback" element={<MuelleFeedbackPage />} />
+        <Route path="/muelle/feedback/inbox" element={<MuelleFeedbackInboxPage />} />
         <Route path="/dashboard" element={<HomePage />} />
 
         <Route

@@ -111,10 +111,21 @@ export const muelleApi = {
     api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/approve`, { comment }),
   rejectOrder: (id: string, comment: string) =>
     api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/reject`, { comment }),
-  fulfillOrder: (id: string, comment?: string) =>
-    api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/fulfill`, { comment }),
+  fulfillOrder: (id: string, purchaseOrderNumber: string, comment?: string) =>
+    api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/fulfill`, { purchaseOrderNumber, comment }),
   cancelOrder: (id: string, comment?: string) =>
     api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/cancel`, { comment }),
+  // v3: cotizaciones dentro de la requisición (Compras) y recepción (área).
+  addPurchaseQuote: (
+    id: string,
+    input: { supplierName: string; totalPrice: number; deliveryDays?: number | null; notes?: string }
+  ) => api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/quotes`, input),
+  choosePurchaseQuote: (id: string, quoteId: string) =>
+    api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/quotes/${quoteId}/choose`, {}),
+  removePurchaseQuote: (id: string, quoteId: string) =>
+    api.delete<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/quotes/${quoteId}`),
+  confirmReceipt: (id: string, comment?: string) =>
+    api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/receipt`, { comment }),
   attachmentFile: (orderId: string, attachmentId: string) =>
     getBlob(`/muelle/purchase-orders/${orderId}/attachments/${attachmentId}`),
 
@@ -146,6 +157,7 @@ export const muelleApi = {
       isPurchasing: boolean;
       isDirection: boolean;
       isAdmin: boolean;
+      isFeedbackReviewer: boolean;
     }>
   ) => api.patch<MuelleAdminPerson>(`/muelle/admin/people/${userId}`, input),
   adminDepartments: () => api.get<MuelleDepartment[]>("/muelle/admin/departments"),

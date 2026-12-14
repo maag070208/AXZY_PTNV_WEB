@@ -1,0 +1,50 @@
+import { api } from "@shared/api/client";
+import type {
+  MuelleCalendarEvent,
+  MuelleCalendarEventInput,
+  MuelleFeedback,
+  MuelleFeedbackKind,
+  MuelleDirectoryRow,
+  MuelleHomeExtras,
+  MuelleSupplier,
+  MuelleSupplierInput,
+  MuelleSurveyCreateInput,
+  MuelleSurveyDetail,
+  MuelleSurveyResults,
+  MuelleSurveyRow,
+} from "../model/types-v3";
+
+export const muelleV3Api = {
+  suppliers: (q?: string, all = false) =>
+    api.get<MuelleSupplier[]>("/muelle/suppliers", { params: { q, all: all ? "1" : undefined } }),
+  createSupplier: (input: MuelleSupplierInput) => api.post<MuelleSupplier>("/muelle/suppliers", input),
+  updateSupplier: (id: string, input: Partial<MuelleSupplierInput>) =>
+    api.put<MuelleSupplier>(`/muelle/suppliers/${id}`, input),
+
+  events: (from: string, to: string) =>
+    api.get<MuelleCalendarEvent[]>("/muelle/calendar-events", { params: { from, to } }),
+  createEvent: (input: MuelleCalendarEventInput) => api.post<MuelleCalendarEvent>("/muelle/calendar-events", input),
+  updateEvent: (id: string, input: MuelleCalendarEventInput) =>
+    api.put<MuelleCalendarEvent>(`/muelle/calendar-events/${id}`, input),
+  removeEvent: (id: string) => api.delete<void>(`/muelle/calendar-events/${id}`),
+
+  surveys: () => api.get<MuelleSurveyRow[]>("/muelle/surveys"),
+  createSurvey: (input: MuelleSurveyCreateInput) => api.post<MuelleSurveyDetail>("/muelle/surveys", input),
+  survey: (id: string) => api.get<MuelleSurveyDetail>(`/muelle/surveys/${id}`),
+  answerSurvey: (id: string, answers: Record<string, number | string>) =>
+    api.post<{ ok: boolean }>(`/muelle/surveys/${id}/answers`, { answers }),
+  surveyResults: (id: string) => api.get<MuelleSurveyResults>(`/muelle/surveys/${id}/results`),
+  closeSurvey: (id: string) => api.post<{ ok: boolean }>(`/muelle/surveys/${id}/close`, {}),
+
+  sendFeedback: (input: { kind: MuelleFeedbackKind; message: string; anonymous: boolean; departmentId?: string | null }) =>
+    api.post<MuelleFeedback>("/muelle/feedback", input),
+  myFeedback: () => api.get<MuelleFeedback[]>("/muelle/feedback/mine"),
+  feedbackInbox: (status = "all") => api.get<MuelleFeedback[]>("/muelle/feedback", { params: { status } }),
+  reviewFeedback: (id: string, input: { status?: string; reply?: string | null }) =>
+    api.patch<MuelleFeedback>(`/muelle/feedback/${id}`, input),
+
+  setBirthday: (birthMonthDay: string | null) =>
+    api.put<{ birthMonthDay: string | null }>("/muelle/me/birthday", { birthMonthDay }),
+  home: () => api.get<MuelleHomeExtras>("/muelle/home"),
+  directory: (q?: string) => api.get<MuelleDirectoryRow[]>("/muelle/directory", { params: { q } }),
+};

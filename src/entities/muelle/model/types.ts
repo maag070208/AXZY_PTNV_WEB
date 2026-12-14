@@ -8,6 +8,7 @@ export type MuelleStatus =
   | "pending_direction"
   | "authorized"
   | "fulfilled"
+  | "received"
   | "rejected"
   | "cancelled";
 
@@ -40,6 +41,7 @@ export interface MuelleMe {
     isPurchasing: boolean;
     isDirection: boolean;
     isAdmin: boolean;
+    isFeedbackReviewer: boolean;
   };
   permissions: MuellePermissions;
 }
@@ -51,6 +53,7 @@ export interface MuelleAdminPerson extends MuellePerson {
   isPurchasing: boolean;
   isDirection: boolean;
   isAdmin: boolean;
+  isFeedbackReviewer: boolean;
   /** ADMIN del sistema: siempre es admin de Muelle (no se puede quitar aquí). */
   isSystemAdmin: boolean;
 }
@@ -178,6 +181,24 @@ export interface MuelleOrderDetail extends MuelleOrderRow {
   myStep: string | null;
   /** Cotización de la que nació la orden, si aplica. */
   quotation: { id: string; folio: string } | null;
+  /** v3: cotizaciones que Compras captura dentro de la requisición. */
+  purchaseQuotes: MuellePurchaseQuote[];
+  /** v3: Nº de OC que captura Compras al comprar. */
+  purchaseOrderNumber: string | null;
+  receivedAt: string | null;
+  canQuote: boolean;
+  canConfirmReceipt: boolean;
+}
+
+export interface MuellePurchaseQuote {
+  id: string;
+  supplierName: string;
+  totalPrice: number;
+  deliveryDays: number | null;
+  notes: string | null;
+  chosen: boolean;
+  fileName: string | null;
+  createdAt: string;
 }
 
 export interface MuelleCatalogItem {

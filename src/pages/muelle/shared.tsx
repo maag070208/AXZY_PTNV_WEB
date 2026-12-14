@@ -69,6 +69,7 @@ const STATUS_COLOR: Record<MuelleStatus, "warning" | "info" | "success" | "dange
   pending_direction: "info",
   authorized: "info",
   fulfilled: "success",
+  received: "success",
   rejected: "danger",
   cancelled: "gray",
 };
@@ -117,6 +118,7 @@ export const CURRENT_STEP: Record<MuelleStatus, OrderStep | null> = {
   pending_direction: "direction",
   authorized: null,
   fulfilled: null,
+  received: null,
   rejected: null,
   cancelled: null,
 };

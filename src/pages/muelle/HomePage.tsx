@@ -5,10 +5,8 @@ import {
   FaBook,
   FaBullhorn,
   FaCog,
-  FaFileInvoiceDollar,
   FaInbox,
   FaPen,
-  FaPlus,
   FaRegCheckSquare,
   FaSearch,
   FaShoppingCart,
@@ -44,6 +42,7 @@ import {
   AnnouncementImage,
 } from "./shared";
 import { MuelleFileViewer, type ViewerFile } from "./FileViewer";
+import { HomeV3Panel } from "./HomeV3Panel";
 import {
   ChristmasBanner,
   ChristmasGarland,
@@ -401,15 +400,6 @@ export default function MuelleHomePage() {
       hint: t("home.tiles.newOrderHint"),
       icon: <FaShoppingCart size={16} />,
       onOpen: () => navigate("/muelle/purchase-orders/new"),
-    });
-  }
-  if (perms?.canRequestQuotation) {
-    tiles.push({
-      id: "quotation",
-      label: t("home.tiles.quotation"),
-      hint: t("home.tiles.quotationHint"),
-      icon: <FaFileInvoiceDollar size={16} />,
-      onOpen: () => navigate("/muelle/quotations/new"),
     });
   }
   if (perms?.canAttendQuotation) {
@@ -785,6 +775,19 @@ export default function MuelleHomePage() {
               </SideCard>
             )}
 
+            {signedIn && me && (
+              <HomeV3Panel
+                roles={{
+                  isPurchasing: me.roles.isPurchasing,
+                  isDirection: me.roles.isDirection,
+                  isHead: me.roles.isHead,
+                  isManager: me.roles.isManager,
+                  isAdmin: me.roles.isAdmin,
+                  isFeedbackReviewer: me.roles.isFeedbackReviewer,
+                }}
+              />
+            )}
+
             {signedIn && (
               <SideCard
                 title={t("home.myTickets")}
@@ -818,15 +821,7 @@ export default function MuelleHomePage() {
             {perms?.canRequestQuotation && (
               <SideCard
                 title={t("home.myQuotations")}
-                action={
-                  <button
-                    type="button"
-                    onClick={() => navigate("/muelle/quotations/new")}
-                    className="flex cursor-pointer items-center gap-1 rounded-lg bg-[#1f4b5f]! px-2.5 py-1.5 text-[11px] font-bold text-white!"
-                  >
-                    <FaPlus size={8} /> {t("home.request")}
-                  </button>
-                }
+                action={null}
               >
                 {(summary?.myQuotations.length ?? 0) === 0 && (
                   <span className="text-[13px] text-slate-400">{t("home.noQuotations")}</span>

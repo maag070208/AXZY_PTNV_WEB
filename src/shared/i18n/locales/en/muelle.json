@@ -118,6 +118,7 @@
     "pending_direction": "With Management",
     "authorized": "Authorized",
     "fulfilled": "Fulfilled",
+    "received": "Received",
     "rejected": "Rejected",
     "cancelled": "Cancelled"
   },
@@ -216,7 +217,9 @@
       "fulfilled": "Order marked as fulfilled",
       "cancelled": "Order cancelled",
       "pendingHere": "Pending here",
-      "quotation": "Source quotation"
+      "quotation": "Source quotation",
+      "confirmReceipt": "Confirm receipt",
+      "receiptDone": "Receipt confirmed"
     },
     "form": {
       "title": "New purchase request",
@@ -282,6 +285,20 @@
       "head": "Reviews and authorizes",
       "purchasing": "Quotes and approves",
       "direction": "Final approval"
+    },
+    "quotes": {
+      "title": "Purchasing quotes",
+      "hint": "Purchasing looks for the best price and chooses the option Management will see.",
+      "empty": "No quotes yet.",
+      "chosen": "Chosen",
+      "delivery": "Delivery in {{days}} days",
+      "choose": "Choose",
+      "remove": "Remove",
+      "supplier": "Supplier",
+      "total": "Total amount",
+      "days": "Delivery days",
+      "notes": "Notes",
+      "add": "Add quote"
     }
   },
   "announcements": {
@@ -414,7 +431,8 @@
       "manager": "Managers",
       "purchasing": "Purchasing",
       "direction": "Management",
-      "admin": "Muelle admins"
+      "admin": "Muelle admins",
+      "feedback": "Feedback box (reviewers)"
     },
     "allAreas": "All areas",
     "onlyWithRole": "With a role only",
@@ -517,5 +535,145 @@
   "viewer": {
     "newTab": "Open in new tab",
     "noPreview": "This file type can't be previewed here. Download it to open it."
+  },
+  "v3": {
+    "suppliers": {
+      "title": "Suppliers",
+      "description": "Catalog managed by Purchasing. Heads, managers and Management can consult it.",
+      "search": "Search by name, category, contact or tax ID",
+      "add": "Add supplier",
+      "edit": "Edit supplier",
+      "name": "Name",
+      "category": "Category",
+      "contact": "Contact",
+      "phone": "Phone",
+      "email": "Email",
+      "taxId": "Tax ID",
+      "terms": "Payment terms",
+      "notes": "Notes",
+      "active": "Active (shown when quoting)",
+      "inactive": "inactive",
+      "purchases": "Purchases",
+      "amount": "Amount purchased",
+      "lastPurchase": "Last purchase",
+      "empty": "No suppliers."
+    },
+    "calendar": {
+      "title": "Events calendar",
+      "description": "Description",
+      "empty": "No events this month.",
+      "add": "Add event",
+      "edit": "Edit event",
+      "fieldTitle": "Title",
+      "type": "Type",
+      "types": {
+        "event": "Event",
+        "group": "Group",
+        "training": "Training",
+        "meeting": "Meeting",
+        "maintenance": "Maintenance",
+        "other": "Other"
+      },
+      "location": "Place",
+      "allDay": "All day",
+      "starts": "Start (YYYY-MM-DDTHH:mm)",
+      "ends": "End (YYYY-MM-DDTHH:mm)",
+      "addedBy": "Added by {{name}}",
+      "overlapWarning": "Overlaps with {{count}} event(s) in the same place: {{titles}}. Saved anyway.",
+      "overlapsWith": "Overlaps with: {{titles}}"
+    },
+    "surveys": {
+      "title": "Surveys",
+      "description": "Surveys by area or for the whole hotel. Anonymous ones do not store who answered.",
+      "new": "New survey",
+      "fieldTitle": "Title",
+      "closes": "Closes (YYYY-MM-DD)",
+      "anonymous": "Anonymous",
+      "questions": "Questions",
+      "questionText": "Question",
+      "questionType": "Type",
+      "types": {
+        "scale": "Scale 1 to 5",
+        "option": "Multiple choice",
+        "text": "Free text"
+      },
+      "options": "Options (comma separated)",
+      "addQuestion": "Add question",
+      "publish": "Publish",
+      "empty": "No surveys.",
+      "wholeHotel": "Whole hotel",
+      "closesOn": "closes on {{date}}",
+      "open": "Open",
+      "closed": "Closed",
+      "answeredBadge": "You answered",
+      "thanks": "Thanks, your answers were saved.",
+      "anonymousNote": "Your answers are anonymous: nobody records who answered what.",
+      "scaleHint": "1 = bad · 5 = very good",
+      "yourAnswer": "Your answer",
+      "send": "Send answers",
+      "alreadyAnswered": "You already answered this survey.",
+      "closedNote": "This survey is closed.",
+      "results": "Results ({{count}} responses)",
+      "outOf5": "out of 5",
+      "noComments": "No comments.",
+      "close": "Close survey"
+    },
+    "feedback": {
+      "title": "Feedback box",
+      "description": "Write a complaint, suggestion or compliment. You can send it anonymously.",
+      "kinds": {
+        "complaint": "Complaint",
+        "suggestion": "Suggestion",
+        "compliment": "Compliment"
+      },
+      "message": "Message",
+      "anonymous": "Send anonymously",
+      "anonymousNote": "Nobody, not even IT, will know who sent it, so it gets no reply.",
+      "send": "Send",
+      "sent": "Received. Your folio is {{folio}}.",
+      "mine": "What you sent with your name",
+      "noneMine": "You have not sent anything with your name yet.",
+      "statuses": {
+        "new": "New",
+        "in_review": "In review",
+        "resolved": "Resolved",
+        "all": "All"
+      },
+      "reply": "Reply"
+    },
+    "inbox": {
+      "title": "Feedback box: review",
+      "description": "Reviewed by Management and whoever holds the Feedback role.",
+      "empty": "No messages with this status.",
+      "anonymous": "Anonymous",
+      "general": "General",
+      "anonymousNote": "Anonymous message: you may note what was done, but nobody receives the reply.",
+      "replyLabel": "Reply or note",
+      "saveReply": "Save reply"
+    },
+    "home": {
+      "upcoming": "Upcoming events",
+      "noUpcoming": "No upcoming events.",
+      "birthdays": "Birthdays this month",
+      "noBirthdays": "No birthdays this month.",
+      "birthdayMonth": "Month",
+      "birthdayDay": "Day",
+      "birthdaySaved": "Saved",
+      "birthdayCurrent": "Your birthday: {{value}}",
+      "surveys": "Surveys to answer",
+      "noSurveys": "You have no pending surveys.",
+      "toReceive": "To receive: {{count}}"
+    },
+    "directory": {
+      "title": "Directory",
+      "description": "Hotel people. Everyone sets their birthday so it shows on the portal in their month.",
+      "editMine": "Edit my data",
+      "birthdayHint": "Day and month, no year. The directory and the portal show it.",
+      "search": "Search by name, area or role",
+      "name": "Name",
+      "area": "Area",
+      "job": "Role",
+      "birthday": "Birthday"
+    }
   }
 }

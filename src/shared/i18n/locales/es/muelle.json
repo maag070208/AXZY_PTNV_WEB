@@ -118,6 +118,7 @@
     "pending_direction": "Con Dirección",
     "authorized": "Autorizada",
     "fulfilled": "Surtida",
+    "received": "Recibida",
     "rejected": "Rechazada",
     "cancelled": "Cancelada"
   },
@@ -216,7 +217,9 @@
       "fulfilled": "Orden marcada como surtida",
       "cancelled": "Orden cancelada",
       "pendingHere": "Pendiente aquí",
-      "quotation": "Cotización de origen"
+      "quotation": "Cotización de origen",
+      "confirmReceipt": "Confirmar recepción",
+      "receiptDone": "Recepción confirmada"
     },
     "form": {
       "title": "Nueva solicitud de compra",
@@ -282,6 +285,20 @@
       "head": "Revisa y autoriza",
       "purchasing": "Cotiza y aprueba",
       "direction": "Visto bueno final"
+    },
+    "quotes": {
+      "title": "Cotizaciones de Compras",
+      "hint": "Compras busca el mejor precio y elige la opción que verá Dirección.",
+      "empty": "Aún no hay cotizaciones.",
+      "chosen": "Elegida",
+      "delivery": "Entrega en {{days}} días",
+      "choose": "Elegir",
+      "remove": "Quitar",
+      "supplier": "Proveedor",
+      "total": "Monto total",
+      "days": "Días de entrega",
+      "notes": "Notas",
+      "add": "Agregar cotización"
     }
   },
   "announcements": {
@@ -414,7 +431,8 @@
       "manager": "Gerentes",
       "purchasing": "Compras",
       "direction": "Dirección",
-      "admin": "Admins de Muelle"
+      "admin": "Admins de Muelle",
+      "feedback": "Buzón (revisan quejas)"
     },
     "allAreas": "Todas las áreas",
     "onlyWithRole": "Solo con rol",
@@ -517,5 +535,145 @@
   "viewer": {
     "newTab": "Abrir en otra pestaña",
     "noPreview": "Este tipo de archivo no se puede ver aquí. Descárgalo para abrirlo."
+  },
+  "v3": {
+    "suppliers": {
+      "title": "Proveedores",
+      "description": "Catálogo que administra Compras. Jefes, gerentes y Dirección lo consultan.",
+      "search": "Buscar por nombre, giro, contacto o RFC",
+      "add": "Agregar proveedor",
+      "edit": "Editar proveedor",
+      "name": "Nombre",
+      "category": "Giro",
+      "contact": "Contacto",
+      "phone": "Teléfono",
+      "email": "Correo",
+      "taxId": "RFC",
+      "terms": "Condiciones de pago",
+      "notes": "Notas",
+      "active": "Activo (aparece al cotizar)",
+      "inactive": "inactivo",
+      "purchases": "Compras",
+      "amount": "Monto comprado",
+      "lastPurchase": "Última compra",
+      "empty": "No hay proveedores."
+    },
+    "calendar": {
+      "title": "Calendario de eventos",
+      "description": "Descripción",
+      "empty": "No hay eventos en este mes.",
+      "add": "Agregar evento",
+      "edit": "Editar evento",
+      "fieldTitle": "Título",
+      "type": "Tipo",
+      "types": {
+        "event": "Evento",
+        "group": "Grupo",
+        "training": "Capacitación",
+        "meeting": "Junta",
+        "maintenance": "Mantenimiento",
+        "other": "Otro"
+      },
+      "location": "Lugar",
+      "allDay": "Todo el día",
+      "starts": "Inicio (AAAA-MM-DDTHH:mm)",
+      "ends": "Fin (AAAA-MM-DDTHH:mm)",
+      "addedBy": "Agregó {{name}}",
+      "overlapWarning": "Se encima con {{count}} evento(s) en el mismo lugar: {{titles}}. Se guardó de todos modos.",
+      "overlapsWith": "Se encima con: {{titles}}"
+    },
+    "surveys": {
+      "title": "Encuestas",
+      "description": "Encuestas por área o para todo el hotel. Las anónimas no guardan quién contestó.",
+      "new": "Nueva encuesta",
+      "fieldTitle": "Título",
+      "closes": "Cierra (AAAA-MM-DD)",
+      "anonymous": "Anónima",
+      "questions": "Preguntas",
+      "questionText": "Pregunta",
+      "questionType": "Tipo",
+      "types": {
+        "scale": "Escala 1 a 5",
+        "option": "Opción múltiple",
+        "text": "Texto libre"
+      },
+      "options": "Opciones (separadas por coma)",
+      "addQuestion": "Agregar pregunta",
+      "publish": "Publicar",
+      "empty": "No hay encuestas.",
+      "wholeHotel": "Todo el hotel",
+      "closesOn": "cierra el {{date}}",
+      "open": "Abierta",
+      "closed": "Cerrada",
+      "answeredBadge": "Ya contestaste",
+      "thanks": "Gracias, tu respuesta se guardó.",
+      "anonymousNote": "Tus respuestas son anónimas: no se guarda quién contestó qué.",
+      "scaleHint": "1 = mal · 5 = muy bien",
+      "yourAnswer": "Tu respuesta",
+      "send": "Enviar respuestas",
+      "alreadyAnswered": "Ya contestaste esta encuesta.",
+      "closedNote": "Esta encuesta está cerrada.",
+      "results": "Resultados ({{count}} respuestas)",
+      "outOf5": "de 5",
+      "noComments": "Sin comentarios.",
+      "close": "Cerrar encuesta"
+    },
+    "feedback": {
+      "title": "Buzón de quejas y sugerencias",
+      "description": "Escribe una queja, sugerencia o felicitación. Puedes enviarla de forma anónima.",
+      "kinds": {
+        "complaint": "Queja",
+        "suggestion": "Sugerencia",
+        "compliment": "Felicitación"
+      },
+      "message": "Mensaje",
+      "anonymous": "Enviar de forma anónima",
+      "anonymousNote": "Nadie, ni Sistemas, sabrá quién lo envió; por eso no recibe respuesta.",
+      "send": "Enviar",
+      "sent": "Recibido. Tu folio es {{folio}}.",
+      "mine": "Lo que enviaste con tu nombre",
+      "noneMine": "Aún no has enviado nada con tu nombre.",
+      "statuses": {
+        "new": "Nuevo",
+        "in_review": "En revisión",
+        "resolved": "Atendido",
+        "all": "Todos"
+      },
+      "reply": "Respuesta"
+    },
+    "inbox": {
+      "title": "Buzón: revisión",
+      "description": "Revisan Dirección y quien tiene el rol Buzón.",
+      "empty": "No hay mensajes con este estado.",
+      "anonymous": "Anónimo",
+      "general": "General",
+      "anonymousNote": "Mensaje anónimo: puedes anotar qué se hizo, pero nadie recibe la respuesta.",
+      "replyLabel": "Respuesta o nota",
+      "saveReply": "Guardar respuesta"
+    },
+    "home": {
+      "upcoming": "Próximos eventos",
+      "noUpcoming": "No hay eventos próximos.",
+      "birthdays": "Cumpleaños de este mes",
+      "noBirthdays": "No hay cumpleaños este mes.",
+      "birthdayMonth": "Mes",
+      "birthdayDay": "Día",
+      "birthdaySaved": "Guardado",
+      "birthdayCurrent": "Tu cumpleaños: {{value}}",
+      "surveys": "Encuestas por contestar",
+      "noSurveys": "No tienes encuestas pendientes.",
+      "toReceive": "Por recibir: {{count}}"
+    },
+    "directory": {
+      "title": "Directorio",
+      "description": "Personas del hotel. Cada quien pone su cumpleaños para salir en el portal de su mes.",
+      "editMine": "Editar mis datos",
+      "birthdayHint": "Día y mes, sin año. El directorio y el portal lo muestran.",
+      "search": "Buscar por nombre, área o puesto",
+      "name": "Nombre",
+      "area": "Área",
+      "job": "Puesto",
+      "birthday": "Cumpleaños"
+    }
   }
 }
