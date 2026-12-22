@@ -8,6 +8,7 @@
     "quickAccess": "Quick access",
     "dashboard": "My dashboard",
     "announcements": "Recent announcements",
+    "readMore": "Read more",
     "seeAll": "See all",
     "emptyAnnouncements": "No announcements yet.",
     "pendingTitle": "Waiting for your signature",
@@ -115,7 +116,7 @@
   "status": {
     "pending_head": "With area head",
     "pending_purchasing": "With Purchasing",
-    "pending_direction": "With Management",
+    "pending_direction": "With Purchasing",
     "authorized": "Authorized",
     "fulfilled": "Fulfilled",
     "received": "Received",
@@ -156,7 +157,7 @@
   },
   "orders": {
     "title": "Purchase orders",
-    "description": "Signatures: Requester → Area head → Purchasing → Management.",
+    "description": "Signatures: Requester → Area head → Purchasing.",
     "new": "New request",
     "views": {
       "mine": "My requests",
@@ -265,7 +266,8 @@
       "routeHead": "Area head",
       "routeSelf": "signed automatically by you",
       "routePurchasing": "Purchasing manager",
-      "routeDirection": "Management / approval",
+      "missingPurchasing": "No Purchasing manager is assigned. Ask IT before sending the request.",
+      "missingHead": "Your area has no head assigned in Muelle. Ask IT before sending the request.",
       "routeHint": "Everyone signs in Muelle; you can see which step your request is at."
     },
     "print": {
@@ -275,7 +277,7 @@
       "print": "Print / Save PDF",
       "hint": "In the print window choose Save as PDF."
     },
-    "signaturePath": "Signatures: Requester → Area head → Purchasing manager → Direction / Approval",
+    "signaturePath": "Signatures: Requester → Area head → Purchasing manager",
     "pickOne": "Pick an order to see its signature path.",
     "signNow": "Review and sign",
     "viewPdf": "View / download PDF",
@@ -283,12 +285,11 @@
     "stepHint": {
       "solicitante": "Request created",
       "head": "Reviews and authorizes",
-      "purchasing": "Quotes and approves",
-      "direction": "Final approval"
+      "purchasing": "Quotes and authorizes"
     },
     "quotes": {
       "title": "Purchasing quotes",
-      "hint": "Purchasing looks for the best price and chooses the option Management will see.",
+      "hint": "Purchasing looks for the best price and chooses the option used to authorize.",
       "empty": "No quotes yet.",
       "chosen": "Chosen",
       "delivery": "Delivery in {{days}} days",
@@ -408,7 +409,7 @@
     "title": "Muelle settings",
     "description": "Roles per person and budget per area.",
     "people": "People and roles",
-    "peopleHint": "Head signs step 1 and publishes for their area. Purchasing signs step 2 and marks orders fulfilled. Management gives final approval. Admin configures Muelle.",
+    "peopleHint": "Head signs step 1 and publishes for their area. Purchasing authorizes in step 2 and marks orders fulfilled. Management can view but no longer signs. Admin configures Muelle.",
     "departments": "Areas",
     "costCenter": "Cost center",
     "budget": "Available budget",
@@ -620,7 +621,7 @@
     },
     "feedback": {
       "title": "Feedback box",
-      "description": "Write a complaint, suggestion or compliment. You can send it anonymously.",
+      "description": "All staff can see the messages, their status and the reply. You can hide your name.",
       "kinds": {
         "complaint": "Complaint",
         "suggestion": "Suggestion",
@@ -628,11 +629,10 @@
       },
       "message": "Message",
       "anonymous": "Send anonymously",
-      "anonymousNote": "Nobody, not even IT, will know who sent it, so it gets no reply.",
+      "anonymousNote": "Nobody, not even IT, will know who sent it. The reply is posted here.",
       "send": "Send",
       "sent": "Received. Your folio is {{folio}}.",
-      "mine": "What you sent with your name",
-      "noneMine": "You have not sent anything with your name yet.",
+      "publicNote": "All staff will see this message. Do not include coworkers' names or private details.",
       "statuses": {
         "new": "New",
         "in_review": "In review",
@@ -643,12 +643,14 @@
     },
     "inbox": {
       "title": "Feedback box: review",
-      "description": "Reviewed by Management and whoever holds the Feedback role.",
+      "description": "Management and whoever holds the Feedback role can reply. Replies to public messages are visible to all staff.",
       "empty": "No messages with this status.",
       "anonymous": "Anonymous",
       "general": "General",
-      "anonymousNote": "Anonymous message: you may note what was done, but nobody receives the reply.",
-      "replyLabel": "Reply or note",
+      "anonymousNote": "Anonymous message: nobody knows who sent it.",
+      "public": "Public",
+      "private": "Private (earlier)",
+      "replyLabel": "Reply",
       "saveReply": "Save reply"
     },
     "home": {

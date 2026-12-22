@@ -108,14 +108,14 @@ const QUOTATION_COLOR: Record<MuelleQuotationStatus, "warning" | "info" | "succe
 };
 
 /** Pasos de firma de una orden, en orden. */
-export const ORDER_STEPS = ["solicitante", "head", "purchasing", "direction"] as const;
+export const ORDER_STEPS = ["solicitante", "head", "purchasing"] as const;
 export type OrderStep = (typeof ORDER_STEPS)[number];
 
 /** Paso que tiene la orden en sus manos según su estado (null si ya no está en firmas). */
 export const CURRENT_STEP: Record<MuelleStatus, OrderStep | null> = {
   pending_head: "head",
   pending_purchasing: "purchasing",
-  pending_direction: "direction",
+  pending_direction: "purchasing",
   authorized: null,
   fulfilled: null,
   received: null,

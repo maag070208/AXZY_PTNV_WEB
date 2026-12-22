@@ -13,7 +13,7 @@ interface Props {
 
 /**
  * v3: Compras cotiza dentro de la requisición. Agrega proveedores, elige la mejor
- * y la envía a Dirección con "Aprobar". Solo se edita en `pending_purchasing`.
+ * y autoriza la requisición con "Aprobar". Solo se edita en `pending_purchasing`.
  */
 export function PurchaseQuotesPanel({ order, onChange }: Props) {
   const { t, i18n } = useTranslation(["muelle", "common"]);

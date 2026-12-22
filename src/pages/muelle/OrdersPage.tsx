@@ -51,7 +51,7 @@ export default function OrdersPage() {
       .me()
       .then((person) => {
         setMe(person);
-        if (!requested && (person.permissions.canSignHead || person.permissions.canSignPurchasing || person.permissions.canSignDirection)) {
+        if (!requested && (person.permissions.canSignHead || person.permissions.canSignPurchasing)) {
           setView("to_sign");
         }
       })

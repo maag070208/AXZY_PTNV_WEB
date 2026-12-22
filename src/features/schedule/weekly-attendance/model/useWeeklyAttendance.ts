@@ -61,6 +61,7 @@ export const useWeeklyAttendance = ({
   const q = useDebouncedValue(search.trim(), 350);
   const [report, setReport] = useState<WeeklyAttendanceReport | null>(null);
   const [loading, setLoading] = useState(true);
+  const [weekReport, setWeekReport] = useState<{ date: string; report: WeeklyAttendanceReport } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [mode, setMode] = useState<WeeklyAttendanceMode>("SUMMARY");
@@ -98,6 +99,7 @@ export const useWeeklyAttendance = ({
       .then((res) => {
         if (!active) return;
         setReport(res);
+        if (!departmentId && !q) setWeekReport({ date, report: res });
         setReportVersion((v) => v + 1);
       })
       .catch((e: unknown) => active && setError(e instanceof Error ? e.message : t("loadError")))
@@ -112,17 +114,21 @@ export const useWeeklyAttendance = ({
    * son de TODA la semana: con la tabla filtrada por departamento, `report` solo
    * trae ese departamento y no alcanza para validar el cierre.
    */
-  const [reviewReport, setReviewReport] = useState<WeeklyAttendanceReport | null>(null);
+  const filtered = Boolean(departmentId || q);
+  // Sin filtros `report` ya es la semana completa: solo se pide aparte al filtrar.
+  const hasWeek = weekReport?.date === date;
   useEffect(() => {
+    if (!filtered || hasWeek) return undefined;
     let active = true;
     scheduleApi
       .weeklyAttendance({ date })
-      .then((res) => active && setReviewReport(res))
-      .catch(() => active && setReviewReport(null));
+      .then((res) => active && setWeekReport({ date, report: res }))
+      .catch(() => active && setWeekReport(null));
     return () => {
       active = false;
     };
-  }, [date]);
+  }, [date, filtered, hasWeek]);
+  const reviewReport = hasWeek ? weekReport.report : null;
 
   const departmentName = useMemo(
     () => departments.data.find((d) => d.id === departmentId)?.name ?? null,

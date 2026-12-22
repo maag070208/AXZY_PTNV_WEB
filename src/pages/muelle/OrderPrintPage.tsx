@@ -9,7 +9,7 @@ import { useGoBack } from "@shared/lib/useGoBack";
 import { dyn } from "@shared/i18n/dyn";
 import { errorMessage, formatDate, formatDateTime, money } from "./shared";
 
-const STEPS = ["solicitante", "head", "purchasing", "direction"] as const;
+const STEPS = ["solicitante", "head", "purchasing"] as const;
 
 export default function OrderPrintPage() {
   const { t, i18n } = useTranslation(["muelle", "common"]);

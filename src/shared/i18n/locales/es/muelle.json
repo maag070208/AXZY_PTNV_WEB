@@ -9,6 +9,7 @@
     "dashboard": "Mi tablero",
     "announcements": "Avisos recientes",
     "seeAll": "Ver todos",
+    "readMore": "Leer completo",
     "emptyAnnouncements": "No hay avisos por ahora.",
     "pendingTitle": "Pendientes de tu firma",
     "pendingOne": "1 orden espera tu firma",
@@ -115,7 +116,7 @@
   "status": {
     "pending_head": "Con jefe de área",
     "pending_purchasing": "Con Compras",
-    "pending_direction": "Con Dirección",
+    "pending_direction": "Con Gerencia de Compras",
     "authorized": "Autorizada",
     "fulfilled": "Surtida",
     "received": "Recibida",
@@ -143,7 +144,7 @@
   "step": {
     "solicitante": "Solicitante",
     "head": "Jefe de área",
-    "purchasing": "Gerente de Compras",
+    "purchasing": "Gerencia de Compras",
     "direction": "Dirección / Vo.Bo.",
     "fulfilled": "Surtida"
   },
@@ -156,7 +157,7 @@
   },
   "orders": {
     "title": "Órdenes de compra",
-    "description": "Firmas: Solicitante → Jefe de área → Compras → Dirección.",
+    "description": "Firmas: Solicitante → Jefe de área → Gerencia de Compras.",
     "new": "Nueva solicitud",
     "views": {
       "mine": "Mis solicitudes",
@@ -264,8 +265,9 @@
       "route": "Ruta de firmas",
       "routeHead": "Jefe de área",
       "routeSelf": "se firma sola con tu usuario",
-      "routePurchasing": "Gerente de Compras",
-      "routeDirection": "Dirección / Vo.Bo.",
+      "routePurchasing": "Gerencia de Compras",
+      "missingPurchasing": "Falta asignar a Gerencia de Compras. Avisa a Sistemas para poder enviar la requisición.",
+      "missingHead": "Tu área no tiene jefe asignado en Muelle. Avisa a Sistemas para poder enviar la requisición.",
       "routeHint": "Cada quien firma desde Muelle; puedes ver en qué paso va tu solicitud."
     },
     "print": {
@@ -275,7 +277,7 @@
       "print": "Imprimir / Guardar PDF",
       "hint": "En la ventana de impresión elige Guardar como PDF."
     },
-    "signaturePath": "Firmas: Solicitante → Jefe de área → Gerente de Compras → Dirección / Vo.Bo.",
+    "signaturePath": "Firmas: Solicitante → Jefe de área → Gerencia de Compras.",
     "pickOne": "Elige una orden para ver su ruta de firmas.",
     "signNow": "Revisar y firmar",
     "viewPdf": "Ver / descargar PDF",
@@ -283,12 +285,11 @@
     "stepHint": {
       "solicitante": "Solicitud creada",
       "head": "Revisa y autoriza",
-      "purchasing": "Cotiza y aprueba",
-      "direction": "Visto bueno final"
+      "purchasing": "Cotiza y autoriza"
     },
     "quotes": {
       "title": "Cotizaciones de Compras",
-      "hint": "Compras busca el mejor precio y elige la opción que verá Dirección.",
+      "hint": "Compras busca el mejor precio y elige la opción con la que se autoriza.",
       "empty": "Aún no hay cotizaciones.",
       "chosen": "Elegida",
       "delivery": "Entrega en {{days}} días",
@@ -408,7 +409,7 @@
     "title": "Configuración de Muelle",
     "description": "Roles por persona y presupuesto por área.",
     "people": "Personas y roles",
-    "peopleHint": "Jefe firma el paso 1 y publica para su área. Compras firma el paso 2 y marca surtidas. Dirección da el Vo.Bo. Admin configura Muelle.",
+    "peopleHint": "Jefe firma el paso 1 y publica para su área. Compras autoriza en el paso 2 y marca surtidas. Dirección consulta, ya no firma. Admin configura Muelle.",
     "departments": "Áreas",
     "costCenter": "Centro de costos",
     "budget": "Presupuesto disponible",
@@ -620,7 +621,7 @@
     },
     "feedback": {
       "title": "Buzón de quejas y sugerencias",
-      "description": "Escribe una queja, sugerencia o felicitación. Puedes enviarla de forma anónima.",
+      "description": "Todo el personal ve los mensajes, su estado y la respuesta. Puedes ocultar tu nombre.",
       "kinds": {
         "complaint": "Queja",
         "suggestion": "Sugerencia",
@@ -628,11 +629,10 @@
       },
       "message": "Mensaje",
       "anonymous": "Enviar de forma anónima",
-      "anonymousNote": "Nadie, ni Sistemas, sabrá quién lo envió; por eso no recibe respuesta.",
+      "anonymousNote": "Nadie, ni Sistemas, sabrá quién lo envió. La respuesta se publica aquí.",
       "send": "Enviar",
       "sent": "Recibido. Tu folio es {{folio}}.",
-      "mine": "Lo que enviaste con tu nombre",
-      "noneMine": "Aún no has enviado nada con tu nombre.",
+      "publicNote": "Este mensaje lo verá todo el personal. No escribas nombres de compañeros ni datos privados.",
       "statuses": {
         "new": "Nuevo",
         "in_review": "En revisión",
@@ -643,12 +643,14 @@
     },
     "inbox": {
       "title": "Buzón: revisión",
-      "description": "Revisan Dirección y quien tiene el rol Buzón.",
+      "description": "Responden Dirección y quien tiene el rol Buzón. Las respuestas a mensajes públicos las ve todo el personal.",
       "empty": "No hay mensajes con este estado.",
       "anonymous": "Anónimo",
       "general": "General",
-      "anonymousNote": "Mensaje anónimo: puedes anotar qué se hizo, pero nadie recibe la respuesta.",
-      "replyLabel": "Respuesta o nota",
+      "anonymousNote": "Mensaje anónimo: nadie sabe quién lo envió.",
+      "public": "Público",
+      "private": "Privado (anterior)",
+      "replyLabel": "Respuesta",
       "saveReply": "Guardar respuesta"
     },
     "home": {

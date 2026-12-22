@@ -38,7 +38,7 @@ export const muelleV3Api = {
 
   sendFeedback: (input: { kind: MuelleFeedbackKind; message: string; anonymous: boolean; departmentId?: string | null }) =>
     api.post<MuelleFeedback>("/muelle/feedback", input),
-  myFeedback: () => api.get<MuelleFeedback[]>("/muelle/feedback/mine"),
+  /** Tablero: los públicos para todo el personal; quien revisa recibe además los privados. */
   feedbackInbox: (status = "all") => api.get<MuelleFeedback[]>("/muelle/feedback", { params: { status } }),
   reviewFeedback: (id: string, input: { status?: string; reply?: string | null }) =>
     api.patch<MuelleFeedback>(`/muelle/feedback/${id}`, input),

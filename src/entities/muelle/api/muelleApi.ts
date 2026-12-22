@@ -13,6 +13,7 @@ import type {
   MuelleMe,
   MuelleOrderDetail,
   MuelleOrderInput,
+  MuelleOrderRoute,
   MuelleOrderRow,
   MuelleQuotation,
   MuelleQuotationInput,
@@ -105,6 +106,7 @@ export const muelleApi = {
   orders: (view: "mine" | "to_sign" | "all", q?: string) =>
     api.get<MuelleOrderRow[]>(withQuery("/muelle/purchase-orders", { view, q })),
   order: (id: string) => api.get<MuelleOrderDetail>(`/muelle/purchase-orders/${id}`),
+  orderRoute: () => api.get<MuelleOrderRoute>("/muelle/purchase-orders/route"),
   createOrder: (input: MuelleOrderInput) =>
     api.post<MuelleOrderDetail>("/muelle/purchase-orders", input),
   approveOrder: (id: string, comment?: string) =>

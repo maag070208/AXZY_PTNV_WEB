@@ -21,6 +21,7 @@ import {
   type MuelleExpenseType,
   type MuelleMe,
   type MuelleOrderInput,
+  type MuelleOrderRoute,
   type MuelleOrderRow,
   type MuellePriority,
   type MuelleQuotation,
@@ -78,6 +79,7 @@ export default function NewOrderPage() {
   const [quotedTotal, setQuotedTotal] = useState<number | null>(null);
   const [attachments, setAttachments] = useState<File[]>([]);
   const [catalog, setCatalog] = useState<MuelleCatalogItem[]>([]);
+  const [route, setRoute] = useState<MuelleOrderRoute | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [previous, setPrevious] = useState<MuelleOrderRow[]>([]);
@@ -86,6 +88,7 @@ export default function NewOrderPage() {
 
   useEffect(() => {
     muelleApi.me().then(setMe).catch((err) => setError(errorMessage(err)));
+    muelleApi.orderRoute().then(setRoute).catch((err) => setError(errorMessage(err)));
     muelleApi.catalog().then(setCatalog).catch(() => undefined);
     muelleApi
       .orders("mine")
@@ -163,7 +166,13 @@ export default function NewOrderPage() {
     setAttachments((current) => [...current, ...incoming].slice(0, 5));
   };
 
+  const selfSigns = Boolean(me && (me.roles.isHead || me.roles.isManager));
+  const missingHead = Boolean(route && !selfSigns && route.head.length === 0);
+  const missingPurchasing = Boolean(route && route.purchasing.length === 0);
+
   const canSubmit =
+    !missingHead &&
+    !missingPurchasing &&
     Boolean(me?.permissions.canCreateOrder) &&
     justification.trim().length > 0 &&
     lines.every((line) => line.product.trim() && toNumber(line.quantity) > 0) &&
@@ -230,7 +239,6 @@ export default function NewOrderPage() {
 
   const budget = me?.person.budget ?? null;
   const overBudget = budget !== null && total > budget;
-  const selfSigns = Boolean(me && (me.roles.isHead || me.roles.isManager));
   const itemsCount = lines.filter((line) => line.product.trim()).length;
 
   const chip = (active: boolean) =>
@@ -295,6 +303,10 @@ export default function NewOrderPage() {
         {me && !me.person.departmentId && <ITAlert variant="warning">{t("orders.form.noDepartment")}</ITAlert>}
         {me && me.person.departmentId && !me.permissions.canCreateOrder && (
           <ITAlert variant="warning">{t("orders.form.notAllowed")}</ITAlert>
+        )}
+        {me?.permissions.canCreateOrder && missingHead && <ITAlert variant="warning">{t("orders.form.missingHead")}</ITAlert>}
+        {me?.permissions.canCreateOrder && missingPurchasing && (
+          <ITAlert variant="warning">{t("orders.form.missingPurchasing")}</ITAlert>
         )}
 
         <ITGrid container columns={12} spacing={4}>
@@ -557,9 +569,8 @@ export default function NewOrderPage() {
 
               <ITText className="mb-2 mt-3 text-[13px] font-bold text-slate-800">{t("orders.form.route")}</ITText>
               {[
-                { n: 1, label: t("orders.form.routeHead"), note: selfSigns ? t("orders.form.routeSelf") : null },
-                { n: 2, label: t("orders.form.routePurchasing"), note: null },
-                { n: 3, label: t("orders.form.routeDirection"), note: null },
+                { n: 1, label: t("orders.form.routeHead"), note: selfSigns ? t("orders.form.routeSelf") : route?.head.join(", ") },
+                { n: 2, label: t("orders.form.routePurchasing"), note: route?.purchasing.join(", ") },
               ].map((stepRow) => (
                 <ITFlex key={stepRow.n} align="center" gap={2} className="mb-2">
                   <span

@@ -106,6 +106,8 @@ export interface MuelleFeedback {
   anonymous: boolean;
   senderName: string | null;
   status: MuelleFeedbackStatus;
+  /** false = enviado cuando el buzón era privado; solo lo ve quien revisa. */
+  isPublic: boolean;
   reply: string | null;
   reviewedByName: string | null;
   createdAt: string;

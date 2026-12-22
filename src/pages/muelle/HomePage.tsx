@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ITAlert } from "@axzydev/axzy_ui_system";
+import { ITAlert, ITDialog } from "@axzydev/axzy_ui_system";
 import {
   FaArrowRight,
   FaBook,
@@ -168,10 +168,11 @@ function Card({ children, className = "" }: { children: ReactNode; className?: s
   );
 }
 
-function AnnouncementCard({ row }: { row: MuelleAnnouncement }) {
+/** Tarjeta de un aviso: toda ella (o «Leer completo») abre el aviso entero. */
+function AnnouncementCard({ row, onOpen }: { row: MuelleAnnouncement; onOpen: () => void }) {
   const { t, i18n } = useTranslation("muelle");
   return (
-    <Card className={`flex h-full flex-col gap-2 ${row.pinned ? "border-t-[3px] border-t-[#8c2f2b]!" : ""}`}>
+    <Card className={`relative flex h-full flex-col gap-2 ${row.pinned ? "border-t-[3px] border-t-[#8c2f2b]!" : ""}`}>
       <span
         className={`text-[11px] font-bold uppercase tracking-[0.08em] ${row.pinned ? "text-[#8c2f2b]" : "text-[#1f5a73]"}`}
       >
@@ -180,11 +181,38 @@ function AnnouncementCard({ row }: { row: MuelleAnnouncement }) {
       </span>
       <span className="text-[17px] font-bold leading-snug text-slate-900">{row.title}</span>
       {row.image && <AnnouncementImage image={row.image} title={row.title} maxHeightClass="max-h-56" />}
-      <span className="line-clamp-3 text-[14px] leading-relaxed text-slate-600">{row.body}</span>
-      <span className="mt-auto pt-1 text-[11px] text-slate-400">
+      <span className="line-clamp-3 whitespace-pre-line text-[14px] leading-relaxed text-slate-600">{row.body}</span>
+      {/* El botón cubre la tarjeta (`after:inset-0`): un solo control, también con teclado. */}
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`${t("home.readMore")}: ${row.title}`}
+        className="mt-auto flex min-h-11 cursor-pointer items-center self-start bg-transparent! p-0! text-[14px] font-bold text-[#1f5a73]! after:absolute after:inset-0 after:rounded-2xl hover:underline"
+      >
+        {t("home.readMore")}
+      </button>
+      <span className="text-[11px] text-slate-400">
         {row.authorName} · {formatDate(row.createdAt, i18n.language)}
       </span>
     </Card>
+  );
+}
+
+/** Aviso completo desde Inicio: texto con sus saltos de línea e imagen. */
+function AnnouncementDialog({ row, onClose }: { row: MuelleAnnouncement | null; onClose: () => void }) {
+  const { t, i18n } = useTranslation("muelle");
+  return (
+    <ITDialog isOpen={row !== null} onClose={onClose} title={row?.title ?? ""} className="max-w-2xl">
+      {row && (
+        <div className="flex flex-col gap-4">
+          <span className="text-[14px] text-slate-500">
+            {row.departmentName ?? t("home.allHotel")} · {row.authorName} · {formatDate(row.createdAt, i18n.language)}
+          </span>
+          {row.image && <AnnouncementImage image={row.image} title={row.title} />}
+          <p className="whitespace-pre-wrap break-words text-[16px] leading-relaxed text-slate-700">{row.body}</p>
+        </div>
+      )}
+    </ITDialog>
   );
 }
 
@@ -273,6 +301,7 @@ export default function MuelleHomePage() {
   const [summary, setSummary] = useState<MuelleSummary | null>(null);
   const [me, setMe] = useState<MuelleMe | null>(null);
   const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [openAnnouncement, setOpenAnnouncement] = useState<MuelleAnnouncement | null>(null);
   const [guest, setGuest] = useState<{ announcements: MuelleAnnouncement[]; manuals: MuelleManual[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -622,7 +651,7 @@ export default function MuelleHomePage() {
             )}
             <div className="grid gap-4 sm:grid-cols-2">
               {shownAnnouncements.map((row) => (
-                <AnnouncementCard key={row.id} row={row} />
+                <AnnouncementCard key={row.id} row={row} onOpen={() => setOpenAnnouncement(row)} />
               ))}
             </div>
 
@@ -855,6 +884,7 @@ export default function MuelleHomePage() {
           </aside>
         </div>
       </main>
+      <AnnouncementDialog row={openAnnouncement} onClose={() => setOpenAnnouncement(null)} />
       <MuelleFileViewer file={viewing} onClose={() => setViewing(null)} />
     </div>
   );

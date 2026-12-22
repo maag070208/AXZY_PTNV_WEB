@@ -21,7 +21,6 @@ export interface MuellePermissions {
   canPublishAll: boolean;
   canSignHead: boolean;
   canSignPurchasing: boolean;
-  canSignDirection: boolean;
   canManage: boolean;
 }
 
@@ -44,6 +43,12 @@ export interface MuelleMe {
     isFeedbackReviewer: boolean;
   };
   permissions: MuellePermissions;
+}
+
+/** Nombres de quienes firmarían una requisición nueva del área de la persona. */
+export interface MuelleOrderRoute {
+  head: string[];
+  purchasing: string[];
 }
 
 export interface MuelleAdminPerson extends MuellePerson {

@@ -1,19 +1,21 @@
 import { useEffect, useState } from "react";
 import { ITAlert, ITButton, ITFlex, ITText, ITTextarea } from "@axzydev/axzy_ui_system";
 import { FaInbox } from "react-icons/fa";
+import { Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { muelleV3Api, type MuelleFeedback } from "@entities/muelle";
+import { muelleApi, muelleV3Api, type MuelleFeedback } from "@entities/muelle";
 import { AppPage } from "@shared/ui/app-page";
 import { PanelCard } from "@shared/ui/panel-card";
 import { MUELLE_PAGE_CLASS, errorMessage, formatDate } from "./shared";
 
 const FILTERS = ["new", "in_review", "resolved", "all"] as const;
 
-/** Revisan Dirección y quien tenga el rol Buzón. En anónimos se ve el mensaje, nunca quién lo envió. */
+/** Responder: Dirección y quien tenga el rol Buzón; los demás van al tablero. En anónimos se ve el mensaje, nunca quién lo envió. */
 export default function FeedbackInboxPage() {
   const { t, i18n } = useTranslation(["muelle", "common"]);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("new");
-  const [rows, setRows] = useState<MuelleFeedback[]>([]);
+  const [rows, setRows] = useState<MuelleFeedback[] | null>(null);
+  const [canReview, setCanReview] = useState<boolean | null>(null);
   const [selected, setSelected] = useState<MuelleFeedback | null>(null);
   const [reply, setReply] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +28,17 @@ export default function FeedbackInboxPage() {
         setRows(data);
         setSelected((current) => data.find((item) => item.id === current?.id) ?? null);
       })
+      .catch((err) => {
+        setRows(null);
+        setError(errorMessage(err));
+      });
+
+  useEffect(() => {
+    muelleApi
+      .me()
+      .then((me) => setCanReview(me.roles.isDirection || me.roles.isFeedbackReviewer))
       .catch((err) => setError(errorMessage(err)));
+  }, []);
 
   useEffect(() => {
     void load();
@@ -51,6 +63,8 @@ export default function FeedbackInboxPage() {
       setBusy(false);
     }
   };
+
+  if (canReview === false) return <Navigate to="/muelle/feedback" replace />;
 
   return (
     <AppPage
@@ -80,9 +94,9 @@ export default function FeedbackInboxPage() {
         </ITFlex>
 
         <PanelCard>
-          {rows.length === 0 && <ITText className="text-[13px] text-slate-500">{t("v3.inbox.empty")}</ITText>}
+          {rows?.length === 0 && <ITText className="text-[13px] text-slate-500">{t("v3.inbox.empty")}</ITText>}
           <ul className="divide-y divide-slate-100">
-            {rows.map((item) => (
+            {(rows ?? []).map((item) => (
               <li key={item.id}>
                 <button type="button" onClick={() => setSelected(item)} className="w-full py-2 text-left text-[13px]">
                   <div className="flex flex-wrap justify-between gap-2">
@@ -91,7 +105,7 @@ export default function FeedbackInboxPage() {
                   </div>
                   <div className="truncate text-slate-700">{item.message}</div>
                   <div className="text-[11px] text-slate-500">
-                    {item.anonymous ? t("v3.inbox.anonymous") : (item.senderName ?? "—")} · {item.departmentName ?? t("v3.inbox.general")} · {formatDate(item.createdAt, i18n.language)}
+                    {item.anonymous ? t("v3.inbox.anonymous") : (item.senderName ?? "—")} · {item.departmentName ?? t("v3.inbox.general")} · {item.isPublic ? t("v3.inbox.public") : t("v3.inbox.private")} · {formatDate(item.createdAt, i18n.language)}
                   </div>
                 </button>
               </li>
