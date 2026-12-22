@@ -57,7 +57,7 @@ export default function DatePickerPortal({
 }: DatePickerPortalProps) {
   const triggerRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const placement = usePopoverPosition({ triggerRef, popoverHeight: 360, open });
+  const placement = usePopoverPosition({ triggerRef, popoverHeight: 480, open });
 
   const today = new Date();
   const seed = value ? new Date(value.getFullYear(), value.getMonth(), 1) : new Date(today.getFullYear(), today.getMonth(), 1);
@@ -114,7 +114,7 @@ export default function DatePickerPortal({
             style={{
               position: "fixed",
               top: placement.top,
-              left: placement.left,
+              left: Math.max(8, Math.min(placement.left, window.innerWidth - 366)),
               zIndex: 9999,
               background: "var(--it-card-bg, #ffffff)",
               color: "var(--color-text-default)",
@@ -122,7 +122,8 @@ export default function DatePickerPortal({
               borderRadius: 12,
               boxShadow: "0 12px 32px rgba(0,0,0,0.12)",
               padding: 12,
-              width: 280,
+              // 7 días de 44 px más sus separaciones.
+              width: "min(358px, calc(100vw - 16px))",
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
@@ -136,7 +137,7 @@ export default function DatePickerPortal({
               >
                 ‹
               </button>
-              <ITText as="span" style={{ fontSize: 13, fontWeight: 700, textTransform: "capitalize" }}>
+              <ITText as="span" style={{ fontSize: 14, fontWeight: 700, textTransform: "capitalize" }}>
                 {monthLabel}
               </ITText>
               <button
@@ -153,9 +154,9 @@ export default function DatePickerPortal({
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(7, 1fr)",
+                gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
                 gap: 4,
-                fontSize: 10,
+                fontSize: 14,
                 color: "var(--color-text-muted, #64748b)",
                 marginBottom: 4,
                 textTransform: "uppercase",
@@ -167,7 +168,7 @@ export default function DatePickerPortal({
                 </div>
               ))}
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
+            <div className="grid grid-cols-7 gap-1">
               {cells.map((cell, i) => {
                 const { date } = cell;
                 const isSel = value && dateToStr(date) === dateToStr(value);
@@ -209,14 +210,14 @@ export default function DatePickerPortal({
               <button
                 type="button"
                 onClick={() => emit(new Date())}
-                style={{ fontSize: 11, color: "var(--color-text-default, #475569)" }}
+                style={{ fontSize: 14, color: "var(--color-text-default, #475569)" }}
               >
                 {i18n.t("common:datePicker.today")}
               </button>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                style={{ fontSize: 11, color: "var(--color-text-default, #475569)" }}
+                style={{ fontSize: 14, color: "var(--color-text-default, #475569)" }}
               >
                 {i18n.t("common:datePicker.close")}
               </button>
@@ -231,7 +232,7 @@ export default function DatePickerPortal({
                 const d = strToDate(e.target.value);
                 if (d) emit(d);
               }}
-              style={{ marginTop: 8, width: "100%", fontSize: 12 }}
+              style={{ marginTop: 8, width: "100%", fontSize: 14 }}
               aria-label={i18n.t("common:datePicker.native", { label: label ?? name })}
             />
           </div>,

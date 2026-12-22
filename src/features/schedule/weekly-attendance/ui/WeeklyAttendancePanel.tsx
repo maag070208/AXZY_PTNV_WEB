@@ -238,6 +238,11 @@ export default function WeeklyAttendancePanel({ fx }: { fx: UseWeeklyAttendance 
           </ITFlex>
         </ITFlex>
 
+        {/* Por qué el total puede no ser el de Asistencias. */}
+        <ITText muted className="block px-5 pb-3 text-[14px]">
+          {t("scopeNote")}
+        </ITText>
+
         {legendOpen && (
           <ITFlex align="center" wrap="wrap" gap={2} className="  px-5 py-2.5">
             {WEEKLY_LEGEND.map((status) => (

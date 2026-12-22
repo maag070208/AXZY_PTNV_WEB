@@ -442,27 +442,92 @@ aside.w-\[72px\] > div[class*="rounded-[26px]"] [role="button"] > div {
   justify-content: center;
 }
 
-/* Celular: nada por debajo de 14 px y botones de al menos 44 px para tocarlos
-   bien. Es una regla general porque el tamaño chico está repetido en todas las
-   pantallas; en computadora cada pantalla conserva su densidad. */
-@media (max-width: 767px) {
-  .text-xs,
-  [class*="text-[8px]"],
-  [class*="text-[9px]"],
-  [class*="text-[10px]"],
-  [class*="text-[11px]"],
-  [class*="text-[12px]"],
-  [class*="text-[13px]"],
-  [class*="text-[9.5px]"],
-  [class*="text-[10.5px]"],
-  [class*="text-[11.5px]"],
-  [class*="text-[12.5px]"],
-  [class*="text-[13.5px]"] {
-    font-size: 14px;
+/* Letra mínima de 14 px y botones de 44 px: en celular, en toda la app; en
+   computadora, en RH, Muelle y tickets (`data-readable`, ver PrivateRoutes).
+   Las demás pantallas conservan su densidad en computadora.
+   Va en `base` con !important porque muchos textos usan `!text-[11px]`, y entre
+   capas un !important de una capa anterior gana al de `utilities`. */
+@layer base {
+  @media screen and (max-width: 767px) {
+    .text-xs,
+    [class*="text-[8px]"],
+    [class*="text-[9px]"],
+    [class*="text-[10px]"],
+    [class*="text-[11px]"],
+    [class*="text-[12px]"],
+    [class*="text-[13px]"],
+    [class*="text-[9.5px]"],
+    [class*="text-[10.5px]"],
+    [class*="text-[11.5px]"],
+    [class*="text-[12.5px]"],
+    [class*="text-[13.5px]"],
+    [class*="text-[0.6rem]"],
+    [class*="text-[0.65rem]"],
+    [class*="text-[0.68rem]"],
+    [class*="text-[0.7rem]"],
+    [class*="text-[0.72rem]"],
+    [class*="text-[0.75rem]"],
+    [class*="text-[0.78rem]"],
+    [class*="text-[0.8rem]"],
+    [class*="text-[0.82rem]"],
+    [class*="text-[0.85rem]"],
+    [style*="font-size: 0.68rem"],
+    [style*="font-size: 0.75rem"],
+    [style*="font-size: 0.78rem"],
+    [style*="font-size: 0.8rem"],
+    [style*="font-size: 0.8125rem"] {
+      font-size: 14px !important;
+    }
+
+    button:not([role="switch"], [role="checkbox"], [role="radio"]) {
+      min-height: 44px !important;
+    }
+
+    /* Los días de un calendario crecen de alto, no de ancho. */
+    button:not([role="switch"], [role="checkbox"], [role="radio"], .grid-cols-7 > *) {
+      min-width: 44px !important;
+    }
   }
 
-  button:not([role="switch"], [role="checkbox"], [role="radio"]) {
-    min-width: 44px;
-    min-height: 44px;
+  @media screen and (min-width: 768px) {
+    body[data-readable] .text-xs,
+    body[data-readable] [class*="text-[8px]"],
+    body[data-readable] [class*="text-[9px]"],
+    body[data-readable] [class*="text-[10px]"],
+    body[data-readable] [class*="text-[11px]"],
+    body[data-readable] [class*="text-[12px]"],
+    body[data-readable] [class*="text-[13px]"],
+    body[data-readable] [class*="text-[9.5px]"],
+    body[data-readable] [class*="text-[10.5px]"],
+    body[data-readable] [class*="text-[11.5px]"],
+    body[data-readable] [class*="text-[12.5px]"],
+    body[data-readable] [class*="text-[13.5px]"],
+    body[data-readable] [class*="text-[0.6rem]"],
+    body[data-readable] [class*="text-[0.65rem]"],
+    body[data-readable] [class*="text-[0.68rem]"],
+    body[data-readable] [class*="text-[0.7rem]"],
+    body[data-readable] [class*="text-[0.72rem]"],
+    body[data-readable] [class*="text-[0.75rem]"],
+    body[data-readable] [class*="text-[0.78rem]"],
+    body[data-readable] [class*="text-[0.8rem]"],
+    body[data-readable] [class*="text-[0.82rem]"],
+    body[data-readable] [class*="text-[0.85rem]"],
+    body[data-readable] [style*="font-size: 0.68rem"],
+    body[data-readable] [style*="font-size: 0.75rem"],
+    body[data-readable] [style*="font-size: 0.78rem"],
+    body[data-readable] [style*="font-size: 0.8rem"],
+    body[data-readable] [style*="font-size: 0.8125rem"] {
+      font-size: 14px !important;
+    }
+
+    /* Fuera: el menú lateral y los botones encimados en un campo o una foto. */
+    body[data-readable] button:not([role="switch"], [role="checkbox"], [role="radio"], .absolute, aside *) {
+      min-height: 44px !important;
+    }
+
+    /* Los días de un calendario crecen de alto, no de ancho. */
+    body[data-readable] button:not([role="switch"], [role="checkbox"], [role="radio"], .absolute, aside *, .grid-cols-7 > *) {
+      min-width: 44px !important;
+    }
   }
 }

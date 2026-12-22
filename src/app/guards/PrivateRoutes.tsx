@@ -1,5 +1,5 @@
 import { ITLayout, ITSidebarProps, ITToast, type ITNavigationItem } from "@axzydev/axzy_ui_system";
-import { Suspense, useEffect, useRef, useState, useCallback, type ReactNode } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, useCallback, type ReactNode } from "react";
 import {
   FaBoxes,
   FaDoorOpen,
@@ -45,6 +45,12 @@ const NAV_ICONS: Record<string, ReactNode> = {
   langostin: <FaLaptopCode size={14} />,
 };
 
+/** Pantallas con letra mínima de 14 px y botones de 44 px también en computadora. */
+const READABLE_PATHS = ["/hr", "/employees", "/departments", "/subareas", "/schedules", "/muelle", "/tickets"];
+
+const isReadablePath = (path: string): boolean =>
+  path === "/" || (!path.endsWith("/print") && READABLE_PATHS.some((base) => path === base || path.startsWith(`${base}/`)));
+
 /** Un clic de menú abre un rastro nuevo. */
 const NAV_ROOT = { state: { navRoot: true } } as const;
 
@@ -59,6 +65,13 @@ export default function PrivateRoutes() {
   const christmas = isChristmasSeason(useSeason());
   const [toast, setToast] = useState<string | null>(null);
   const { dispatch: dispatchTrail } = useNavigationTrail();
+
+  // En `body`, no en el contenido: los diálogos se montan fuera de él.
+  const readable = isReadablePath(location.pathname);
+  useLayoutEffect(() => {
+    document.body.toggleAttribute("data-readable", readable);
+    return () => document.body.removeAttribute("data-readable");
+  }, [readable]);
 
   // Al salir de la zona privada (logout) el rastro de navegación se borra.
   useEffect(() => () => dispatchTrail({ type: "CLEAR" }), [dispatchTrail]);

@@ -105,7 +105,7 @@
   },
   "table": {
     "title": "Empleados · {{count}}",
-    "staffAndOthers": "{{staff}} de la plantilla activa · {{others}} aparte (bajas, externos o números del reloj sin vincular)"
+    "staffAndOthers": "{{staff}} de la plantilla activa · {{others}} aparte (bajas, externos o números del reloj sin vincular). Las horas de todos se suman aquí; Pre-nómina no incluye externos ni números sin vincular."
   },
   "status": {
     "inactive": "Baja"

@@ -427,7 +427,7 @@
     "title": "Configuración de Muelle",
     "description": "Roles por persona y centro de costos por área.",
     "people": "Personas y roles",
-    "peopleHint": "Jefe firma el paso 1 y publica para su área. Compras autoriza en el paso 2 y genera la orden de compra. Dirección consulta, ya no firma. Admin configura Muelle.",
+    "peopleHint": "Jefe firma el paso 1 y publica para su área. Compras autoriza en el paso 2 y genera la orden de compra. Dirección consulta, ya no firma. El administrador configura Muelle.",
     "departments": "Áreas",
     "costCenter": "Centro de costos",
     "saved": "Guardado",
@@ -437,7 +437,7 @@
       "head": "Jefe",
       "purchasing": "Compras",
       "direction": "Dirección",
-      "admin": "Admin",
+      "admin": "Administrador",
       "active": "Activo",
       "manager": "Gerente",
       "feedback": "Buzón"

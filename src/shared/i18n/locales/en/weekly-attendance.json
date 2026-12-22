@@ -89,6 +89,7 @@
     "subtitle": "Things worth checking before closing the week."
   },
   "unlinked": "Not linked to the time clock",
+  "scopeNote": "Includes active staff and former staff with punches this week. Attendance may add up to more hours because it also counts external staff and unlinked clock numbers.",
   "unlinkedHint": "{{count}} person(s) not linked to the time clock: their days show no information. Link them in Access control → Time clock employees.",
   "withoutScheduleHint": "{{count}} person(s) without an assigned schedule: no overtime is calculated for them.",
   "tooltip": {
