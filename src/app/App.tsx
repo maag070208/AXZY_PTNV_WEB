@@ -92,6 +92,7 @@ const MuelleSurveysPage = lazyPage(() => import("@pages/muelle/SurveysPage"));
 const MuelleSurveyDetailPage = lazyPage(() => import("@pages/muelle/SurveyDetailPage"));
 const MuelleFeedbackPage = lazyPage(() => import("@pages/muelle/FeedbackPage"));
 const MuelleFeedbackInboxPage = lazyPage(() => import("@pages/muelle/FeedbackInboxPage"));
+const MuelleSupportPage = lazyPage(() => import("@pages/muelle/SupportPage"));
 const MuelleDirectoryPage = lazyPage(() => import("@pages/muelle/DirectoryPage"));
 const KitchenOverviewPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenOverviewPage })));
 const KitchenItemsPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenItemsPage })));
@@ -197,6 +198,7 @@ export default function App() {
         <Route path="/muelle/calendar" element={<MuelleCalendarPage />} />
         <Route path="/muelle/surveys" element={<MuelleSurveysPage />} />
         <Route path="/muelle/surveys/:id" element={<MuelleSurveyDetailPage />} />
+        <Route path="/muelle/support" element={<MuelleSupportPage />} />
         <Route path="/muelle/feedback" element={<MuelleFeedbackPage />} />
         <Route path="/muelle/feedback/inbox" element={<MuelleFeedbackInboxPage />} />
         <Route path="/dashboard" element={<HomePage />} />

@@ -12,4 +12,5 @@ export { default as MuelleSurveysPage } from "./SurveysPage";
 export { default as MuelleSurveyDetailPage } from "./SurveyDetailPage";
 export { default as MuelleFeedbackPage } from "./FeedbackPage";
 export { default as MuelleFeedbackInboxPage } from "./FeedbackInboxPage";
+export { default as MuelleSupportPage } from "./SupportPage";
 export { default as MuelleDirectoryPage } from "./DirectoryPage";

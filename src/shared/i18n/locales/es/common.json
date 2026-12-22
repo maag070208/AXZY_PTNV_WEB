@@ -135,7 +135,8 @@
     "muelleSurveys": "Encuestas",
     "muelleFeedback": "Quejas",
     "muelleCalendar": "Calendario",
-    "muelleSuppliers": "Proveedores"
+    "muelleSuppliers": "Proveedores",
+    "muelleSupport": "Apoyo al personal"
   },
   "files": {
     "access": "accesos",

@@ -72,6 +72,18 @@ export const HELP_HIDDEN_ROUTES = ["/login", "/employees/sync", "/linen/tablet"]
 
 export const HELP_SCREENS: HelpScreen[] = [
   {
+    screenId: "muelle.support",
+    title: "Apoyo al personal",
+    route: "/muelle/support",
+    explain: "Aquí están tus objetivos, tus acciones de mejora y tus puntos.",
+    match: (p) => p === "/muelle/support" || p.startsWith("/muelle/support/"),
+    actions: [
+      { label: "¿Cómo gano puntos?", answer: "Cumple una acción, toca «Ya la cumplí» y, si quieres, adjunta evidencia. Los puntos se suman cuando la aprueban." },
+      { label: "¿Quién ve mis puntos?", answer: "Solo tú, tu jefe y Recursos Humanos. No hay lista pública y no cambian tu nómina." },
+      { label: "Ir al inicio", to: "/" },
+    ],
+  },
+  {
     screenId: "muelle.directory",
     title: "Directorio",
     route: "/muelle/directory",

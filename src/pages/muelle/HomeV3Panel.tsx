@@ -32,6 +32,7 @@ export function HomeV3Panel({ roles }: Props) {
     { label: t("v3.feedback.title"), path: "/muelle/feedback", show: true },
     { label: t("v3.inbox.title"), path: "/muelle/feedback/inbox", show: roles.isDirection || roles.isFeedbackReviewer || roles.isHr },
     { label: t("v3.directory.title"), path: "/muelle/directory", show: true },
+    { label: t("support.title"), path: "/muelle/support", show: true },
     { label: t("v3.suppliers.title"), path: "/muelle/suppliers", show: canViewSuppliers(roles) },
   ].filter((link) => link.show);
 

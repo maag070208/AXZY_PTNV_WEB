@@ -34,6 +34,7 @@ export type NavLabelKey =
   | "nav.muelleFeedback"
   | "nav.muelleCalendar"
   | "nav.muelleSuppliers"
+  | "nav.muelleSupport"
   | "nav.tasks"
   | "nav.tickets"
   | "nav.adminTasks"
@@ -201,6 +202,7 @@ const ALL_SCREENS: readonly AppScreen[] = [
       { id: "muelleSurveys", labelKey: "nav.muelleSurveys", path: "/muelle/surveys" },
       { id: "muelleFeedback", labelKey: "nav.muelleFeedback", path: "/muelle/feedback" },
       { id: "muelleCalendar", labelKey: "nav.muelleCalendar", path: "/muelle/calendar" },
+      { id: "muelleSupport", labelKey: "nav.muelleSupport", path: "/muelle/support" },
       { id: "muelleSuppliers", labelKey: "nav.muelleSuppliers", path: "/muelle/suppliers", muelleRole: true },
     ],
   },
