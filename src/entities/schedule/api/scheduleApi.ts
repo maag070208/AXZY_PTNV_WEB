@@ -81,8 +81,8 @@ export const scheduleApi = {
     api.post<{ copied: number }>(`/schedules/roster/copy-week`, data),
 
   /** Reporte semanal de asistencia de un departamento (RH). */
-  weeklyAttendance: (query: WeeklyAttendanceQuery) =>
-    api.post<WeeklyAttendanceReport>(`/schedules/weekly-attendance`, query),
+  weeklyAttendance: (query: WeeklyAttendanceQuery, signal?: AbortSignal) =>
+    api.post<WeeklyAttendanceReport>(`/schedules/weekly-attendance`, query, { signal }),
 
   /** Excel de la pre-nómina (formato RH → México), lo genera la API. */
   weeklyAttendanceExcel: (query: WeeklyAttendanceQuery) =>

@@ -898,6 +898,12 @@
     "altaDone": "Dada de alta en {{clock}}",
     "altaPending": "{{clock}} es de solo lectura: el alta queda pendiente ahí",
     "altaRequestFailed": "No se pudo dar de alta en los relojes",
+    "bajaRequestFailed": "No se pudo confirmar la baja en los relojes; la persona puede seguir registrada",
+    "bajaNoResponse": "{{clock}} no respondió: la persona puede seguir registrada ahí",
+    "altaNoResponse": "{{clock}} no respondió: falta darla de alta ahí",
+    "bajaRunning": "Quitando a la persona de los relojes…",
+    "altaRunning": "Dando de alta a la persona en los relojes…",
+    "retry": "Reintentar",
     "failed": "No se pudo actualizar {{clock}}"
   },
   "summary": {

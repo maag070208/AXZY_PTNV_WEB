@@ -18,7 +18,34 @@ export const describeClockSync = (results: ClockSyncResult[], action: "baja" | "
     .map((r) => {
       if (r.ok) return i18n.t(`time-clock:clockSync.${action}Done`, { clock: r.name });
       if (r.code === "TIME_CLOCK_READ_ONLY") return i18n.t(`time-clock:clockSync.${action}Pending`, { clock: r.name });
+      if (r.code === "TIME_CLOCK_NO_RESPONSE") return i18n.t(`time-clock:clockSync.${action}NoResponse`, { clock: r.name });
       return i18n.t("time-clock:clockSync.failed", { clock: r.name });
     })
     .join(" · ");
+};
+
+export interface ClockSyncOutcome {
+  /** null = no había nada que hacer en ningún reloj. */
+  message: string | null;
+  /** Algún reloj no se pudo actualizar: conviene volver a intentarlo. */
+  failed: boolean;
+}
+
+/**
+ * Corre el alta o la baja en los relojes. Nunca lanza: un reloj que falla no
+ * deshace lo que ya se guardó en el sistema.
+ */
+export const runClockSync = async (
+  run: () => Promise<{ results: ClockSyncResult[] }>,
+  action: "baja" | "alta"
+): Promise<ClockSyncOutcome> => {
+  try {
+    const { results } = await run();
+    return {
+      message: describeClockSync(results, action),
+      failed: results.some((r) => !r.ok && r.code !== "TIME_CLOCK_READ_ONLY"),
+    };
+  } catch {
+    return { message: i18n.t(`time-clock:clockSync.${action}RequestFailed`), failed: true };
+  }
 };

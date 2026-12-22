@@ -92,10 +92,11 @@ export const useWeeklyAttendance = ({
   const queryKey = `${date}|${departmentId}|${q}`;
   useEffect(() => {
     let active = true;
+    const request = new AbortController();
     setLoading(true);
     setError(null);
     scheduleApi
-      .weeklyAttendance({ date, departmentId: departmentId || undefined, q: q || undefined })
+      .weeklyAttendance({ date, departmentId: departmentId || undefined, q: q || undefined }, request.signal)
       .then((res) => {
         if (!active) return;
         setReport(res);
@@ -106,6 +107,7 @@ export const useWeeklyAttendance = ({
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
+      request.abort();
     };
   }, [date, departmentId, q, t]);
 
@@ -120,12 +122,14 @@ export const useWeeklyAttendance = ({
   useEffect(() => {
     if (!filtered || hasWeek) return undefined;
     let active = true;
+    const request = new AbortController();
     scheduleApi
-      .weeklyAttendance({ date })
+      .weeklyAttendance({ date }, request.signal)
       .then((res) => active && setWeekReport({ date, report: res }))
       .catch(() => active && setWeekReport(null));
     return () => {
       active = false;
+      request.abort();
     };
   }, [date, filtered, hasWeek]);
   const reviewReport = hasWeek ? weekReport.report : null;

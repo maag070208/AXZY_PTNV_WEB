@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { i18n } from "@shared/i18n";
 import { personalApi } from "@entities/hr";
 import type {
@@ -10,7 +10,7 @@ import type {
   Gender,
 } from "@entities/hr";
 import { usersApi, useCan } from "@entities/user";
-import { describeClockSync, timeClockApi } from "@entities/time-clock";
+import { runClockSync, timeClockApi } from "@entities/time-clock";
 
 /** Tope de subida: igual a client_max_body_size de nginx y al límite de multer del API. */
 const MAX_UPLOAD_MB = 15;
@@ -18,16 +18,6 @@ const tooLarge = (file: File) =>
   file.size > MAX_UPLOAD_MB * 1024 * 1024
     ? i18n.t("employees:detail.fileTooLarge", { size: (file.size / 1024 / 1024).toFixed(1), max: MAX_UPLOAD_MB })
     : null;
-
-/** Baja o alta en los relojes. Un fallo del reloj no revierte la baja o el alta de la persona en el sistema. */
-const clockSync = async (run: () => Promise<{ results: Parameters<typeof describeClockSync>[0] }>, action: "baja" | "alta") => {
-  try {
-    const { results } = await run();
-    return describeClockSync(results, action);
-  } catch {
-    return i18n.t("time-clock:clockSync.failed", { clock: "reloj" });
-  }
-};
 
 export const useEmployeeDetail = (id: string | undefined) => {
   const [profile, setProfile] = useState<PersonalProfile | null>(null);
@@ -39,7 +29,12 @@ export const useEmployeeDetail = (id: string | undefined) => {
   const [error, setError] = useState<string | null>(null);
   const canWriteClock = useCan("time_clock.write");
   /** Qué pasó en los relojes tras dar de baja o de alta a la persona. */
-  const [clockNotice, setClockNotice] = useState<string | null>(null);
+  const [clockNotice, setClockNotice] = useState<{ message: string; running: boolean; retry?: () => void } | null>(null);
+  const currentId = useRef(id);
+  useEffect(() => {
+    currentId.current = id;
+    setClockNotice(null);
+  }, [id]);
   const [saving, setSaving] = useState(false);
 
   const [editOpen, setEditOpen] = useState(false);
@@ -128,12 +123,27 @@ export const useEmployeeDetail = (id: string | undefined) => {
     }
   };
 
+  /** Actualiza los relojes aparte: la baja o el alta ya quedó guardada y la pantalla no espera. */
+  const syncClocks = async (userId: string, action: "baja" | "alta") => {
+    if (!canWriteClock) return;
+    setClockNotice({ message: i18n.t(`time-clock:clockSync.${action}Running`), running: true });
+    const { message, failed } = await runClockSync(
+      () => (action === "baja" ? timeClockApi.employeeClockBajaAll(userId) : timeClockApi.employeeClockAltaAll(userId)),
+      action
+    );
+    // Si mientras tanto se abrió la ficha de otra persona, el aviso ya no es de esta pantalla.
+    if (currentId.current !== userId) return;
+    setClockNotice(
+      message ? { message, running: false, retry: failed ? () => void syncClocks(userId, action) : undefined } : null
+    );
+  };
+
   const confirmDeactivate = async (reason: string) => {
     if (!id) return;
     setError(null);
     try {
       await usersApi.deactivate(id, { reason, notifyUser: true });
-      setClockNotice(canWriteClock ? await clockSync(() => timeClockApi.employeeClockBajaAll(id), "baja") : null);
+      void syncClocks(id, "baja");
       setProfile((p) =>
         p
           ? {
@@ -156,7 +166,7 @@ export const useEmployeeDetail = (id: string | undefined) => {
     setError(null);
     try {
       await usersApi.reactivate(id);
-      setClockNotice(canWriteClock ? await clockSync(() => timeClockApi.employeeClockAltaAll(id), "alta") : null);
+      void syncClocks(id, "alta");
       setProfile((p) => (p ? { ...p, active: true } : p));
     } catch (e: any) {
       setError(e.message ?? i18n.t("employees:detail.reactivateError"));

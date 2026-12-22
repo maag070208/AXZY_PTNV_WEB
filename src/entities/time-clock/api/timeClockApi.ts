@@ -78,11 +78,12 @@ export const timeClockApi = {
       captureId,
     }),
   employeeClockBajaAll: (userId: string) =>
-    api.post<{ results: ClockSyncResult[] }>(`/time-clock/employees/${userId}/clock-baja-all`, {}),
+    api.post<{ results: ClockSyncResult[] }>(`/time-clock/employees/${userId}/clock-baja-all`, {}, { timeout: 60_000 }),
   employeeClockAltaAll: (userId: string) =>
     api.post<{ results: Array<{ serial: string; name: string; ok: boolean; code?: string }> }>(
       `/time-clock/employees/${userId}/clock-alta-all`,
-      {}
+      {},
+      { timeout: 60_000 }
     ),
   employeeClockAlta: (userId: string, serial: string) =>
     api.post<{ serial: string; employeeNumber: string; name: string }>(`/time-clock/employees/${userId}/clock-alta`, { serial }),

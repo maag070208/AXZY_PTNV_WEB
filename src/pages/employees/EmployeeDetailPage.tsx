@@ -1,3 +1,4 @@
+import { i18n } from "@shared/i18n";
 import { useState } from "react";
 import {
   ITAlert,
@@ -141,8 +142,23 @@ export default function EmployeeDetailPage() {
         </ITAlert>
       )}
       {detail.clockNotice && (
-        <ITAlert variant="info" dismissible onDismiss={detail.dismissClockNotice}>
-          {detail.clockNotice}
+        <ITAlert
+          variant={detail.clockNotice.retry ? "warning" : "info"}
+          dismissible={!detail.clockNotice.running}
+          onDismiss={detail.dismissClockNotice}
+        >
+          <ITFlex align="center" gap={3} wrap="wrap">
+            <span role="status">{detail.clockNotice.message}</span>
+            {detail.clockNotice.retry && (
+              <ITButton
+                variant="outlined"
+                color="primary"
+                size="sm"
+                label={i18n.t("time-clock:clockSync.retry")}
+                onClick={detail.clockNotice.retry}
+              />
+            )}
+          </ITFlex>
         </ITAlert>
       )}
 

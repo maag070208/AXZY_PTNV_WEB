@@ -2,22 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import type { ITDataTableFetchParams } from "@axzydev/axzy_ui_system";
 import { useTranslation } from "react-i18next";
 import { usersApi, useCan, type User } from "@entities/user";
-import { describeClockSync, timeClockApi } from "@entities/time-clock";
+import { runClockSync, timeClockApi, type ClockSyncOutcome } from "@entities/time-clock";
 import { departmentsApi, type Department } from "@entities/department";
 import { i18n } from "@shared/i18n";
-
-/** Resumen de baja o alta en los relojes para el aviso. Un fallo del reloj no deshace la acción en el sistema. */
-const clockSyncNotice = async (
-  run: () => Promise<{ results: Parameters<typeof describeClockSync>[0] }>,
-  action: "baja" | "alta"
-): Promise<string | null> => {
-  try {
-    const { results } = await run();
-    return describeClockSync(results, action);
-  } catch {
-    return i18n.t("time-clock:clockSync.failed", { clock: "reloj" });
-  }
-};
 
 export const useUsersList = () => {
   const canWriteClock = useCan("time_clock.write");
@@ -71,6 +58,14 @@ export const useUsersList = () => {
     };
   }, []);
 
+  /** Avisa que ya se guardó y, cuando terminen los relojes, qué pasó en ellos. */
+  const announceClocks = (saved: string, person: string, sync: Promise<ClockSyncOutcome> | null) => {
+    setToast({ message: saved, type: "success" });
+    void sync?.then(({ message, failed }) => {
+      if (message) setToast({ message: `${person}: ${message}`, type: failed ? "error" : "success" });
+    });
+  };
+
   /**
    * Confirmación de baja explícita: usa el endpoint /deactivate con motivo.
    * El diálogo de motivo se gestiona en la UI (DeactivateDialog). Esta función
@@ -83,8 +78,12 @@ export const useUsersList = () => {
     try {
       await usersApi.deactivate(target.id, { reason, notifyUser: true });
       setReloadKey((k) => k + 1);
-      const notice = canWriteClock ? await clockSyncNotice(() => timeClockApi.employeeClockBajaAll(target.id), "baja") : null;
-      setToast({ message: [tt("list.toastDeactivated"), notice].filter(Boolean).join(". "), type: "success" });
+      // Los relojes tardan: se actualizan aparte, sin detener la pantalla.
+      announceClocks(
+        tt("list.toastDeactivated"),
+        target.name,
+        canWriteClock ? runClockSync(() => timeClockApi.employeeClockBajaAll(target.id), "baja") : null
+      );
     } catch (e: any) {
       setToast({ message: e.message || tt("list.errorDeactivate"), type: "error" });
     }
@@ -120,8 +119,12 @@ export const useUsersList = () => {
     try {
       await usersApi.reactivate(target.id);
       setReloadKey((k) => k + 1);
-      const notice = canWriteClock ? await clockSyncNotice(() => timeClockApi.employeeClockAltaAll(target.id), "alta") : null;
-      setToast({ message: [tt("list.toastReactivated"), notice].filter(Boolean).join(". "), type: "success" });
+      // Los relojes tardan: se actualizan aparte, sin detener la pantalla.
+      announceClocks(
+        tt("list.toastReactivated"),
+        target.name,
+        canWriteClock ? runClockSync(() => timeClockApi.employeeClockAltaAll(target.id), "alta") : null
+      );
     } catch (e: any) {
       setToast({ message: e.message || tt("list.errorReactivate"), type: "error" });
     }

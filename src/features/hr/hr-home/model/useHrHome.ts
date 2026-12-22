@@ -126,15 +126,16 @@ export const useHrHome = () => {
   // ── Lo pendiente de hoy: cada widget pide su permiso y recorta por alcance ──
   useEffect(() => {
     let active = true;
+    const request = new AbortController();
     if (canAttendance) {
       dashboardApi
-        .attendanceToday()
+        .attendanceToday(request.signal)
         .then((data) => active && setAttendance(data))
         .catch(() => active && setAttendance(null));
     }
     if (canOvertime) {
       dashboardApi
-        .overtimeWeek()
+        .overtimeWeek(request.signal)
         .then((data) => active && setOvertime(data))
         .catch(() => active && setOvertime(null));
     }
@@ -146,6 +147,7 @@ export const useHrHome = () => {
     }
     return () => {
       active = false;
+      request.abort();
     };
   }, [canAttendance, canOvertime, canRecords]);
 
@@ -153,10 +155,11 @@ export const useHrHome = () => {
   useEffect(() => {
     if (!canPayroll) return undefined;
     let active = true;
+    const request = new AbortController();
     setReportLoading(true);
     setReportError(null);
     scheduleApi
-      .weeklyAttendance({ date: weekStart })
+      .weeklyAttendance({ date: weekStart }, request.signal)
       .then((data) => active && setReport(data))
       .catch((error: unknown) =>
         active && setReportError(error instanceof Error ? error.message : t("errors.week"))
@@ -170,6 +173,7 @@ export const useHrHome = () => {
       );
     return () => {
       active = false;
+      request.abort();
     };
   }, [canPayroll, weekStart, t]);
 

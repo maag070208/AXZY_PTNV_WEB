@@ -898,6 +898,12 @@
     "altaDone": "Added to {{clock}}",
     "altaPending": "{{clock}} is read-only: the addition stays pending there",
     "altaRequestFailed": "Could not enroll in the clocks",
+    "bajaRequestFailed": "Could not confirm the removal from the clocks; the person may still be registered",
+    "bajaNoResponse": "{{clock}} did not respond: the person may still be registered there",
+    "altaNoResponse": "{{clock}} did not respond: the person still has to be added there",
+    "bajaRunning": "Removing the person from the clocks…",
+    "altaRunning": "Adding the person to the clocks…",
+    "retry": "Retry",
     "failed": "Could not update {{clock}}"
   },
   "summary": {
