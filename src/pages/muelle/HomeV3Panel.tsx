@@ -54,8 +54,8 @@ export function HomeV3Panel({ roles }: Props) {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <PanelCard>
           <ITText className="mb-2 text-[14px] font-bold text-slate-800">{t("v3.home.upcoming")}</ITText>
-          {extras?.upcomingEvents.length === 0 && <ITText className="text-[12px] text-slate-500">{t("v3.home.noUpcoming")}</ITText>}
-          <ul className="space-y-1 text-[13px]">
+          {extras?.upcomingEvents.length === 0 && <ITText className="text-[14px] text-slate-500">{t("v3.home.noUpcoming")}</ITText>}
+          <ul className="space-y-1 text-[14px]">
             {extras?.upcomingEvents.map((event) => (
               <li key={event.id}>
                 <strong>{event.title}</strong>
@@ -67,8 +67,8 @@ export function HomeV3Panel({ roles }: Props) {
 
         <PanelCard>
           <ITText className="mb-2 text-[14px] font-bold text-slate-800">{t("v3.home.birthdays")}</ITText>
-          {extras?.birthdays.length === 0 && <ITText className="text-[12px] text-slate-500">{t("v3.home.noBirthdays")}</ITText>}
-          <ul className="space-y-1 text-[13px]">
+          {extras?.birthdays.length === 0 && <ITText className="text-[14px] text-slate-500">{t("v3.home.noBirthdays")}</ITText>}
+          <ul className="space-y-1 text-[14px]">
             {extras?.birthdays.map((person) => (
               <li key={person.id}>
                 <strong>{person.day}</strong> · {person.name}
@@ -80,8 +80,8 @@ export function HomeV3Panel({ roles }: Props) {
 
         <PanelCard>
           <ITText className="mb-2 text-[14px] font-bold text-slate-800">{t("v3.home.surveys")}</ITText>
-          {extras?.surveysPending.length === 0 && <ITText className="text-[12px] text-slate-500">{t("v3.home.noSurveys")}</ITText>}
-          <ul className="space-y-1 text-[13px]">
+          {extras?.surveysPending.length === 0 && <ITText className="text-[14px] text-slate-500">{t("v3.home.noSurveys")}</ITText>}
+          <ul className="space-y-1 text-[14px]">
             {extras?.surveysPending.map((survey) => (
               <li key={survey.id}>
                 <button type="button" className="text-left font-semibold text-slate-800 underline" onClick={() => navigate(`/muelle/surveys/${survey.id}`)}>
@@ -96,7 +96,7 @@ export function HomeV3Panel({ roles }: Props) {
           <ITText className="mb-2 text-[14px] font-bold text-slate-800">
             {t("v3.home.toReceive", { count: extras?.toReceive.count ?? 0 })}
           </ITText>
-          <ul className="space-y-1 text-[13px]">
+          <ul className="space-y-1 text-[14px]">
             {extras?.toReceive.items.map((item) => (
               <li key={item.id}>
                 <button type="button" className="text-left font-semibold text-slate-800 underline" onClick={() => navigate(`/muelle/purchase-orders/${item.id}`)}>

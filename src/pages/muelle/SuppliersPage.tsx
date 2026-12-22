@@ -91,8 +91,8 @@ export default function SuppliersPage() {
 
         <PanelCard>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-[13px]">
-              <thead className="text-[11px] uppercase text-slate-500">
+            <table className="w-full text-left text-[14px]">
+              <thead className="text-[14px] uppercase text-slate-500">
                 <tr>
                   <th className="py-2">{t("v3.suppliers.name")}</th>
                   <th>{t("v3.suppliers.category")}</th>
@@ -109,7 +109,7 @@ export default function SuppliersPage() {
                   <tr key={row.id} className={`border-t border-slate-100 ${row.active ? "" : "opacity-50"}`}>
                     <td className="py-2 font-semibold text-slate-800">
                       {row.name}
-                      {!row.active && <span className="ml-2 text-[11px] text-slate-500">{t("v3.suppliers.inactive")}</span>}
+                      {!row.active && <span className="ml-2 text-[14px] text-slate-500">{t("v3.suppliers.inactive")}</span>}
                     </td>
                     <td>{row.category ?? "—"}</td>
                     <td>{row.contactName ?? "—"}</td>
@@ -150,7 +150,7 @@ export default function SuppliersPage() {
               <ITInput name="taxId" label={t("v3.suppliers.taxId")} value={form.taxId ?? ""} onChange={set("taxId")} />
               <ITInput name="paymentTerms" label={t("v3.suppliers.terms")} value={form.paymentTerms ?? ""} onChange={set("paymentTerms")} />
               <ITInput name="notes" label={t("v3.suppliers.notes")} value={form.notes ?? ""} onChange={set("notes")} />
-              <label className="flex items-center gap-2 text-[13px] text-slate-700">
+              <label className="flex items-center gap-2 text-[14px] text-slate-700">
                 <input
                   type="checkbox"
                   checked={form.active ?? true}

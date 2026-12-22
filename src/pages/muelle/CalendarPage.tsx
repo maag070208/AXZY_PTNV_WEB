@@ -164,10 +164,10 @@ export default function CalendarPage() {
         </ITFlex>
 
         <PanelCard>
-          {byDay.length === 0 && <ITText className="text-[13px] text-slate-500">{t("v3.calendar.empty")}</ITText>}
+          {byDay.length === 0 && <ITText className="text-[14px] text-slate-500">{t("v3.calendar.empty")}</ITText>}
           {byDay.map(([day, items]) => (
             <div key={day} className="border-t border-slate-100 py-2 first:border-t-0">
-              <ITText className="mb-1 text-[12px] font-bold uppercase text-slate-500">
+              <ITText className="mb-1 text-[14px] font-bold uppercase text-slate-500">
                 {new Date(`${day}T12:00:00`).toLocaleDateString(i18n.language, { weekday: "long", day: "numeric", month: "long" })}
               </ITText>
               <ul className="space-y-2">
@@ -176,16 +176,16 @@ export default function CalendarPage() {
                     <div>
                       <div className="font-semibold">
                         {event.title}
-                        <span className="ml-2 text-[11px] font-normal">{t(`v3.calendar.types.${event.type}`)}</span>
+                        <span className="ml-2 text-[14px] font-normal">{t(`v3.calendar.types.${event.type}`)}</span>
                       </div>
-                      <div className="text-[12px]">
+                      <div className="text-[14px]">
                         {event.allDay ? t("v3.calendar.allDay") : `${formatDateTime(event.startsAt, i18n.language)} – ${formatDateTime(event.endsAt, i18n.language)}`}
                         {event.location && ` · ${event.location}`}
                         {event.departmentName && ` · ${event.departmentName}`}
                       </div>
-                      <div className="text-[11px] opacity-80">{t("v3.calendar.addedBy", { name: event.authorName })}</div>
+                      <div className="text-[14px] opacity-80">{t("v3.calendar.addedBy", { name: event.authorName })}</div>
                       {event.overlaps.length > 0 && (
-                        <div className="mt-1 text-[11px] font-semibold text-rose-700">
+                        <div className="mt-1 text-[14px] font-semibold text-rose-700">
                           {t("v3.calendar.overlapsWith", { titles: event.overlaps.map((o) => o.title).join(", ") })}
                         </div>
                       )}
@@ -210,7 +210,7 @@ export default function CalendarPage() {
             </ITText>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <ITInput name="eventTitle" label={t("v3.calendar.fieldTitle")} value={form.title} onChange={set("title")} />
-              <label className="flex flex-col gap-1 text-[13px] text-slate-700">
+              <label className="flex flex-col gap-1 text-[14px] text-slate-700">
                 {t("v3.calendar.type")}
                 <select
                   className="rounded-md border border-slate-300 px-2 py-2"
@@ -223,7 +223,7 @@ export default function CalendarPage() {
                 </select>
               </label>
               <ITInput name="eventLocation" label={t("v3.calendar.location")} value={form.location ?? ""} onChange={set("location")} />
-              <label className="flex items-center gap-2 text-[13px] text-slate-700">
+              <label className="flex items-center gap-2 text-[14px] text-slate-700">
                 <input type="checkbox" checked={form.allDay === true} onChange={(event) => setForm((prev) => ({ ...prev, allDay: event.target.checked }))} />
                 {t("v3.calendar.allDay")}
               </label>

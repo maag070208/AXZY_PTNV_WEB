@@ -23,7 +23,7 @@ type Step = "choose" | Field | "done";
 type Message = { id: number; from: "agent" | "user"; text: string };
 
 const primaryChip =
-  "cursor-pointer rounded-full px-4 py-2 text-[12.5px] font-semibold transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40";
+  "cursor-pointer rounded-full px-4 py-2 text-[14px] font-semibold transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40";
 
 const primaryStyle = {
   backgroundColor: "var(--it-bento-ink-bg, var(--color-primary))",
@@ -181,7 +181,7 @@ export default function ScheduleEditAgent({ onDone, targetId }: Props) {
   return (
     <ITFlex direction="column" className="relative h-full min-h-0">
       <ITFlex align="center" gap={2} className="shrink-0 border-b border-slate-200/70 px-4 py-2">
-        <ITText className="min-w-0 flex-1 truncate !text-[12px] font-bold">
+        <ITText className="min-w-0 flex-1 truncate !text-[14px] font-bold">
           {schedule ? schedule.name : t("editAgent.title")}
         </ITText>
         <button
@@ -210,7 +210,7 @@ export default function ScheduleEditAgent({ onDone, targetId }: Props) {
                 ) : (
                   <ITText as="span" aria-hidden className="w-[38px] shrink-0" />
                 )}
-                <ITText as="span" className="w-fit max-w-[82%] rounded-2xl rounded-bl-md bg-[var(--it-card-bg)] px-3.5 py-2 !text-[12.5px] leading-snug shadow-sm">
+                <ITText as="span" className="w-fit max-w-[82%] rounded-2xl rounded-bl-md bg-[var(--it-card-bg)] px-3.5 py-2 !text-[14px] leading-snug shadow-sm">
                   {m.text}
                 </ITText>
               </ITFlex>
@@ -218,7 +218,7 @@ export default function ScheduleEditAgent({ onDone, targetId }: Props) {
           }
           return (
             <ITFlex key={m.id} align="end" justify="end" gap={1.5} className="agent-pop max-w-full self-end">
-              <ITText as="span" className="w-fit max-w-[78%] rounded-2xl rounded-br-md bg-[var(--it-bento-ink-bg,var(--color-primary))] px-3.5 py-2 !text-[12.5px] font-semibold leading-snug text-[var(--it-bento-ink-text,#fff)]">
+              <ITText as="span" className="w-fit max-w-[78%] rounded-2xl rounded-br-md bg-[var(--it-bento-ink-bg,var(--color-primary))] px-3.5 py-2 !text-[14px] font-semibold leading-snug text-[var(--it-bento-ink-text,#fff)]">
                 {m.text}
               </ITText>
               <ProfileAvatar name={userName} size="xs" />
@@ -228,7 +228,7 @@ export default function ScheduleEditAgent({ onDone, targetId }: Props) {
         {typing && (
           <ITFlex align="center" gap={1.5}>
             <LangostinAvatar anim="think" size={22} />
-            <ITText muted className="!text-[11.5px]">
+            <ITText muted className="!text-[14px]">
               Langostín…
             </ITText>
           </ITFlex>
@@ -239,7 +239,7 @@ export default function ScheduleEditAgent({ onDone, targetId }: Props) {
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-[color-mix(in_srgb,var(--it-card-bg)_82%,transparent)] backdrop-blur-sm" role="status" aria-live="polite">
           <ITFlex direction="column" align="center" gap={2}>
             <LangostinAvatar anim="work" size={44} />
-            <ITText className="!text-[13px] font-bold">{t("agent.saving")}</ITText>
+            <ITText className="!text-[14px] font-bold">{t("agent.saving")}</ITText>
             <ITLoader variant="dots" size="md" color="primary" />
           </ITFlex>
         </div>
@@ -247,7 +247,7 @@ export default function ScheduleEditAgent({ onDone, targetId }: Props) {
 
       <div className="shrink-0   px-4 py-3">
         {error && (
-          <ITText className="mb-2 block !text-[11.5px] font-semibold text-[color:var(--color-danger)]">{error}</ITText>
+          <ITText className="mb-2 block !text-[14px] font-semibold text-[color:var(--color-danger)]">{error}</ITText>
         )}
         {step === "choose" ? (
           <ITFlex wrap="wrap" gap={1.5}>

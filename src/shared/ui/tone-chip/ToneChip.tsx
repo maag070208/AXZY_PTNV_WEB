@@ -25,8 +25,8 @@ interface Props {
 }
 
 const SIZE: Record<ToneChipSize, string> = {
-  sm: "px-2.5 py-0.5 text-[11px]",
-  md: "px-3 py-1 text-xs",
+  sm: "px-2.5 py-0.5 text-[14px]",
+  md: "px-3 py-1 text-[14px]",
 };
 
 /**

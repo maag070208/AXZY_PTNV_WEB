@@ -103,6 +103,13 @@
       "greetingGuest": "Happy holidays",
       "bannerTitle": "Merry Christmas and a prosperous New Year!",
       "bannerMessage": "Thank you for your work this year. From the whole Puerto Nuevo Hotel & Villas team."
+    },
+    "search": {
+      "manuals": "Manuals",
+      "announcements": "Announcements",
+      "people": "People",
+      "screens": "Screens",
+      "openScreen": "Open screen"
     }
   },
   "status": {
@@ -372,7 +379,8 @@
       "submitMany_one": "Upload 1 document",
       "submitMany_other": "Upload {{count}} documents",
       "uploaded_one": "1 document uploaded",
-      "uploaded_other": "{{count}} documents uploaded"
+      "uploaded_other": "{{count}} documents uploaded",
+      "topic": "Topic"
     },
     "open": "Open",
     "deleteTitle": "Delete document",
@@ -395,7 +403,21 @@
     "view": "View",
     "download": "Download",
     "allAreas": "All areas",
-    "byArea": "Filter by area"
+    "byArea": "Filter by area",
+    "topics": {
+      "internet": "Internet and VPN",
+      "computers": "Computers and email",
+      "printers": "Printers and scanner",
+      "systems": "Hotel systems",
+      "locks": "Locks and keys",
+      "devices": "Phone, TV, audio and card terminals",
+      "hr": "Staff and Human Resources",
+      "operations": "Hotel operations",
+      "other": "Other documents"
+    },
+    "more": "More",
+    "edit": "Edit title and topic",
+    "saved": "Document updated"
   },
   "admin": {
     "title": "Muelle settings",

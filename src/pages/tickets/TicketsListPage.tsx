@@ -12,7 +12,7 @@ import {
 import { useGoBack } from "@shared/lib/useGoBack";
 import type { ListSummaryItem } from "@shared/ui/list-summary-strip";
 import { LangostinConfirm } from "@shared/ui/langostin-confirm";
-import { emitAppEvent, onAppEvent } from "@shared/lib/appEvents";
+import { onAppEvent } from "@shared/lib/appEvents";
 
 /** Color de cada cifra del resumen (punto de la tira y segmento de la barra). */
 /** Tono bento de cada cifra (el mismo lenguaje que el mosaico del inicio). */
@@ -89,14 +89,14 @@ export default function TicketsListPage() {
           >
             <ITFlex align="center" gap={1}>
               <LuKanban size={14} />
-              <ITText className="font-bold text-[11px]">{tt("list.board")}</ITText>
+              <ITText className="font-bold text-[14px]">{tt("list.board")}</ITText>
             </ITFlex>
           </ITButton>
           {canCreate && (
-            <ITButton variant="filled" color="primary" onClick={() => emitAppEvent("ticket:new", {})}>
+            <ITButton variant="filled" color="primary" onClick={() => navigate("/tickets/new")}>
               <ITFlex align="center" gap={1}>
                 <LuPlus size={14} />
-                <ITText className="font-bold text-[11px]">{tt("list.new")}</ITText>
+                <ITText className="font-bold text-[14px]">{tt("list.new")}</ITText>
               </ITFlex>
             </ITButton>
           )}

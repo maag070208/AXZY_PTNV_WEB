@@ -107,11 +107,23 @@ export interface MuelleAnnouncementPage {
   areas: { departmentId: string; name: string; count: number }[];
 }
 
+export type MuelleTopic =
+  | "internet"
+  | "computers"
+  | "printers"
+  | "systems"
+  | "locks"
+  | "devices"
+  | "hr"
+  | "operations"
+  | "other";
+
 export interface MuelleManual {
   id: string;
   title: string;
   description: string | null;
   kind: MuelleKind;
+  topic: MuelleTopic;
   isPublic: boolean;
   departmentId: string | null;
   departmentName: string | null;

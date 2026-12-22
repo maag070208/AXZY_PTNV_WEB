@@ -125,7 +125,7 @@ export default function CreateTaskDialog({ fx }: Props) {
             >
               <ITFlex align="center" gap={1}>
                 <LuUserPlus size={13} />
-                <ITText className="font-bold text-[10px]">
+                <ITText className="font-bold text-[14px]">
                   {fx.creatingTask ? tt("kanban.assigning") : tt("kanban.assignTask")}
                 </ITText>
               </ITFlex>

@@ -32,7 +32,7 @@ export default function TicketComments({ fx }: Props) {
 
       {!isClosed && (
         <ITFlex align="center" justify="between" gap={2} className="mt-3">
-          <ITText as="span" className="text-[12px] text-slate-500">
+          <ITText as="span" className="text-[14px] text-slate-500">
             {fx.commentText.trim().length > 0
               ? tt("detail.charCount", { count: fx.commentText.trim().length })
               : tt("detail.publicFollowup")}
@@ -44,7 +44,7 @@ export default function TicketComments({ fx }: Props) {
             onClick={fx.handleAddComment}
             disabled={fx.sendingComment || !fx.commentText.trim()}
           >
-            <ITText as="span" className="flex items-center gap-1.5 text-[11px] font-bold">
+            <ITText as="span" className="flex items-center gap-1.5 text-[14px] font-bold">
               <LuSend size={12} />
               {fx.sendingComment ? tt("detail.sendingComment") : tt("detail.sendComment")}
             </ITText>

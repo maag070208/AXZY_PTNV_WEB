@@ -5,13 +5,14 @@ import {
   ITCard,
   ITCheckbox,
   ITDialog,
+  ITDropdownMenu,
   ITFlex,
   ITInput,
   ITSelect,
   ITText,
   ITToast,
 } from "@axzydev/axzy_ui_system";
-import { FaBook, FaDownload, FaEye, FaPlus, FaTrash, FaUpload } from "react-icons/fa";
+import { FaBook, FaDownload, FaEllipsisH, FaEye, FaPlus, FaTrash, FaUpload } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { departmentsApi } from "@entities/department";
 import {
@@ -21,9 +22,11 @@ import {
   type MuelleKind,
   type MuelleManual,
   type MuelleMe,
+  type MuelleTopic,
 } from "@entities/muelle";
 import { AppPage } from "@shared/ui/app-page";
 import { ConfirmDialog } from "@shared/ui/confirm-dialog";
+import { normalizeText } from "@shared/lib/normalizeText";
 import { dyn } from "@shared/i18n/dyn";
 import {
   MUELLE_PAGE_CLASS,
@@ -32,6 +35,7 @@ import {
   formatBytes,
   formatDate,
 } from "./shared";
+import { MANUAL_TOPICS, guessTopic, titleFromFile } from "./manualTopics";
 import { MuelleFileViewer, type ViewerFile } from "./FileViewer";
 
 const KINDS: MuelleKind[] = ["Manual", "Procedimiento", "Política", "Guía", "Formato"];
@@ -42,11 +46,9 @@ interface PendingFile {
   key: string;
   file: File;
   title: string;
+  /** Se propone según el nombre del archivo. */
+  topic: MuelleTopic;
 }
-
-/** Título sugerido: nombre del archivo sin extensión ni guiones bajos. */
-const titleFromFile = (name: string): string =>
-  name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim().slice(0, 160) || name.slice(0, 160);
 
 export default function ManualsPage() {
   const { t, i18n } = useTranslation(["muelle", "common"]);
@@ -62,6 +64,7 @@ export default function ManualsPage() {
   const [toast, setToast] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<MuelleManual | null>(null);
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<MuelleManual | null>(null);
   const [viewing, setViewing] = useState<ViewerFile | null>(null);
 
   const [description, setDescription] = useState("");
@@ -112,12 +115,33 @@ export default function ManualsPage() {
     if (view === "public" && !isForEveryone(row)) return false;
     if (view === "mine" && (row.departmentId !== myDepartment || myDepartment === null)) return false;
     if (view === "others" && (isForEveryone(row) || row.departmentId === myDepartment)) return false;
-    const q = query.trim().toLowerCase();
+    const q = normalizeText(query);
     if (!q) return true;
-    return [row.title, row.description ?? "", tr(`kind.${row.kind}`), row.departmentName ?? ""].some((value) =>
-      value.toLowerCase().includes(q)
+    return [row.title, row.description, tr(`kind.${row.kind}`), tr(`manuals.topics.${row.topic}`), row.departmentName].some((value) =>
+      normalizeText(value ?? "").includes(q)
     );
   });
+
+  const sections = MANUAL_TOPICS.map((topic) => ({
+    topic,
+    rows: visible.filter((row) => row.topic === topic).sort((a, b) => a.title.localeCompare(b.title)),
+  })).filter((section) => section.rows.length > 0);
+
+  const saveEdit = async () => {
+    if (!editing?.title.trim()) return;
+    try {
+      const updated = await muelleApi.updateManual(editing.id, {
+        title: editing.title.trim(),
+        topic: editing.topic,
+        kind: editing.kind,
+      });
+      setRows((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+      setEditing(null);
+      setToast(t("manuals.saved"));
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  };
 
   const togglePublic = async (row: MuelleManual) => {
     try {
@@ -159,7 +183,7 @@ export default function ManualsPage() {
       ...current,
       ...picked
         .filter((file) => file.size <= MAX_FILE_BYTES)
-        .map((file) => ({ key: `${file.name}-${file.size}-${file.lastModified}-${Math.random()}`, file, title: titleFromFile(file.name) })),
+        .map((file) => ({ key: `${file.name}-${file.size}-${file.lastModified}-${Math.random()}`, file, title: titleFromFile(file.name), topic: guessTopic(file.name) })),
     ]);
   };
 
@@ -176,6 +200,7 @@ export default function ManualsPage() {
           title: pending.title.trim() || titleFromFile(pending.file.name),
           description: description.trim() || null,
           kind,
+          topic: pending.topic,
           departmentId: departmentId || null,
           isPublic,
           file: await toFilePayload(pending.file),
@@ -266,7 +291,7 @@ export default function ManualsPage() {
                 role="tab"
                 aria-selected={area === name}
                 onClick={() => setArea(name)}
-                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition ${
+                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition ${
                   area === name
                     ? "bg-[#152b4a]! text-white!"
                     : "border border-slate-200! bg-white! text-slate-700! hover:bg-slate-50!"
@@ -280,16 +305,22 @@ export default function ManualsPage() {
 
         {visible.length === 0 ? (
           <ITCard>
-            <ITText className="text-[12px] text-slate-400">{t("manuals.empty")}</ITText>
+            <ITText className="text-[14px] text-slate-400">{t("manuals.empty")}</ITText>
           </ITCard>
         ) : (
-          <div className="grid gap-3 sm:!grid-cols-2 xl:!grid-cols-3">
-            {visible.map((row) => (
+          sections.map((section) => (
+          <section key={section.topic}>
+            <h2 className="mb-3 text-[18px]! font-bold text-slate-900!">
+              {tr(`manuals.topics.${section.topic}`)}{" "}
+              <span className="text-[14px] font-semibold text-slate-500">({section.rows.length})</span>
+            </h2>
+            <div className="grid gap-3 sm:!grid-cols-2 xl:!grid-cols-3">
+            {section.rows.map((row) => (
               <ITCard key={row.id}>
                 <ITFlex direction="column" gap={2} className="h-full">
                   <ITFlex justify="between" align="center" gap={2} wrap="wrap">
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      className={`rounded-full px-2 py-0.5 text-[14px] font-bold ${
                         isForEveryone(row)
                           ? "bg-[color:var(--color-primary)]! text-white"
                           : "bg-amber-100 text-amber-900"
@@ -299,13 +330,36 @@ export default function ManualsPage() {
                         ? t("home.forEveryone")
                         : t("manuals.onlyArea", { area: row.departmentName ?? "" })}
                     </span>
-                    <ITText className="text-[10px] text-slate-500">{tr(`kind.${row.kind}`)}</ITText>
+                    <ITFlex align="center" gap={1}>
+                      <ITText className="text-[14px] text-slate-600">{tr(`kind.${row.kind}`)}</ITText>
+                      {row.canDelete && (
+                        <ITDropdownMenu
+                          triggerLabel={`${t("manuals.more")}: ${row.title}`}
+                          trigger={
+                            <span className="flex min-h-11 items-center gap-1 px-2 text-[14px] font-semibold text-slate-700">
+                              <FaEllipsisH size={14} aria-hidden /> {t("manuals.more")}
+                            </span>
+                          }
+                          items={[
+                            { id: "edit", label: t("manuals.edit"), onClick: () => setEditing(row) },
+                            ...(row.departmentId
+                              ? [{
+                                  id: "visibility",
+                                  label: row.isPublic ? t("manuals.makeArea") : t("manuals.makePublic"),
+                                  onClick: () => void togglePublic(row),
+                                }]
+                              : []),
+                            { id: "delete", label: t("common:actions.delete"), danger: true, onClick: () => setToDelete(row) },
+                          ]}
+                        />
+                      )}
+                    </ITFlex>
                   </ITFlex>
-                  <ITText className="text-[14px] font-bold text-slate-800">{row.title}</ITText>
+                  <ITText className="text-[16px] font-bold text-slate-900">{row.title}</ITText>
                   {row.description && (
-                    <ITText className="text-[12px] text-slate-600">{row.description}</ITText>
+                    <ITText className="text-[14px] text-slate-600">{row.description}</ITText>
                   )}
-                  <ITText className="text-[10px] text-slate-400">
+                  <ITText className="text-[14px] text-slate-400">
                     {t("manuals.updated", {
                       date: formatDate(row.updatedAt, i18n.language),
                       author: row.authorName,
@@ -337,31 +391,12 @@ export default function ManualsPage() {
                       }
                     />
                   </div>
-                  {row.canDelete && (
-                    <ITFlex gap={2} wrap="wrap">
-                      {row.departmentId && (
-                        <ITButton
-                          variant="outlined"
-                          color="secondary"
-                          size="sm"
-                          label={row.isPublic ? t("manuals.makeArea") : t("manuals.makePublic")}
-                          onClick={() => void togglePublic(row)}
-                        />
-                      )}
-                      <ITButton
-                        variant="outlined"
-                        color="danger"
-                        size="sm"
-                        icon={<FaTrash size={10} />}
-                        label={t("common:actions.delete")}
-                        onClick={() => setToDelete(row)}
-                      />
-                    </ITFlex>
-                  )}
                 </ITFlex>
               </ITCard>
             ))}
-          </div>
+            </div>
+          </section>
+          ))
         )}
       </ITFlex>
 
@@ -394,8 +429,8 @@ export default function ManualsPage() {
             }`}
           >
             <FaUpload size={18} className="text-[#1f5a73]" aria-hidden />
-            <span className="text-[13px] font-bold text-slate-800">{t("manuals.form.dropHere")}</span>
-            <span className="text-[11px] text-slate-500">{t("manuals.form.file")}</span>
+            <span className="text-[14px] font-bold text-slate-800">{t("manuals.form.dropHere")}</span>
+            <span className="text-[14px] text-slate-500">{t("manuals.form.file")}</span>
             <input
               type="file"
               multiple
@@ -410,7 +445,7 @@ export default function ManualsPage() {
           </label>
           {files.length > 0 && (
             <div className="flex max-h-64 flex-col gap-2 overflow-y-auto">
-              <span className="text-[11px] font-semibold text-slate-500">
+              <span className="text-[14px] font-semibold text-slate-500">
                 {t("manuals.form.selected", { count: files.length })}
               </span>
               {files.map((pending) => (
@@ -426,9 +461,26 @@ export default function ManualsPage() {
                           current.map((item) => (item.key === pending.key ? { ...item, title: event.target.value } : item))
                         )
                       }
-                      className="w-full rounded-md border border-transparent! bg-transparent! px-1 py-0.5 text-[13px] font-semibold text-slate-800 outline-none focus:border-slate-300!"
+                      className="w-full rounded-md border border-transparent! bg-transparent! px-1 py-0.5 text-[14px] font-semibold text-slate-800 outline-none focus:border-slate-300!"
                     />
-                    <span className="block truncate px-1 text-[11px] text-slate-500">
+                    <select
+                      value={pending.topic}
+                      disabled={saving}
+                      aria-label={t("manuals.form.topic")}
+                      onChange={(event) =>
+                        setFiles((current) =>
+                          current.map((item) =>
+                            item.key === pending.key ? { ...item, topic: event.target.value as MuelleTopic } : item
+                          )
+                        )
+                      }
+                      className="min-h-11 max-w-full rounded-md border border-slate-200! bg-white! px-2 text-[14px] text-slate-700"
+                    >
+                      {MANUAL_TOPICS.map((topic) => (
+                        <option key={topic} value={topic}>{tr(`manuals.topics.${topic}`)}</option>
+                      ))}
+                    </select>
+                    <span className="block truncate px-1 text-[14px] text-slate-500">
                       {pending.file.name} · {formatBytes(pending.file.size)}
                     </span>
                   </div>
@@ -497,6 +549,44 @@ export default function ManualsPage() {
             />
           </ITFlex>
         </ITFlex>
+      </ITDialog>
+
+      <ITDialog isOpen={editing !== null} onClose={() => setEditing(null)} title={t("manuals.edit")} className="max-w-lg">
+        {editing && (
+          <ITFlex direction="column" gap={3}>
+            <ITInput
+              name="muelleManualEditTitle"
+              label={t("manuals.form.title")}
+              value={editing.title}
+              maxLength={160}
+              onChange={(e) => setEditing({ ...editing, title: e.target.value })}
+            />
+            <ITSelect
+              name="muelleManualEditTopic"
+              label={t("manuals.form.topic")}
+              options={MANUAL_TOPICS.map((value) => ({ value, label: tr(`manuals.topics.${value}`) }))}
+              value={editing.topic}
+              onChange={(e) => setEditing({ ...editing, topic: e.target.value as MuelleTopic })}
+            />
+            <ITSelect
+              name="muelleManualEditKind"
+              label={t("manuals.form.kind")}
+              options={KINDS.map((value) => ({ value, label: tr(`kind.${value}`) }))}
+              value={editing.kind}
+              onChange={(e) => setEditing({ ...editing, kind: e.target.value as MuelleKind })}
+            />
+            <ITFlex justify="end" gap={2}>
+              <ITButton variant="outlined" color="secondary" label={t("common:actions.cancel")} onClick={() => setEditing(null)} />
+              <ITButton
+                variant="filled"
+                color="primary"
+                label={t("common:actions.save")}
+                disabled={!editing.title.trim()}
+                onClick={() => void saveEdit()}
+              />
+            </ITFlex>
+          </ITFlex>
+        )}
       </ITDialog>
 
       <MuelleFileViewer file={viewing} onClose={() => setViewing(null)} />

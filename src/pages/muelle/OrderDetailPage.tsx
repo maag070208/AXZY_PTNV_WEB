@@ -153,7 +153,7 @@ export default function OrderDetailPage() {
         {error ? (
           <ITAlert variant="error">{error}</ITAlert>
         ) : (
-          <ITText className="text-[12px] text-slate-400">{t("common:actions.loading")}</ITText>
+          <ITText className="text-[14px] text-slate-400">{t("common:actions.loading")}</ITText>
         )}
       </AppPage>
     );
@@ -262,7 +262,7 @@ export default function OrderDetailPage() {
             <ITFlex gap={2} wrap="wrap">
               <MuelleStatusBadge status={order.status} />
               <MuellePriorityBadge priority={order.priority} />
-              <ITText className="text-[11px] text-slate-500">
+              <ITText className="text-[14px] text-slate-500">
                 {tr(`expenseType.${order.expenseType}`)}
               </ITText>
               <MuelleTurn order={order} withNames />
@@ -305,20 +305,20 @@ export default function OrderDetailPage() {
               </div>
               {order.items.map((item) => (
                 <div key={item.id} className={`${LINE_GRID} border-b border-slate-50 py-2`}>
-                  <ITText className="text-[13px] font-semibold text-slate-800">{item.product}</ITText>
-                  <ITText className="font-mono text-[12px] text-slate-500">{item.sku ?? "—"}</ITText>
-                  <ITText className="text-[12px] text-slate-600">{item.quantity}</ITText>
-                  <ITText className="text-[12px] text-slate-600">{item.unit}</ITText>
-                  <ITText className="text-right text-[12px] text-slate-600">
+                  <ITText className="text-[14px] font-semibold text-slate-800">{item.product}</ITText>
+                  <ITText className="font-mono text-[14px] text-slate-500">{item.sku ?? "—"}</ITText>
+                  <ITText className="text-[14px] text-slate-600">{item.quantity}</ITText>
+                  <ITText className="text-[14px] text-slate-600">{item.unit}</ITText>
+                  <ITText className="text-right text-[14px] text-slate-600">
                     {money(item.unitPrice, i18n.language)}
                   </ITText>
-                  <ITText className="text-right text-[12px] font-semibold text-slate-800">
+                  <ITText className="text-right text-[14px] font-semibold text-slate-800">
                     {money(item.amount, i18n.language)}
                   </ITText>
                 </div>
               ))}
               <ITFlex justify="end" gap={3} className="pt-3">
-                <ITText className="text-[12px] font-semibold text-slate-500">
+                <ITText className="text-[14px] font-semibold text-slate-500">
                   {t("orders.detail.total")}
                 </ITText>
                 <ITText className="text-[14px] font-bold text-slate-800">
@@ -332,20 +332,20 @@ export default function OrderDetailPage() {
         <ITGrid container columns={12} spacing={4}>
           <ITGrid item xs={12} lg={7}>
             <PanelCard title={t("orders.detail.justification")}>
-              <ITText className="whitespace-pre-wrap text-[13px] text-slate-600">
+              <ITText className="whitespace-pre-wrap text-[14px] text-slate-600">
                 {order.justification}
               </ITText>
               {order.urgencyReason && (
                 <>
-                  <ITText className="mt-3 block text-[11px] font-semibold text-slate-400">
+                  <ITText className="mt-3 block text-[14px] font-semibold text-slate-400">
                     {t("orders.detail.urgencyReason")}
                   </ITText>
-                  <ITText className="text-[13px] text-slate-600">{order.urgencyReason}</ITText>
+                  <ITText className="text-[14px] text-slate-600">{order.urgencyReason}</ITText>
                 </>
               )}
               {order.attachments.length > 0 && (
                 <ITFlex direction="column" gap={2} className="mt-4">
-                  <ITText className="text-[11px] font-semibold text-slate-400">
+                  <ITText className="text-[14px] font-semibold text-slate-400">
                     {t("orders.detail.attachments")}
                   </ITText>
                   {order.attachments.map((attachment) => (
@@ -385,7 +385,7 @@ export default function OrderDetailPage() {
         className="max-w-lg"
       >
         <ITFlex direction="column" gap={3}>
-          <ITText className="text-[12px] text-slate-500">
+          <ITText className="text-[14px] text-slate-500">
             {t(DIALOG_HINT[dialog ?? "approve"])}
           </ITText>
           {dialog === "generate" && (
@@ -398,7 +398,7 @@ export default function OrderDetailPage() {
                 maxLength={60}
                 onChange={(event) => setPurchase((current) => ({ ...current, number: event.target.value }))}
               />
-              <label className="flex flex-col gap-1 text-[12px] font-semibold text-slate-600">
+              <label className="flex flex-col gap-1 text-[14px] font-semibold text-slate-600">
                 {t("orders.detail.supplierFinal")}
                 <input
                   name="purchaseSupplier"
@@ -471,10 +471,10 @@ export default function OrderDetailPage() {
 function Field({ label, value }: { label: string; value: ReactNode }) {
   return (
     <ITFlex direction="column" gap={0}>
-      <ITText className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+      <ITText className="text-[14px] font-semibold uppercase tracking-wide text-slate-400">
         {label}
       </ITText>
-      <ITText className="text-[12px] font-semibold text-slate-700">{value}</ITText>
+      <ITText className="text-[14px] font-semibold text-slate-700">{value}</ITText>
     </ITFlex>
   );
 }
@@ -482,7 +482,7 @@ function Field({ label, value }: { label: string; value: ReactNode }) {
 function TH({ children, right }: { children: React.ReactNode; right?: boolean }) {
   return (
     <ITText
-      className={`text-[11px] font-semibold text-slate-400 ${right ? "text-right" : ""}`}
+      className={`text-[14px] font-semibold text-slate-400 ${right ? "text-right" : ""}`}
     >
       {children}
     </ITText>

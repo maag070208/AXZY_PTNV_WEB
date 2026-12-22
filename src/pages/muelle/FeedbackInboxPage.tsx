@@ -86,7 +86,7 @@ export default function FeedbackInboxPage() {
               key={item}
               type="button"
               onClick={() => setFilter(item)}
-              className={`rounded-full border px-3 py-1 text-[13px] ${filter === item ? "border-slate-800 bg-slate-800 text-white" : "border-slate-300 text-slate-700"}`}
+              className={`rounded-full border px-3 py-1 text-[14px] ${filter === item ? "border-slate-800 bg-slate-800 text-white" : "border-slate-300 text-slate-700"}`}
             >
               {t(`v3.feedback.statuses.${item}`)}
             </button>
@@ -94,17 +94,17 @@ export default function FeedbackInboxPage() {
         </ITFlex>
 
         <PanelCard>
-          {rows?.length === 0 && <ITText className="text-[13px] text-slate-500">{t("v3.inbox.empty")}</ITText>}
+          {rows?.length === 0 && <ITText className="text-[14px] text-slate-500">{t("v3.inbox.empty")}</ITText>}
           <ul className="divide-y divide-slate-100">
             {(rows ?? []).map((item) => (
               <li key={item.id}>
-                <button type="button" onClick={() => setSelected(item)} className="w-full py-2 text-left text-[13px]">
+                <button type="button" onClick={() => setSelected(item)} className="w-full py-2 text-left text-[14px]">
                   <div className="flex flex-wrap justify-between gap-2">
                     <span className="font-semibold text-slate-800">{item.folio} · {t(`v3.feedback.kinds.${item.kind}`)}</span>
                     <span className="text-slate-500">{t(`v3.feedback.statuses.${item.status}`)}</span>
                   </div>
                   <div className="truncate text-slate-700">{item.message}</div>
-                  <div className="text-[11px] text-slate-500">
+                  <div className="text-[14px] text-slate-500">
                     {item.anonymous ? t("v3.inbox.anonymous") : (item.senderName ?? "—")} · {item.departmentName ?? t("v3.inbox.general")} · {t(item.hrOnly ? "v3.inbox.hrOnly" : item.isPublic ? "v3.inbox.public" : "v3.inbox.private")} · {formatDate(item.createdAt, i18n.language)}
                   </div>
                 </button>
@@ -116,9 +116,9 @@ export default function FeedbackInboxPage() {
         {selected && (
           <PanelCard>
             <ITText className="mb-2 text-[14px] font-bold text-slate-800">{selected.folio} · {t(`v3.feedback.kinds.${selected.kind}`)}</ITText>
-            <ITText className="mb-2 text-[13px] text-slate-700">{selected.message}</ITText>
-            {selected.anonymous && <ITText className="mb-3 text-[12px] text-slate-500">{t("v3.inbox.anonymousNote")}</ITText>}
-            {selected.reply && <ITText className="mb-3 text-[13px] text-slate-700"><strong>{t("v3.feedback.reply")}:</strong> {selected.reply}</ITText>}
+            <ITText className="mb-2 text-[16px] text-slate-700">{selected.message}</ITText>
+            {selected.anonymous && <ITText className="mb-3 text-[14px] text-slate-500">{t("v3.inbox.anonymousNote")}</ITText>}
+            {selected.reply && <ITText className="mb-3 text-[14px] text-slate-700"><strong>{t("v3.feedback.reply")}:</strong> {selected.reply}</ITText>}
             {selected.canReply && (
               <>
                 <ITTextarea name="reply" label={t("v3.inbox.replyLabel")} value={reply} onChange={(value: string) => setReply(value)} />

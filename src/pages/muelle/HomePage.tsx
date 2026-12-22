@@ -7,7 +7,6 @@ import {
   FaCog,
   FaPen,
   FaRegCheckSquare,
-  FaSearch,
   FaShoppingCart,
   FaSignInAlt,
   FaTh,
@@ -19,7 +18,7 @@ import { useTranslation } from "react-i18next";
 import type { AppDispatch, RootState } from "@app/store";
 import { APP_SCREENS, isScreenVisible, type AppScreen } from "@entities/permission";
 import { logout, useCurrentRole, usePermissions } from "@entities/user";
-import { ticketsApi, type Ticket } from "@entities/ticket";
+import { ticketTitle, ticketsApi, type Ticket } from "@entities/ticket";
 import {
   muelleApi,
   type MuelleAnnouncement,
@@ -40,6 +39,7 @@ import {
   AnnouncementImage,
 } from "./shared";
 import { MuelleFileViewer, type ViewerFile } from "./FileViewer";
+import { HomeSearch } from "./HomeSearch";
 import { HomeV3Panel } from "./HomeV3Panel";
 import {
   ChristmasBanner,
@@ -84,12 +84,6 @@ const leavesOf = (screen: AppScreen): AppScreen[] =>
 const greetingKey = (hour: number): string =>
   hour < 12 ? "home.goodMorning" : hour < 19 ? "home.goodAfternoon" : "home.goodEvening";
 
-const matches = (query: string, ...values: (string | null | undefined)[]): boolean => {
-  if (!query) return true;
-  const needle = normalize(query);
-  return values.some((value) => value && normalize(value).includes(needle));
-};
-
 /** Ancho del contenido del portal (barra, encabezado y secciones alineados). */
 const CONTAINER = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
 
@@ -128,9 +122,9 @@ function HeroTile({ tile, festive = false, index = 0 }: { tile: Tile; festive?: 
         {tile.icon}
       </span>
       <span className="text-[16px] font-bold text-slate-900">{tile.label}</span>
-      <span className="mt-1 text-[13px] text-slate-500">{tile.hint}</span>
+      <span className="mt-1 text-[14px] text-slate-500">{tile.hint}</span>
       {tile.badge ? (
-        <span className="absolute right-4 top-4 rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-bold text-amber-950">
+        <span className="absolute right-4 top-4 rounded-full bg-amber-400 px-2 py-0.5 text-[14px] font-bold text-amber-950">
           {tile.badge}
         </span>
       ) : null}
@@ -149,7 +143,7 @@ function SectionTitle({ id, title, action, onAction, festive = false }: { id?: s
         <button
           type="button"
           onClick={onAction}
-          className="cursor-pointer text-[13px] font-semibold text-[#1f5a73]! hover:underline"
+          className="cursor-pointer text-[14px] font-semibold text-[#1f5a73]! hover:underline"
         >
           {action}
         </button>
@@ -172,14 +166,14 @@ function AnnouncementCard({ row, onOpen }: { row: MuelleAnnouncement; onOpen: ()
   return (
     <Card className={`relative flex h-full flex-col gap-2 ${row.pinned ? "border-t-[3px] border-t-[#8c2f2b]!" : ""}`}>
       <span
-        className={`text-[11px] font-bold uppercase tracking-[0.08em] ${row.pinned ? "text-[#8c2f2b]" : "text-[#1f5a73]"}`}
+        className={`text-[14px] font-bold uppercase tracking-[0.08em] ${row.pinned ? "text-[#8c2f2b]" : "text-[#1f5a73]"}`}
       >
         {row.pinned && `${t("home.important")} · `}
         {row.departmentName ?? t("home.allHotel")}
       </span>
       <span className="text-[17px] font-bold leading-snug text-slate-900">{row.title}</span>
       {row.image && <AnnouncementImage image={row.image} title={row.title} maxHeightClass="max-h-56" />}
-      <span className="line-clamp-3 whitespace-pre-line text-[14px] leading-relaxed text-slate-600">{row.body}</span>
+      <span className="line-clamp-3 whitespace-pre-line text-[16px] leading-relaxed text-slate-600">{row.body}</span>
       {/* El botón cubre la tarjeta (`after:inset-0`): un solo control, también con teclado. */}
       <button
         type="button"
@@ -189,7 +183,7 @@ function AnnouncementCard({ row, onOpen }: { row: MuelleAnnouncement; onOpen: ()
       >
         {t("home.readMore")}
       </button>
-      <span className="text-[11px] text-slate-400">
+      <span className="text-[14px] text-slate-400">
         {row.authorName} · {formatDate(row.createdAt, i18n.language)}
       </span>
     </Card>
@@ -235,10 +229,10 @@ function ManualList({
   return (
     <Card className="flex h-full flex-col gap-3">
       <div className="flex items-center gap-2">
-        <span className={`rounded-full px-3 py-1 text-[11px] font-bold ${pill}`}>{label}</span>
-        <span className="text-[12px] text-slate-500">{detail}</span>
+        <span className={`rounded-full px-3 py-1 text-[14px] font-bold ${pill}`}>{label}</span>
+        <span className="text-[14px] text-slate-500">{detail}</span>
       </div>
-      {rows.length === 0 && <span className="text-[13px] text-slate-400">{empty}</span>}
+      {rows.length === 0 && <span className="text-[14px] text-slate-400">{empty}</span>}
       {rows.map((row) => (
         <button
           key={row.id}
@@ -246,12 +240,12 @@ function ManualList({
           onClick={() => onOpen(row)}
           className="flex cursor-pointer items-center gap-3 rounded-xl bg-[#f6f4ef]! p-3 text-left transition hover:bg-[#efece4]!"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[10px] font-bold text-slate-500 shadow-sm">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[14px] font-bold text-slate-500 shadow-sm">
             {(row.fileName.split(".").pop() ?? "PDF").toUpperCase().slice(0, 4)}
           </span>
           <span className="min-w-0">
             <span className="block truncate text-[14px] font-bold text-slate-800">{row.title}</span>
-            <span className="block truncate text-[12px] text-slate-500">
+            <span className="block truncate text-[14px] text-slate-500">
               {tr(`kind.${row.kind}`)}
               {row.departmentName ? ` · ${row.departmentName}` : ""}
             </span>
@@ -303,7 +297,6 @@ export default function MuelleHomePage() {
   const [guest, setGuest] = useState<{ announcements: MuelleAnnouncement[]; manuals: MuelleManual[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [query, setQuery] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [viewing, setViewing] = useState<ViewerFile | null>(null);
 
@@ -369,9 +362,6 @@ export default function MuelleHomePage() {
   const announcements = (signedIn ? summary?.announcements : guest?.announcements) ?? [];
   const publicManuals = (signedIn ? summary?.manuals.public : guest?.manuals) ?? [];
   const areaManuals = summary?.manuals.area ?? [];
-  const shownAnnouncements = announcements.filter((row) => matches(query, row.title, row.body, row.departmentName));
-  const shownPublic = publicManuals.filter((row) => matches(query, row.title, row.description, row.departmentName));
-  const shownArea = areaManuals.filter((row) => matches(query, row.title, row.description));
   const mine = tickets.filter((ticket) => ticket.createdById === user?.id);
   const myTickets = mine.slice(0, 3);
   const openTickets = mine.filter((ticket) => ticket.status !== "CLOSED").length;
@@ -487,22 +477,19 @@ export default function MuelleHomePage() {
             <MuelleMark />
             <span>
               <span className="block text-[22px] font-bold leading-none text-white">Muelle</span>
-              <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-white/70">
+              <span className="mt-1 block text-[14px] font-semibold uppercase tracking-[0.14em] text-white/70">
                 {t("home.brandTagline")}
               </span>
             </span>
           </button>
 
-          <label className="order-3 flex w-full min-w-0 items-center gap-3 rounded-xl bg-white/10! px-4 py-2.5 text-white/60 ring-1 ring-white/10 focus-within:ring-white/40 md:order-none md:w-auto md:flex-1">
-            <FaSearch size={13} />
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t("home.searchPlaceholder")}
-              aria-label={t("home.searchPlaceholder")}
-              className="w-full bg-transparent text-[14px] text-white outline-none placeholder:text-white/50"
-            />
-          </label>
+          <HomeSearch
+            signedIn={signedIn}
+            announcements={announcements}
+            manuals={[...publicManuals, ...areaManuals]}
+            onOpenAnnouncement={setOpenAnnouncement}
+            onOpenManual={openManual}
+          />
 
           <div className="ml-auto flex items-center gap-2">
             {signedIn ? (
@@ -510,7 +497,7 @@ export default function MuelleHomePage() {
                 <button
                   type="button"
                   onClick={() => navigate("/dashboard")}
-                  className="flex cursor-pointer items-center gap-2 rounded-full bg-[#f3e2c7]! px-4 py-2 text-[13px] font-bold text-[#5b3a12]! transition hover:bg-[#f7ead5]!"
+                  className="flex cursor-pointer items-center gap-2 rounded-full bg-[#f3e2c7]! px-4 py-2 text-[14px] font-bold text-[#5b3a12]! transition hover:bg-[#f7ead5]!"
                 >
                   <FaTh size={11} /> {t("home.openSystem")}
                 </button>
@@ -527,13 +514,13 @@ export default function MuelleHomePage() {
                   {menuOpen && (
                     <div className="absolute right-0 z-20 mt-2 w-56 overflow-hidden rounded-xl border border-slate-200! bg-white py-1 shadow-xl">
                       <div className="border-b border-slate-100! px-4 py-2.5">
-                        <span className="block truncate text-[13px] font-bold text-slate-800">{displayName}</span>
-                        <span className="block truncate text-[11px] text-slate-500">{user?.username}</span>
+                        <span className="block truncate text-[14px] font-bold text-slate-800">{displayName}</span>
+                        <span className="block truncate text-[14px] text-slate-500">{user?.username}</span>
                       </div>
-                      <button type="button" onClick={() => navigate("/notifications")} className="block w-full cursor-pointer px-4 py-2 text-left text-[13px] text-slate-700! hover:bg-slate-50!">
+                      <button type="button" onClick={() => navigate("/notifications")} className="block w-full cursor-pointer px-4 py-2 text-left text-[14px] text-slate-700! hover:bg-slate-50!">
                         {t("common:nav.notifications")}
                       </button>
-                      <button type="button" onClick={handleLogout} className="block w-full cursor-pointer px-4 py-2 text-left text-[13px] text-rose-700! hover:bg-rose-50!">
+                      <button type="button" onClick={handleLogout} className="block w-full cursor-pointer px-4 py-2 text-left text-[14px] text-rose-700! hover:bg-rose-50!">
                         {t("common:nav.logout")}
                       </button>
                     </div>
@@ -544,7 +531,7 @@ export default function MuelleHomePage() {
               <button
                 type="button"
                 onClick={goLogin}
-                className="flex cursor-pointer items-center gap-2 rounded-full bg-[#f3e2c7]! px-5 py-2.5 text-[13px] font-bold text-[#5b3a12]! transition hover:bg-[#f7ead5]!"
+                className="flex cursor-pointer items-center gap-2 rounded-full bg-[#f3e2c7]! px-5 py-2.5 text-[14px] font-bold text-[#5b3a12]! transition hover:bg-[#f7ead5]!"
               >
                 <FaSignInAlt size={12} /> {t("home.signIn")}
               </button>
@@ -561,7 +548,7 @@ export default function MuelleHomePage() {
           <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
             <div className="min-w-0">
               {christmas && (
-                <p className="mb-1 flex items-center gap-2 text-[12px] font-bold tracking-[0.14em] text-[#f2c14e]">
+                <p className="mb-1 flex items-center gap-2 text-[14px] font-bold tracking-[0.14em] text-[#f2c14e]">
                   <ChristmasStar />
                   {t("home.christmas.eyebrow")}
                 </p>
@@ -584,7 +571,7 @@ export default function MuelleHomePage() {
               )}
               <button
                 type="button"
-                onClick={requireLogin("/tickets")}
+                onClick={requireLogin("/tickets/new")}
                 className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-white! px-5 py-3 text-[14px] font-bold text-[#173f52]! shadow-sm transition hover:shadow-md"
               >
                 <FaTicketAlt size={14} /> {t("home.raiseTicket")}
@@ -630,14 +617,14 @@ export default function MuelleHomePage() {
               action={signedIn ? t("home.seeAll") : undefined}
               onAction={() => navigate("/muelle/announcements")}
             />
-            {loading && <span className="text-[13px] text-slate-400">{t("common:actions.loading")}</span>}
-            {!loading && shownAnnouncements.length === 0 && (
-              <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-[13px] text-slate-400">
-                {query ? t("home.noResults") : t("home.emptyAnnouncements")}
+            {loading && <span className="text-[14px] text-slate-400">{t("common:actions.loading")}</span>}
+            {!loading && announcements.length === 0 && (
+              <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-[14px] text-slate-400">
+                {t("home.emptyAnnouncements")}
               </div>
             )}
             <div className="grid gap-4 sm:grid-cols-2">
-              {shownAnnouncements.map((row) => (
+              {announcements.map((row) => (
                 <AnnouncementCard key={row.id} row={row} onOpen={() => setOpenAnnouncement(row)} />
               ))}
             </div>
@@ -655,8 +642,8 @@ export default function MuelleHomePage() {
                   label={t("home.forEveryone")}
                   detail={t("home.publicDetail")}
                   tone="primary"
-                  rows={shownPublic}
-                  empty={query ? t("home.noResults") : t("home.noManuals")}
+                  rows={publicManuals}
+                  empty={t("home.noManuals")}
                   onOpen={openManual}
                 />
                 {signedIn && (
@@ -664,8 +651,8 @@ export default function MuelleHomePage() {
                     label={t("home.fromYourAreaEmpty")}
                     detail={departmentName ? t("home.onlyArea", { area: departmentName }) : t("home.noDepartment")}
                     tone="sand"
-                    rows={shownArea}
-                    empty={departmentName ? (query ? t("home.noResults") : t("home.noManuals")) : t("home.noDepartmentHint")}
+                    rows={areaManuals}
+                    empty={departmentName ? t("home.noManuals") : t("home.noDepartmentHint")}
                     onOpen={openManual}
                   />
                 )}
@@ -677,8 +664,8 @@ export default function MuelleHomePage() {
             {!signedIn && (
               <div className="rounded-2xl bg-[linear-gradient(160deg,#23495d,#163a4b)] p-6 text-white shadow-sm">
                 <span className="block text-[18px] font-bold">{t("home.guestCardTitle")}</span>
-                <p className="mt-2 text-[14px] leading-relaxed text-white/80">{t("home.guestCardHint")}</p>
-                <ul className="mt-4 space-y-2 text-[13px] text-white/90">
+                <p className="mt-2 text-[16px] leading-relaxed text-white/80">{t("home.guestCardHint")}</p>
+                <ul className="mt-4 space-y-2 text-[14px] text-white/90">
                   {(["guestPerk1", "guestPerk2", "guestPerk3"] as const).map((key) => (
                     <li key={key} className="flex items-center gap-2">
                       <span className="h-1.5 w-1.5 rounded-full bg-[#f3e2c7]!" /> {t(`home.${key}`)}
@@ -704,7 +691,7 @@ export default function MuelleHomePage() {
                 {christmas && <SnowCap inset={false} />}
                 <div className="mb-4 flex items-center justify-between">
                   <span className="text-[16px] font-bold">{t("home.areaPurchases")}</span>
-                  <span className={`text-[10px] font-bold uppercase tracking-wider ${christmas ? "text-[#f2c14e]" : "text-[#f3e2c7]"}`}>
+                  <span className={`text-[14px] font-bold uppercase tracking-wider ${christmas ? "text-[#f2c14e]" : "text-[#f3e2c7]"}`}>
                     {t("home.headsAndManagers")}
                   </span>
                 </div>
@@ -719,12 +706,12 @@ export default function MuelleHomePage() {
                       }`}
                     >
                       <span className="block text-[24px] font-bold leading-none">{kpi.value}</span>
-                      <span className="mt-1 block text-[11px] text-white/75">{kpi.label}</span>
+                      <span className="mt-1 block text-[14px] text-white/75">{kpi.label}</span>
                     </button>
                   ))}
                 </div>
                 {area.items.length === 0 && (
-                  <span className="block py-2 text-[13px] text-white/70">{t("home.noAreaOrders")}</span>
+                  <span className="block py-2 text-[14px] text-white/70">{t("home.noAreaOrders")}</span>
                 )}
                 {area.items.map((order) => (
                   <button
@@ -734,13 +721,13 @@ export default function MuelleHomePage() {
                     className="flex w-full cursor-pointer items-center justify-between gap-2 border-t border-white/15! py-2.5 text-left text-white!"
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-[13px] font-semibold">
+                      <span className="block truncate text-[14px] font-semibold">
                         {order.folio} · {order.firstProduct}
                       </span>
-                      <span className="block text-[11px] text-white/65">{money(order.total, i18n.language)}</span>
+                      <span className="block text-[14px] text-white/65">{money(order.total, i18n.language)}</span>
                     </span>
                     {order.myTurn ? (
-                      <span className="shrink-0 rounded-full bg-[#f3e2c7]! px-2 py-0.5 text-[10px] font-bold text-[#5b3a12]">
+                      <span className="shrink-0 rounded-full bg-[#f3e2c7]! px-2 py-0.5 text-[14px] font-bold text-[#5b3a12]">
                         {t("home.yourSignature")}
                       </span>
                     ) : (
@@ -753,7 +740,7 @@ export default function MuelleHomePage() {
                 <button
                   type="button"
                   onClick={() => navigate("/muelle/purchase-orders/new")}
-                  className={`mt-2 w-full cursor-pointer rounded-xl py-2.5 text-[13px] font-bold text-[#5b3a12]! transition ${
+                  className={`mt-2 w-full cursor-pointer rounded-xl py-2.5 text-[14px] font-bold text-[#5b3a12]! transition ${
                     christmas ? "bg-[#f2c14e]! hover:bg-[#f5cd6c]!" : "bg-[#f3e2c7]! hover:bg-[#f7ead5]!"
                   }`}
                 >
@@ -769,7 +756,7 @@ export default function MuelleHomePage() {
                   <button
                     type="button"
                     onClick={() => navigate("/muelle/purchase-orders")}
-                    className="flex cursor-pointer items-center gap-1 text-[13px] font-semibold text-[#1f5a73]! hover:underline"
+                    className="flex cursor-pointer items-center gap-1 text-[14px] font-semibold text-[#1f5a73]! hover:underline"
                   >
                     {t("home.seeAll")} <FaArrowRight size={9} />
                   </button>
@@ -782,7 +769,7 @@ export default function MuelleHomePage() {
                     onClick={() => navigate(`/muelle/purchase-orders/${order.id}`)}
                     className="flex w-full cursor-pointer items-center justify-between gap-2 border-t border-slate-100! py-2.5 text-left first:border-t-0"
                   >
-                    <span className="min-w-0 truncate text-[13px] text-slate-700">
+                    <span className="min-w-0 truncate text-[14px] text-slate-700">
                       <span className="font-semibold text-slate-900">{order.folio}</span> · {order.firstProduct}
                     </span>
                     <MuelleStatusBadge status={order.status} />
@@ -812,13 +799,13 @@ export default function MuelleHomePage() {
                   <button
                     type="button"
                     onClick={() => navigate("/tickets")}
-                    className="flex cursor-pointer items-center gap-1 text-[13px] font-semibold text-[#1f5a73]! hover:underline"
+                    className="flex cursor-pointer items-center gap-1 text-[14px] font-semibold text-[#1f5a73]! hover:underline"
                   >
                     {t("home.open")} <FaArrowRight size={9} />
                   </button>
                 }
               >
-                {myTickets.length === 0 && <span className="text-[13px] text-slate-500">{t("home.noTickets")}</span>}
+                {myTickets.length === 0 && <span className="text-[14px] text-slate-500">{t("home.noTickets")}</span>}
                 {myTickets.map((ticket) => (
                   <button
                     key={ticket.id}
@@ -826,8 +813,8 @@ export default function MuelleHomePage() {
                     onClick={() => navigate(`/tickets/${ticket.id}`)}
                     className="flex w-full cursor-pointer items-center justify-between gap-2 border-t border-slate-100! py-2.5 text-left first:border-t-0"
                   >
-                    <span className="min-w-0 truncate text-[13px] text-slate-700">{ticket.title}</span>
-                    <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${TICKET_TONE[ticket.status]}`}>
+                    <span className="min-w-0 truncate text-[14px] text-slate-700">{ticketTitle(ticket)}</span>
+                    <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[14px] font-semibold ${TICKET_TONE[ticket.status]}`}>
                       {t(`tickets:statusLabels.${ticket.status}`)}
                     </span>
                   </button>
@@ -837,7 +824,7 @@ export default function MuelleHomePage() {
 
             {me && !perms?.canCreateOrder && (
               <SideCard title={t("home.needToBuy")}>
-                <p className="text-[13px] leading-relaxed text-slate-600">{t("home.needToBuyHint")}</p>
+                <p className="text-[16px] leading-relaxed text-slate-600">{t("home.needToBuyHint")}</p>
               </SideCard>
             )}
           </aside>

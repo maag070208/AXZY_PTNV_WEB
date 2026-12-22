@@ -66,7 +66,7 @@ export default function MyTasksCards({ fx, onOpenBoard }: Props) {
       ) : (
         DUE_GROUPS.filter((g) => groups[g].length > 0).map((g) => (
           <section key={g} className="flex flex-col gap-2.5">
-            <ITText as="h3" className="m-0 flex items-center gap-2 text-[13px] font-bold text-slate-700">
+            <ITText as="h3" className="m-0 flex items-center gap-2 text-[14px] font-bold text-slate-700">
               {dyn(tt)(`mytasks.groups.${g}`)}
               <TicketChip label={String(groups[g].length)} tone={g === "overdue" ? "danger" : "neutral"} />
             </ITText>
@@ -108,13 +108,13 @@ function TaskCard({ a, onOpen }: { a: KanbanAssignment; onOpen: () => void }) {
           </ITFlex>
           <ITFlex className="min-w-0 flex-1">
             <ITText className="m-0 text-[15px] font-bold leading-snug text-slate-800">{a.title}</ITText>
-            {a.description && <ITText className="m-0 mt-1 line-clamp-2 text-[12.5px] text-slate-500">{a.description}</ITText>}
+            {a.description && <ITText className="m-0 mt-1 line-clamp-2 text-[14px] text-slate-500">{a.description}</ITText>}
           </ITFlex>
-          <ITText className="m-0 flex items-center gap-1.5 truncate text-[12px] text-slate-500">
+          <ITText className="m-0 flex items-center gap-1.5 truncate text-[14px] text-slate-500">
             <LuTicket size={13} className="shrink-0" />
             <ITText as="span" className="truncate">{a.ticket.title}</ITText>
           </ITText>
-          <div className="flex items-center justify-between gap-2 text-[12px]">
+          <div className="flex items-center justify-between gap-2 text-[14px]">
             <ITText as="span"
               className={`flex items-center gap-1.5 font-semibold ${group === "overdue" ? "text-[color:var(--color-danger)]" : "text-slate-500"}`}
             >

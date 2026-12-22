@@ -21,7 +21,7 @@ export default function OptionChip({ emoji, label, delay = 0, onClick }: Props) 
       type="button"
       onClick={onClick}
       style={{ animationDelay: `${delay}ms` }}
-      className={`agent-pop inline-flex cursor-pointer items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium transition duration-200 hover:-translate-y-0.5 active:scale-95 ${look}`}
+      className={`agent-pop inline-flex cursor-pointer items-center gap-2 rounded-full px-3.5 py-2 text-[14px] font-medium transition duration-200 hover:-translate-y-0.5 active:scale-95 ${look}`}
     >
       {emoji && (
         <ITText as="span" aria-hidden className="text-sm leading-none">

@@ -91,7 +91,7 @@ export default function EditTicketPage() {
         >
           <ITFlex align="center" gap={1}>
             <LuSave size={14} />
-            <ITText className="font-bold text-[11px]">
+            <ITText className="font-bold text-[14px]">
               {editTicket.saving ? tt("edit.saving") : tt("edit.button")}
             </ITText>
           </ITFlex>

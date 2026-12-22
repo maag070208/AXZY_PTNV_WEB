@@ -86,12 +86,12 @@ export default function SurveyDetailPage() {
 
         {survey && canAnswer && (
           <PanelCard>
-            {survey.anonymous && <ITText className="mb-3 text-[12px] text-slate-500">{t("v3.surveys.anonymousNote")}</ITText>}
-            {survey.publicResults && <ITText className="mb-3 text-[12px] text-slate-500">{t("v3.surveys.publicNote")}</ITText>}
+            {survey.anonymous && <ITText className="mb-3 text-[14px] text-slate-500">{t("v3.surveys.anonymousNote")}</ITText>}
+            {survey.publicResults && <ITText className="mb-3 text-[14px] text-slate-500">{t("v3.surveys.publicNote")}</ITText>}
             <div className="space-y-4">
               {survey.questions.map((question) => (
                 <div key={question.id}>
-                  <ITText className="mb-2 text-[13px] font-semibold text-slate-800">
+                  <ITText className="mb-2 text-[14px] font-semibold text-slate-800">
                     {question.position}. {question.text}
                   </ITText>
                   {question.type === "scale" && (
@@ -106,13 +106,13 @@ export default function SurveyDetailPage() {
                           {value}
                         </button>
                       ))}
-                      <span className="self-center text-[11px] text-slate-500">{t("v3.surveys.scaleHint")}</span>
+                      <span className="self-center text-[14px] text-slate-500">{t("v3.surveys.scaleHint")}</span>
                     </div>
                   )}
                   {question.type === "option" && (
                     <div className="flex flex-col gap-1">
                       {question.options.map((option) => (
-                        <label key={option} className="flex items-center gap-2 text-[13px] text-slate-700">
+                        <label key={option} className="flex items-center gap-2 text-[14px] text-slate-700">
                           <input
                             type="radio"
                             name={question.id}
@@ -142,7 +142,7 @@ export default function SurveyDetailPage() {
         )}
 
         {survey && !canAnswer && !survey.canViewResults && (
-          <ITText className="text-[13px] text-slate-500">
+          <ITText className="text-[14px] text-slate-500">
             {survey.answered ? t("v3.surveys.alreadyAnswered") : t("v3.surveys.closedNote")}
           </ITText>
         )}
@@ -155,9 +155,9 @@ export default function SurveyDetailPage() {
             <div className="space-y-4">
               {results.questions.map((question) => (
                 <div key={question.id}>
-                  <ITText className="mb-1 text-[13px] font-semibold text-slate-800">{question.text}</ITText>
+                  <ITText className="mb-1 text-[14px] font-semibold text-slate-800">{question.text}</ITText>
                   {question.type === "scale" && (
-                    <div className="text-[13px] text-slate-700">
+                    <div className="text-[14px] text-slate-700">
                       <span className="text-[22px] font-bold">{question.average ?? "—"}</span>
                       <span className="ml-1 text-slate-500">{t("v3.surveys.outOf5")}</span>
                       <ResultBars counts={question.counts} total={results.responses} />
@@ -167,7 +167,7 @@ export default function SurveyDetailPage() {
                     <ResultBars counts={question.counts} total={results.responses} />
                   )}
                   {question.type === "text" && (
-                    <ul className="space-y-1 text-[13px] italic text-slate-700">
+                    <ul className="space-y-1 text-[14px] italic text-slate-700">
                       {question.comments.map((comment, index) => (
                         <li key={index}>“{comment}”</li>
                       ))}
@@ -192,7 +192,7 @@ export default function SurveyDetailPage() {
 /** Porcentaje y conteo de cada respuesta. */
 function ResultBars({ counts, total }: { counts: Record<string, number>; total: number }) {
   return (
-    <ul className="mt-2 space-y-2 text-[13px] text-slate-700">
+    <ul className="mt-2 space-y-2 text-[14px] text-slate-700">
       {Object.entries(counts).map(([answer, count]) => {
         const percent = total > 0 ? Math.round((count / total) * 100) : 0;
         return (

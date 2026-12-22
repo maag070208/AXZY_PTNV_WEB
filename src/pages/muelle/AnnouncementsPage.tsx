@@ -333,7 +333,7 @@ export default function AnnouncementsPage() {
     <>
       <div className="flex items-start justify-between gap-3">
         <p
-          className="text-[10.5px] font-bold uppercase tracking-[0.08em]"
+          className="text-[14px] font-bold uppercase tracking-[0.08em]"
           style={{ color: row.pinned ? "#b7791f" : areaColor(row.departmentName) }}
         >
           {row.pinned ? `${t("home.pinned")} · ${audienceOf(row)}` : audienceOf(row)}
@@ -341,7 +341,7 @@ export default function AnnouncementsPage() {
         {actions(row)}
       </div>
       <h3 className="mt-1 text-[18px]! font-bold leading-snug text-slate-900!">{row.title}</h3>
-      <p className="mt-1 text-[11.5px] text-slate-400" title={formatDateTime(row.createdAt, i18n.language)}>
+      <p className="mt-1 text-[14px] text-slate-400" title={formatDateTime(row.createdAt, i18n.language)}>
         {row.authorName} · {formatDateTime(row.createdAt, i18n.language)}
         {row.updatedAt !== row.createdAt
           ? ` · ${t("announcements.updated", { date: formatDate(row.updatedAt, i18n.language) })}`
@@ -352,7 +352,7 @@ export default function AnnouncementsPage() {
           <AnnouncementImage image={row.image} title={row.title} maxHeightClass="max-h-80" />
         </div>
       )}
-      <p className="mt-3 whitespace-pre-wrap text-[14px] leading-relaxed text-slate-700">{row.body}</p>
+      <p className="mt-3 whitespace-pre-wrap text-[16px] leading-relaxed text-slate-700">{row.body}</p>
     </>
   );
 
@@ -380,7 +380,7 @@ export default function AnnouncementsPage() {
                 role="tab"
                 aria-selected={scope === option}
                 onClick={() => setScope(option)}
-                className={`cursor-pointer rounded-full px-4 py-2 text-[13px] font-semibold transition ${
+                className={`cursor-pointer rounded-full px-4 py-2 text-[14px] font-semibold transition ${
                   scope === option
                     ? "bg-[#152b4a]! text-white!"
                     : "border border-slate-200! bg-white! text-slate-700! hover:bg-slate-50!"
@@ -397,7 +397,7 @@ export default function AnnouncementsPage() {
                 value={area ?? ""}
                 onChange={(event) => setArea(event.target.value || null)}
                 aria-label={t("announcements.byArea")}
-                className="rounded-xl border border-slate-200! bg-white! px-3 py-2.5 text-[13px] text-slate-700"
+                className="rounded-xl border border-slate-200! bg-white! px-3 py-2.5 text-[14px] text-slate-700"
               >
                 <option value="">{t("announcements.allAreas")}</option>
                 {data.areas.map((option) => (
@@ -412,7 +412,7 @@ export default function AnnouncementsPage() {
               <button
                 type="button"
                 onClick={openNew}
-                className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#152b4a]! px-4 py-2.5 text-[13px] font-bold text-white! hover:opacity-90"
+                className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#152b4a]! px-4 py-2.5 text-[14px] font-bold text-white! hover:opacity-90"
               >
                 <FaPlus size={10} /> {t("announcements.new")}
               </button>
@@ -423,17 +423,17 @@ export default function AnnouncementsPage() {
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
           {/* Lista compacta: un renglón por aviso. */}
           <div className="overflow-hidden rounded-xl border border-slate-200! bg-white">
-            {loading && !data && <p className="px-4 py-6 text-[13px] text-slate-400">{t("common:actions.loading")}</p>}
+            {loading && !data && <p className="px-4 py-6 text-[14px] text-slate-400">{t("common:actions.loading")}</p>}
             {!loading && rows.length === 0 && (
               <div className="px-5 py-10 text-center">
-                <p className="text-[13px] text-slate-500">
+                <p className="text-[14px] text-slate-500">
                   {search || scope !== "all" || area ? t("announcements.noMatch") : t("announcements.empty")}
                 </p>
                 {canPublish && !search && scope === "all" && !area && (
                   <button
                     type="button"
                     onClick={openNew}
-                    className="mt-3 cursor-pointer rounded-xl bg-[#152b4a]! px-4 py-2 text-[13px] font-bold text-white!"
+                    className="mt-3 cursor-pointer rounded-xl bg-[#152b4a]! px-4 py-2 text-[14px] font-bold text-white!"
                   >
                     {t("announcements.publishFirst")}
                   </button>
@@ -461,14 +461,14 @@ export default function AnnouncementsPage() {
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2">
                           {row.pinned && <FaThumbtack size={10} className="shrink-0 text-[#b7791f]" aria-label={t("home.pinned")} />}
-                          <span className="truncate text-[13.5px] font-bold text-slate-900">{row.title}</span>
+                          <span className="truncate text-[14px] font-bold text-slate-900">{row.title}</span>
                           {isNew(row) && (
-                            <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 text-[10px] font-bold text-emerald-700">
+                            <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 text-[14px] font-bold text-emerald-700">
                               {t("announcements.newBadge")}
                             </span>
                           )}
                         </span>
-                        <span className="mt-0.5 block truncate text-[12px] text-slate-500">
+                        <span className="mt-0.5 block truncate text-[14px] text-slate-500">
                           <span className="font-semibold" style={{ color: areaColor(row.departmentName) }}>
                             {audienceOf(row)}
                           </span>
@@ -484,7 +484,7 @@ export default function AnnouncementsPage() {
                           className="h-10 w-10 shrink-0 rounded-md border border-slate-200! bg-slate-50 object-cover"
                         />
                       )}
-                      <span className="shrink-0 text-[11.5px] text-slate-400">{shortDate(row.createdAt, i18n.language)}</span>
+                      <span className="shrink-0 text-[14px] text-slate-400">{shortDate(row.createdAt, i18n.language)}</span>
                     </button>
                     {/* En celular el aviso se abre aquí mismo. */}
                     {active && <div className="border-t border-slate-100! px-4 py-4 lg:hidden">{detail(row)}</div>}
@@ -493,7 +493,7 @@ export default function AnnouncementsPage() {
               })}
             </ul>
             {total > 0 && (
-              <div className="flex items-center justify-between gap-3 border-t border-slate-100! px-4 py-2.5 text-[12px] text-slate-500">
+              <div className="flex items-center justify-between gap-3 border-t border-slate-100! px-4 py-2.5 text-[14px] text-slate-500">
                 <span>
                   {t("announcements.range", {
                     from: (page - 1) * PAGE_SIZE + 1,
@@ -523,7 +523,7 @@ export default function AnnouncementsPage() {
             {selected ? (
               detail(selected)
             ) : (
-              <p className="text-[13px] text-slate-400">{rows.length ? t("announcements.pickOne") : t("announcements.empty")}</p>
+              <p className="text-[14px] text-slate-400">{rows.length ? t("announcements.pickOne") : t("announcements.empty")}</p>
             )}
           </aside>
         </div>
@@ -539,7 +539,7 @@ export default function AnnouncementsPage() {
           <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_260px]">
             <div className="flex flex-col gap-3">
               <label className="flex flex-col gap-1">
-                <span className="flex justify-between text-[11px] font-semibold text-slate-500">
+                <span className="flex justify-between text-[14px] font-semibold text-slate-500">
                   {t("announcements.form.title")}
                   <span>{form.title.length}/{TITLE_MAX}</span>
                 </span>
@@ -553,13 +553,13 @@ export default function AnnouncementsPage() {
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] font-semibold text-slate-500">{t("announcements.form.audience")}</span>
+                <span className="text-[14px] font-semibold text-slate-500">{t("announcements.form.audience")}</span>
                 <select
                   name="muelleAnnouncementDepartment"
                   value={form.departmentId}
                   disabled={!canPublishAll}
                   onChange={(e) => setForm({ ...form, departmentId: e.target.value })}
-                  className="rounded-xl border border-slate-200! bg-white! px-3 py-2.5 text-[13px] text-slate-800 disabled:bg-slate-50!"
+                  className="rounded-xl border border-slate-200! bg-white! px-3 py-2.5 text-[14px] text-slate-800 disabled:bg-slate-50!"
                 >
                   {departmentOptions.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -569,7 +569,7 @@ export default function AnnouncementsPage() {
                 </select>
               </label>
               <label className="flex flex-col gap-1">
-                <span className="flex justify-between text-[11px] font-semibold text-slate-500">
+                <span className="flex justify-between text-[14px] font-semibold text-slate-500">
                   {t("announcements.form.body")}
                   <span>{form.body.length}/{BODY_MAX}</span>
                 </span>
@@ -579,7 +579,7 @@ export default function AnnouncementsPage() {
                   rows={8}
                   maxLength={BODY_MAX}
                   onChange={(e) => setForm({ ...form, body: e.target.value })}
-                  className="resize-y rounded-xl border border-slate-200! bg-white! px-3 py-2.5 text-[14px] leading-relaxed text-slate-800 outline-none focus:border-[#1f5a73]!"
+                  className="resize-y rounded-xl border border-slate-200! bg-white! px-3 py-2.5 text-[16px] leading-relaxed text-slate-800 outline-none focus:border-[#1f5a73]!"
                 />
               </label>
               <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-amber-200! bg-amber-50 px-3 py-2.5">
@@ -589,8 +589,8 @@ export default function AnnouncementsPage() {
                   onChange={(e) => setForm({ ...form, pinned: e.target.checked })}
                 />
                 <span>
-                  <span className="block text-[13px] font-semibold text-amber-900">{t("announcements.form.pinned")}</span>
-                  <span className="block text-[11px] text-amber-800/80">{t("announcements.form.pinnedHint")}</span>
+                  <span className="block text-[14px] font-semibold text-amber-900">{t("announcements.form.pinned")}</span>
+                  <span className="block text-[14px] text-amber-800/80">{t("announcements.form.pinnedHint")}</span>
                 </span>
               </label>
               <ImagePicker
@@ -605,10 +605,10 @@ export default function AnnouncementsPage() {
 
             {/* Vista previa: así lo verá el personal. */}
             <div className="flex flex-col gap-2">
-              <span className="text-[11px] font-semibold text-slate-500">{t("announcements.form.preview")}</span>
+              <span className="text-[14px] font-semibold text-slate-500">{t("announcements.form.preview")}</span>
               <div className="rounded-2xl border border-slate-200! bg-slate-50 p-4">
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[14px] font-bold uppercase tracking-wide ${
                     form.departmentId ? "bg-[#5fb4bf]/15 text-[#1f5a73]" : "bg-[#152b4a]/10 text-[#152b4a]"
                   }`}
                 >
@@ -624,7 +624,7 @@ export default function AnnouncementsPage() {
                     className="mt-2 max-h-40 w-full rounded-lg object-contain"
                   />
                 )}
-                <p className="mt-1 line-clamp-[10] whitespace-pre-wrap text-[13px] leading-relaxed text-slate-600">
+                <p className="mt-1 line-clamp-[10] whitespace-pre-wrap text-[16px] leading-relaxed text-slate-600">
                   {form.body.trim() || t("announcements.form.previewBody")}
                 </p>
               </div>
@@ -635,7 +635,7 @@ export default function AnnouncementsPage() {
                 type="button"
                 disabled={saving}
                 onClick={closeForm}
-                className="cursor-pointer rounded-xl border border-slate-200! bg-white! px-4 py-2.5 text-[13px] font-semibold text-slate-700!"
+                className="cursor-pointer rounded-xl border border-slate-200! bg-white! px-4 py-2.5 text-[14px] font-semibold text-slate-700!"
               >
                 {t("common:actions.cancel")}
               </button>
@@ -643,7 +643,7 @@ export default function AnnouncementsPage() {
                 type="button"
                 disabled={saving || !form.title.trim() || !form.body.trim()}
                 onClick={() => void save()}
-                className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#152b4a]! px-5 py-2.5 text-[13px] font-bold text-white! disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#152b4a]! px-5 py-2.5 text-[14px] font-bold text-white! disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <FaBullhorn size={11} />
                 {saving
@@ -716,12 +716,12 @@ function ImagePicker({
   const [dragging, setDragging] = useState(false);
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-[11px] font-semibold text-slate-500">{t("announcements.image.label")}</span>
+      <span className="text-[14px] font-semibold text-slate-500">{t("announcements.image.label")}</span>
       {shownUrl ? (
         <div className="flex items-center gap-3 rounded-xl border border-slate-200! bg-white p-2">
           <img src={shownUrl} alt="" className="h-16 w-16 shrink-0 rounded-lg bg-slate-50 object-contain" />
           <div className="flex flex-1 flex-wrap gap-2">
-            <label className="cursor-pointer rounded-lg border border-slate-200! bg-white! px-3 py-1.5 text-[12px] font-semibold text-slate-700">
+            <label className="cursor-pointer rounded-lg border border-slate-200! bg-white! px-3 py-1.5 text-[14px] font-semibold text-slate-700">
               {t("announcements.image.replace")}
               <input
                 type="file"
@@ -736,7 +736,7 @@ function ImagePicker({
             <button
               type="button"
               onClick={onRemove}
-              className="cursor-pointer rounded-lg border border-rose-200! bg-white! px-3 py-1.5 text-[12px] font-semibold text-rose-600!"
+              className="cursor-pointer rounded-lg border border-rose-200! bg-white! px-3 py-1.5 text-[14px] font-semibold text-rose-600!"
             >
               {t("announcements.image.remove")}
             </button>
@@ -759,8 +759,8 @@ function ImagePicker({
           }`}
         >
           <FaImage size={18} className="text-slate-400" aria-hidden />
-          <span className="text-[12.5px] font-semibold text-slate-700">{t("announcements.image.drop")}</span>
-          <span className="text-[11px] text-slate-400">{t("announcements.image.hint")}</span>
+          <span className="text-[14px] font-semibold text-slate-700">{t("announcements.image.drop")}</span>
+          <span className="text-[14px] text-slate-400">{t("announcements.image.hint")}</span>
           <input
             type="file"
             name="muelleAnnouncementImage"

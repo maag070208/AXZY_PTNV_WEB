@@ -192,7 +192,7 @@ export default function NewOrderPage() {
   const itemsCount = lines.filter((line) => line.product.trim()).length;
 
   const chip = (active: boolean) =>
-    `cursor-pointer rounded-full border px-4 py-1.5 text-[13px] font-semibold transition ${
+    `cursor-pointer rounded-full border px-4 py-1.5 text-[14px] font-semibold transition ${
       active
         ? "border-transparent bg-[color:var(--color-primary)]! text-white!"
         : "border-slate-300 bg-white text-slate-700! hover:border-slate-400"
@@ -200,8 +200,8 @@ export default function NewOrderPage() {
 
   const readOnly = (label: string, value: string) => (
     <div className="min-w-0">
-      <ITText className="mb-1 text-[11px] font-semibold text-slate-500">{label}</ITText>
-      <div className="truncate rounded-lg bg-slate-100 px-3 py-2 text-[13px] text-slate-800">{value}</div>
+      <ITText className="mb-1 text-[14px] font-semibold text-slate-500">{label}</ITText>
+      <div className="truncate rounded-lg bg-slate-100 px-3 py-2 text-[14px] text-slate-800">{value}</div>
     </div>
   );
 
@@ -213,7 +213,7 @@ export default function NewOrderPage() {
             <button
               type="button"
               onClick={() => navigate("/muelle/purchase-orders")}
-              className="mb-2 flex cursor-pointer items-center gap-1.5 text-[13px] font-semibold text-[color:var(--color-primary)]!"
+              className="mb-2 flex cursor-pointer items-center gap-1.5 text-[14px] font-semibold text-[color:var(--color-primary)]!"
             >
               <FaArrowLeft size={10} /> {t("orders.title")}
             </button>
@@ -261,7 +261,7 @@ export default function NewOrderPage() {
                 </div>
                 <ITGrid container columns={12} spacing={3}>
                   <ITGrid item xs={12} md={6}>
-                    <ITText className="mb-1.5 text-[12px] font-semibold text-slate-600">{t("orders.form.priority")}</ITText>
+                    <ITText className="mb-1.5 text-[14px] font-semibold text-slate-600">{t("orders.form.priority")}</ITText>
                     <ITFlex gap={2} wrap="wrap">
                       {PRIORITIES.map((value) => (
                         <button key={value} type="button" className={chip(priority === value)} onClick={() => setPriority(value)}>
@@ -271,7 +271,7 @@ export default function NewOrderPage() {
                     </ITFlex>
                   </ITGrid>
                   <ITGrid item xs={12} md={6}>
-                    <ITText className="mb-1.5 text-[12px] font-semibold text-slate-600">{t("orders.form.expenseType")}</ITText>
+                    <ITText className="mb-1.5 text-[14px] font-semibold text-slate-600">{t("orders.form.expenseType")}</ITText>
                     <ITFlex gap={2} wrap="wrap">
                       {EXPENSES.map((value) => (
                         <button key={value} type="button" className={chip(expenseType === value)} onClick={() => setExpenseType(value)}>
@@ -393,7 +393,7 @@ export default function NewOrderPage() {
                         )}
 
                         <ITFlex justify="between" align="center" gap={2}>
-                          <ITText className="text-[12px] font-semibold text-slate-700">
+                          <ITText className="text-[14px] font-semibold text-slate-700">
                             {money(toNumber(line.unitPrice) * toNumber(line.quantity), i18n.language)}
                           </ITText>
                           <ITButton
@@ -420,7 +420,7 @@ export default function NewOrderPage() {
                       onClick={() => setLines((current) => [...current, emptyLine()])}
                     />
                     <ITFlex align="center" gap={2}>
-                      <ITText className="text-[12px] text-slate-500">{t("orders.form.total")}</ITText>
+                      <ITText className="text-[14px] text-slate-500">{t("orders.form.total")}</ITText>
                       <ITText className="text-[18px] font-bold text-slate-900">{money(total, i18n.language)}</ITText>
                     </ITFlex>
                   </ITFlex>
@@ -444,7 +444,7 @@ export default function NewOrderPage() {
                     onChange={(e) => setTicketRef(e.target.value)}
                   />
                   <div>
-                    <ITText className="mb-1.5 text-[12px] font-semibold text-slate-600">
+                    <ITText className="mb-1.5 text-[14px] font-semibold text-slate-600">
                       {t("orders.form.attachments")} · {t("orders.form.attachmentHint")}
                     </ITText>
                     <ITFlex gap={2} wrap="wrap">
@@ -489,33 +489,33 @@ export default function NewOrderPage() {
               <ITText className="mb-3 text-[16px] font-bold text-slate-800">{t("orders.form.summary")}</ITText>
               <ITFlex direction="column" gap={2} className="border-b border-slate-100 pb-3">
                 <ITFlex justify="between">
-                  <ITText className="text-[13px] text-slate-600">{t("orders.form.itemsCount")}</ITText>
-                  <ITText className="text-[13px] font-bold text-slate-800">{itemsCount}</ITText>
+                  <ITText className="text-[14px] text-slate-600">{t("orders.form.itemsCount")}</ITText>
+                  <ITText className="text-[14px] font-bold text-slate-800">{itemsCount}</ITText>
                 </ITFlex>
                 <ITFlex justify="between">
-                  <ITText className="text-[13px] text-slate-600">{t("orders.form.total")}</ITText>
-                  <ITText className="text-[13px] font-bold text-slate-800">{money(total, i18n.language)}</ITText>
+                  <ITText className="text-[14px] text-slate-600">{t("orders.form.total")}</ITText>
+                  <ITText className="text-[14px] font-bold text-slate-800">{money(total, i18n.language)}</ITText>
                 </ITFlex>
               </ITFlex>
 
-              <ITText className="mb-2 mt-3 text-[13px] font-bold text-slate-800">{t("orders.form.route")}</ITText>
+              <ITText className="mb-2 mt-3 text-[14px] font-bold text-slate-800">{t("orders.form.route")}</ITText>
               {[
                 { n: 1, label: t("orders.form.routeHead"), note: selfSigns ? t("orders.form.routeSelf") : route?.head.join(", ") },
                 { n: 2, label: t("orders.form.routePurchasing"), note: route?.purchasing.join(", ") },
               ].map((stepRow) => (
                 <ITFlex key={stepRow.n} align="center" gap={2} className="mb-2">
                   <span
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[14px] font-bold ${
                       stepRow.n === 1 ? "bg-[color:var(--color-primary)]! text-white" : "bg-slate-200 text-slate-600"
                     }`}
                   >
                     {stepRow.n}
                   </span>
-                  <ITText className="text-[13px] text-slate-700">{stepRow.label}</ITText>
-                  {stepRow.note && <ITText className="text-[11px] text-slate-400">({stepRow.note})</ITText>}
+                  <ITText className="text-[14px] text-slate-700">{stepRow.label}</ITText>
+                  {stepRow.note && <ITText className="text-[14px] text-slate-400">({stepRow.note})</ITText>}
                 </ITFlex>
               ))}
-              <ITText className="mb-4 text-[11px] text-slate-500">{t("orders.form.routeHint")}</ITText>
+              <ITText className="mb-4 text-[14px] text-slate-500">{t("orders.form.routeHint")}</ITText>
 
               <ITFlex direction="column" gap={2}>
                 <ITButton

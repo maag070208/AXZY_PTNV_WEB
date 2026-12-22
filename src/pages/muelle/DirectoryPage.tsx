@@ -1,28 +1,29 @@
 import { useEffect, useMemo, useState } from "react";
 import { ITAlert, ITButton, ITDialog, ITFlex, ITInput, ITText, ITToast } from "@axzydev/axzy_ui_system";
 import { FaAddressBook, FaEnvelope, FaPen, FaPhone } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { muelleApi, muelleV3Api, type MuelleDirectoryRow, type MuelleMe } from "@entities/muelle";
 import { AppPage } from "@shared/ui/app-page";
+import { normalizeText } from "@shared/lib/normalizeText";
 import { ProfileAvatar } from "@shared/ui/profile-avatar";
 import { MUELLE_PAGE_CLASS, MuelleSearchBox, errorMessage, formatDate } from "./shared";
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0"));
 const DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0"));
 
-/** Sin acentos ni mayúsculas: "Jose" encuentra a "José". */
-const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
 const matches = (row: MuelleDirectoryRow, query: string): boolean => {
-  const text = normalize([row.name, row.departmentName, row.jobTitle, row.phoneExtension].filter(Boolean).join(" "));
-  return normalize(query).split(/\s+/).every((word) => text.includes(word));
+  const text = normalizeText([row.name, row.departmentName, row.jobTitle, row.phoneExtension].filter(Boolean).join(" "));
+  return normalizeText(query).split(/\s+/).every((word) => text.includes(word));
 };
 
 /** Directorio para localizar a alguien: buscador, área, ficha y llamada. Cada quien edita su contacto; RH, el de cualquiera. */
 export default function DirectoryPage() {
   const { t, i18n } = useTranslation(["muelle", "common"]);
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  /** Persona elegida en el buscador de Inicio. */
+  const personId = params.get("person");
   const [rows, setRows] = useState<MuelleDirectoryRow[] | null>(null);
   const [me, setMe] = useState<MuelleMe | null>(null);
   const [query, setQuery] = useState("");
@@ -33,9 +34,15 @@ export default function DirectoryPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    muelleV3Api.directory().then(setRows).catch((err) => setError(errorMessage(err)));
+    muelleV3Api
+      .directory()
+      .then((list) => {
+        setRows(list);
+        setSelected(list.find((row) => row.id === personId) ?? null);
+      })
+      .catch((err) => setError(errorMessage(err)));
     muelleApi.me().then(setMe).catch((err) => setError(errorMessage(err)));
-  }, []);
+  }, [personId]);
 
   const areas = useMemo(
     () =>
@@ -82,14 +89,14 @@ export default function DirectoryPage() {
             value={area}
             onChange={(event) => setArea(event.target.value)}
             aria-label={t("v3.directory.area")}
-            className="min-h-11 max-w-full rounded-xl border border-slate-200! bg-white! px-3 text-[13px] text-slate-700"
+            className="min-h-11 max-w-full rounded-xl border border-slate-200! bg-white! px-3 text-[14px] text-slate-700"
           >
             <option value="">{t("v3.directory.allAreas")}</option>
             {areas.map(([id, name]) => (
               <option key={id} value={id}>{name}</option>
             ))}
           </select>
-          {rows && <span className="text-[12px] text-slate-500">{t("v3.directory.count", { count: visible.length })}</span>}
+          {rows && <span className="text-[14px] text-slate-500">{t("v3.directory.count", { count: visible.length })}</span>}
           {mine && (
             <ITButton
               className="sm:ml-auto"
@@ -102,7 +109,7 @@ export default function DirectoryPage() {
           )}
         </ITFlex>
 
-        {!rows && !error && <ITText className="text-[13px] text-slate-500">{t("common:actions.loading")}</ITText>}
+        {!rows && !error && <ITText className="text-[14px] text-slate-500">{t("common:actions.loading")}</ITText>}
         {rows && visible.length === 0 && <ITText className="text-[14px] text-slate-500">{t("v3.directory.empty")}</ITText>}
 
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -112,11 +119,11 @@ export default function DirectoryPage() {
                 <ProfileAvatar name={row.name} size="sm" />
                 <span className="min-w-0">
                   <span className="block text-[14px] font-bold text-slate-800">{row.name}</span>
-                  <span className="block text-[12px] text-slate-600">
+                  <span className="block text-[14px] text-slate-600">
                     {[row.jobTitle, row.departmentName].filter(Boolean).join(" · ") || "—"}
                   </span>
                   {row.phoneExtension && (
-                    <span className="block text-[12px] font-semibold text-slate-700">
+                    <span className="block text-[14px] font-semibold text-slate-700">
                       {t("v3.directory.extension")} {row.phoneExtension}
                     </span>
                   )}
@@ -131,7 +138,7 @@ export default function DirectoryPage() {
       <ITDialog isOpen={selected !== null && editing === null} onClose={() => setSelected(null)} title={selected?.name ?? ""} className="max-w-lg">
         {selected && (
           <ITFlex direction="column" gap={3}>
-            <dl className="grid grid-cols-2 gap-3 text-[13px]">
+            <dl className="grid grid-cols-2 gap-3 text-[14px]">
               <Detail label={t("v3.directory.job")} value={selected.jobTitle} />
               <Detail label={t("v3.directory.area")} value={selected.departmentName} />
               <Detail label={t("v3.directory.extension")} value={selected.phoneExtension} />
@@ -140,7 +147,7 @@ export default function DirectoryPage() {
               <Detail label={t("v3.directory.birthday")} value={selected.birthMonthDay && birthday(selected.birthMonthDay)} />
             </dl>
             <ContactLinks row={selected} />
-            <ITText className="text-[12px] text-slate-500">
+            <ITText className="text-[14px] text-slate-500">
               {selected.contactUpdatedAt
                 ? t("v3.directory.updatedAt", { date: formatDate(selected.contactUpdatedAt, i18n.language) })
                 : t("v3.directory.neverUpdated")}
@@ -176,20 +183,20 @@ export default function DirectoryPage() {
 function Detail({ label, value }: { label: string; value: string | null }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] font-semibold text-slate-500">{label}</dt>
+      <dt className="text-[14px] font-semibold text-slate-500">{label}</dt>
       <dd className="m-0 break-words font-semibold text-slate-800">{value || "—"}</dd>
     </div>
   );
 }
 
 const LINK_CLASS =
-  "flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200! px-3 text-[13px] font-semibold text-[#1f5a73]! hover:bg-slate-50";
+  "flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200! px-3 text-[14px] font-semibold text-[#1f5a73]! hover:bg-slate-50";
 
 /** Llamar y escribir; desde un celular "Llamar al …" abre el teléfono. */
 function ContactLinks({ row }: { row: MuelleDirectoryRow }) {
   const { t } = useTranslation("muelle");
   if (!row.workPhone && !row.workEmail) {
-    return row.phoneExtension ? null : <span className="text-[12px] text-slate-500">{t("v3.directory.noContact")}</span>;
+    return row.phoneExtension ? null : <span className="text-[14px] text-slate-500">{t("v3.directory.noContact")}</span>;
   }
   return (
     <div className="flex flex-col gap-2">
@@ -248,19 +255,19 @@ function ContactDialog({
     <ITDialog isOpen onClose={() => !busy && onClose()} title={row.name} className="max-w-lg">
       <ITFlex direction="column" gap={3}>
         {error && <ITAlert variant="error">{error}</ITAlert>}
-        <ITText className="text-[12px] text-slate-500">{t("v3.directory.privacyNote")}</ITText>
+        <ITText className="text-[14px] text-slate-500">{t("v3.directory.privacyNote")}</ITText>
         <ITInput name="contactExtension" label={t("v3.directory.extension")} value={phoneExtension} maxLength={10} onChange={(e) => setPhoneExtension(e.target.value)} />
         <ITInput name="contactWorkPhone" label={t("v3.directory.workPhone")} value={workPhone} maxLength={20} onChange={(e) => setWorkPhone(e.target.value)} />
         <ITInput name="contactWorkEmail" type="email" label={t("v3.directory.workEmail")} value={workEmail} maxLength={120} onChange={(e) => setWorkEmail(e.target.value)} />
         <ITFlex gap={3} wrap="wrap">
-          <label className="flex flex-col gap-1 text-[12px]">
+          <label className="flex flex-col gap-1 text-[14px]">
             {t("v3.home.birthdayMonth")}
             <select className={select} value={month} onChange={(e) => setMonth(e.target.value)}>
               <option value="">—</option>
               {MONTHS.map((value) => <option key={value} value={value}>{value}</option>)}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-[12px]">
+          <label className="flex flex-col gap-1 text-[14px]">
             {t("v3.home.birthdayDay")}
             <select className={select} value={day} onChange={(e) => setDay(e.target.value)}>
               <option value="">—</option>
@@ -268,7 +275,7 @@ function ContactDialog({
             </select>
           </label>
         </ITFlex>
-        <ITText className="text-[11px] text-slate-500">{t("v3.directory.birthdayHint")}</ITText>
+        <ITText className="text-[14px] text-slate-500">{t("v3.directory.birthdayHint")}</ITText>
         <ITFlex justify="end" gap={2}>
           <ITButton variant="outlined" color="secondary" label={t("common:actions.cancel")} disabled={busy} onClick={onClose} />
           <ITButton variant="filled" color="primary" label={t("common:actions.save")} disabled={busy} onClick={() => void save()} />

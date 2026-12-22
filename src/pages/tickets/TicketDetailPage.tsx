@@ -115,7 +115,7 @@ export default function TicketDetailPage() {
             >
               <ITFlex align="center" gap={1}>
                 <LuKanban size={14} />
-                <ITText className="font-bold text-[11px]">{tt("detail.kanban")}</ITText>
+                <ITText className="font-bold text-[14px]">{tt("detail.kanban")}</ITText>
               </ITFlex>
             </ITButton>
           )}
@@ -128,7 +128,7 @@ export default function TicketDetailPage() {
           >
             <ITFlex align="center" gap={1}>
               <LuFileDown size={14} />
-              <ITText className="font-bold text-[11px]">
+              <ITText className="font-bold text-[14px]">
                 {fx.downloadingPDF ? tt("detail.pdfGenerating") : tt("detail.pdf")}
               </ITText>
             </ITFlex>
@@ -142,7 +142,7 @@ export default function TicketDetailPage() {
             >
               <ITFlex align="center" gap={1}>
                 <LuCircleCheck size={14} />
-                <ITText className="font-bold text-[11px]">{tt("detail.finish")}</ITText>
+                <ITText className="font-bold text-[14px]">{tt("detail.finish")}</ITText>
               </ITFlex>
             </ITButton>
           )}

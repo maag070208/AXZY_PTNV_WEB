@@ -441,3 +441,28 @@ aside.w-\[72px\] > div[class*="rounded-[26px]"] nav {
 aside.w-\[72px\] > div[class*="rounded-[26px]"] [role="button"] > div {
   justify-content: center;
 }
+
+/* Celular: nada por debajo de 14 px y botones de al menos 44 px para tocarlos
+   bien. Es una regla general porque el tamaño chico está repetido en todas las
+   pantallas; en computadora cada pantalla conserva su densidad. */
+@media (max-width: 767px) {
+  .text-xs,
+  [class*="text-[8px]"],
+  [class*="text-[9px]"],
+  [class*="text-[10px]"],
+  [class*="text-[11px]"],
+  [class*="text-[12px]"],
+  [class*="text-[13px]"],
+  [class*="text-[9.5px]"],
+  [class*="text-[10.5px]"],
+  [class*="text-[11.5px]"],
+  [class*="text-[12.5px]"],
+  [class*="text-[13.5px]"] {
+    font-size: 14px;
+  }
+
+  button:not([role="switch"], [role="checkbox"], [role="radio"]) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

@@ -40,9 +40,9 @@ export default function AdminTasksTable({ fx, externalFilters = {}, toolbar }: P
       sortable: false,
       render: (row) => (
         <ITFlex direction="column" gap={0.5}>
-          <ITText className="text-[12px] font-black text-slate-800">{row.title}</ITText>
+          <ITText className="text-[14px] font-black text-slate-800">{row.title}</ITText>
           {row.description && (
-            <ITText className="text-[10px] text-slate-500 line-clamp-2">{row.description}</ITText>
+            <ITText className="text-[14px] text-slate-500 line-clamp-2">{row.description}</ITText>
           )}
         </ITFlex>
       ),
@@ -57,9 +57,9 @@ export default function AdminTasksTable({ fx, externalFilters = {}, toolbar }: P
         <ITFlex align="center" gap={2}>
           <ProfileAvatar name={row.user.name} size="sm" />
           <ITFlex direction="column" gap={0.5} className="min-w-0">
-            <ITText className="truncate text-[11px] font-bold text-slate-700">{row.user.name}</ITText>
+            <ITText className="truncate text-[14px] font-bold text-slate-700">{row.user.name}</ITText>
             {row.user.employeeNumber && (
-              <ITText className="text-[10px] text-slate-500">{tt("tasksTable.employeeNo", { number: row.user.employeeNumber })}</ITText>
+              <ITText className="text-[14px] text-slate-500">{tt("tasksTable.employeeNo", { number: row.user.employeeNumber })}</ITText>
             )}
           </ITFlex>
         </ITFlex>
@@ -72,7 +72,7 @@ export default function AdminTasksTable({ fx, externalFilters = {}, toolbar }: P
       width: 250,
       sortable: false,
       render: (row) => (
-        <ITText className="text-[11px] font-bold text-slate-600">{row.ticket.title}</ITText>
+        <ITText className="text-[14px] font-bold text-slate-600">{row.ticket.title}</ITText>
       ),
     },
     {
@@ -104,7 +104,7 @@ export default function AdminTasksTable({ fx, externalFilters = {}, toolbar }: P
           : 0;
         return (
           <ITFlex direction="column" gap={1}>
-            <ITText className="whitespace-nowrap text-[11.5px] text-slate-500">
+            <ITText className="whitespace-nowrap text-[14px] text-slate-500">
               <ITText as="b" className="font-semibold text-slate-800">{row.startDate ? formatDate(row.startDate) : "—"}</ITText>
               {" → "}
               <ITText as="b" className="font-semibold text-slate-800">{row.dueDate ? formatDate(row.dueDate) : "—"}</ITText>

@@ -99,7 +99,7 @@ export function MuelleFileViewer({ file, onClose }: { file: ViewerFile | null; o
           <FaFileAlt size={14} aria-hidden className="shrink-0 opacity-80" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[14px] font-bold">{file.title}</p>
-            <p className="truncate text-[11px] opacity-70">{file.fileName}</p>
+            <p className="truncate text-[14px] opacity-70">{file.fileName}</p>
           </div>
           {state && (
             <>
@@ -107,14 +107,14 @@ export function MuelleFileViewer({ file, onClose }: { file: ViewerFile | null; o
                 href={state.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-semibold text-white! hover:bg-white/10 sm:flex"
+                className="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-[14px] font-semibold text-white! hover:bg-white/10 sm:flex"
               >
                 <FaExternalLinkAlt size={10} /> {t("viewer.newTab")}
               </a>
               <button
                 type="button"
                 onClick={download}
-                className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-white/15! px-3 py-2 text-[12px] font-semibold text-white! hover:bg-white/25!"
+                className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-white/15! px-3 py-2 text-[14px] font-semibold text-white! hover:bg-white/25!"
               >
                 <FaDownload size={10} /> {t("manuals.download")}
               </button>
@@ -131,9 +131,9 @@ export function MuelleFileViewer({ file, onClose }: { file: ViewerFile | null; o
         </header>
 
         <div className="relative flex-1 bg-slate-100">
-          {error && <p className="p-6 text-[13px] text-rose-700">{error}</p>}
+          {error && <p className="p-6 text-[14px] text-rose-700">{error}</p>}
           {!error && !state && (
-            <p className="p-6 text-[13px] text-slate-500">{t("common:actions.loading")}</p>
+            <p className="p-6 text-[14px] text-slate-500">{t("common:actions.loading")}</p>
           )}
           {state?.kind === "pdf" && (
             <iframe title={file.title} src={state.url} className="absolute inset-0 h-full w-full border-0" />
@@ -149,11 +149,11 @@ export function MuelleFileViewer({ file, onClose }: { file: ViewerFile | null; o
           {state?.kind === "other" && (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
               <FaFileAlt size={36} className="text-slate-400" aria-hidden />
-              <p className="max-w-sm text-[13px] text-slate-600">{t("viewer.noPreview")}</p>
+              <p className="max-w-sm text-[14px] text-slate-600">{t("viewer.noPreview")}</p>
               <button
                 type="button"
                 onClick={download}
-                className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#152b4a]! px-4 py-2.5 text-[13px] font-bold text-white!"
+                className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#152b4a]! px-4 py-2.5 text-[14px] font-bold text-white!"
               >
                 <FaDownload size={11} /> {t("manuals.download")}
               </button>

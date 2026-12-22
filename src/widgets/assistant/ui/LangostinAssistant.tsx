@@ -163,16 +163,6 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
     [],
   );
 
-  // El botón "Nuevo ticket" de la lista abre el panel directo en el alta.
-  useEffect(
-    () =>
-      onAppEvent("ticket:new", () => {
-        setAgentId("ticket");
-        setOpen(true);
-      }),
-    [],
-  );
-
   // La tabla de Horarios pide editar una fila: el panel abre el formulario con
   // ese id (no se navega a otra pantalla ni se abre un modal).
   useEffect(
@@ -263,7 +253,7 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
                   <LuArrowLeft size={16} />
                 </ITButton>
                 <LuSparkles size={15} className="text-[color:var(--color-primary)]" />
-                <ITText className="!text-[13.5px] font-bold">{t(activeAgent.labelKey)}</ITText>
+                <ITText className="!text-[14px] font-bold">{t(activeAgent.labelKey)}</ITText>
               </ITFlex>
               <div className="relative z-[1] min-h-0 flex-1 overflow-hidden">
                 <activeAgent.Component
@@ -290,7 +280,7 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
               <ITText className="!text-[17px] font-bold leading-tight">{t("help.name")}</ITText>
               <ITFlex align="center" gap={1} className="min-w-0">
                 <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[var(--color-success)]" />
-                <ITText className="!text-[12.5px] font-semibold leading-snug text-[color:var(--color-success)]">
+                <ITText className="!text-[14px] font-semibold leading-snug text-[color:var(--color-success)]">
                   {season ? `${t("help.online")} · ${season.emoji} ${t(`season.${season.key}.name`)}` : t("help.online")}
                 </ITText>
               </ITFlex>
@@ -340,10 +330,10 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
             className="relative z-[1] border-y border-slate-200/70 bg-[color-mix(in_srgb,currentColor_4%,transparent)] px-5 py-2.5"
           >
             <LuMapPin size={15} className="shrink-0 text-slate-400" />
-            <ITText muted className="shrink-0 !text-[13px]">
+            <ITText muted className="shrink-0 !text-[14px]">
               {t("help.contextLabel")}
             </ITText>
-            <ITText className="min-w-0 flex-1 truncate !text-[13.5px] font-bold">{screen.title}</ITText>
+            <ITText className="min-w-0 flex-1 truncate !text-[14px] font-bold">{screen.title}</ITText>
           </ITFlex>
 
           {/* Conversación */}
@@ -355,14 +345,14 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
               message.from === "agent" ? (
                 <ITText
                   key={message.id}
-                  className="agent-pop max-w-[86%] self-start rounded-2xl rounded-bl-md bg-[color-mix(in_srgb,currentColor_7%,transparent)] px-4 py-2.5 !text-[13.5px] leading-snug"
+                  className="agent-pop max-w-[86%] self-start rounded-2xl rounded-bl-md bg-[color-mix(in_srgb,currentColor_7%,transparent)] px-4 py-2.5 !text-[14px] leading-snug"
                 >
                   {message.text}
                 </ITText>
               ) : (
                 // Cada mensaje de la persona lleva su Blobatar, como en un chat.
                 <ITFlex key={message.id} align="end" justify="end" gap={1.5} className="agent-pop max-w-full self-end">
-                  <ITText className="max-w-[78%] rounded-2xl rounded-br-md bg-[var(--it-bento-ink-bg,var(--color-primary))] px-4 py-2.5 !text-[13.5px] font-semibold leading-snug text-[var(--it-bento-ink-text,#fff)]">
+                  <ITText className="max-w-[78%] rounded-2xl rounded-br-md bg-[var(--it-bento-ink-bg,var(--color-primary))] px-4 py-2.5 !text-[14px] font-semibold leading-snug text-[var(--it-bento-ink-text,#fff)]">
                     {message.text}
                   </ITText>
                   <ProfileAvatar name={userName} size="sm" />
@@ -375,7 +365,7 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
           <div className="relative z-[1] max-h-[46%] overflow-y-auto   px-5 py-3">
             {navActions.length > 0 && (
               <>
-                <ITText muted className="!text-[11px] font-bold uppercase tracking-[0.06em]">
+                <ITText muted className="!text-[14px] font-bold uppercase tracking-[0.06em]">
                   {t("help.goTo")}
                 </ITText>
                 <ITFlex wrap="wrap" gap={1.5} className="mt-1.5">
@@ -388,7 +378,7 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
 
             {infoActions.length > 0 && (
               <>
-                <ITText muted className="mt-3 block !text-[11px] font-bold uppercase tracking-[0.06em]">
+                <ITText muted className="mt-3 block !text-[14px] font-bold uppercase tracking-[0.06em]">
                   {t("help.onThisScreen")}
                 </ITText>
                 <ITFlex wrap="wrap" gap={1.5} className="mt-1.5">
@@ -401,7 +391,7 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
               </>
             )}
 
-            <ITText muted className="mt-3 block !text-[11px] font-bold uppercase tracking-[0.06em]">
+            <ITText muted className="mt-3 block !text-[14px] font-bold uppercase tracking-[0.06em]">
               {t("help.name")}
             </ITText>
             <ITFlex wrap="wrap" gap={1.5} className="mt-1.5">
@@ -421,7 +411,7 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
       {/* Oferta proactiva en Tickets: Langostín da de alta el ticket */}
       {!open && offerAgent && !offerDismissed && (
         <div className="fixed bottom-24 right-6 z-50 flex w-[268px] flex-col gap-2 rounded-2xl rounded-br-sm bg-[var(--it-card-bg)] px-3.5 py-3 shadow-[0_18px_40px_-18px_rgba(13,47,64,0.5)] ring-1 ring-black/5">
-          <ITText className="!text-[12.5px] leading-snug">
+          <ITText className="!text-[14px] leading-snug">
             {t(offerAgent.bubbleKey)}
           </ITText>
           <ITFlex align="center" gap={1.5}>
@@ -437,11 +427,11 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
             >
               <ITFlex align="center" gap={1}>
                 <LuSparkles size={12} />
-                <ITText className="!text-[11px] font-bold">{t(offerAgent.labelKey)}</ITText>
+                <ITText className="!text-[14px] font-bold">{t(offerAgent.labelKey)}</ITText>
               </ITFlex>
             </ITButton>
             <ITButton variant="text" color="secondary" size="sm" onClick={() => setOfferDismissed(true)}>
-              <ITText className="!text-[11px] font-semibold">{t("help.later")}</ITText>
+              <ITText className="!text-[14px] font-semibold">{t("help.later")}</ITText>
             </ITButton>
           </ITFlex>
         </div>
@@ -450,7 +440,7 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
       {/* Globo de la primera vez */}
       {!open && !offerAgent && hintSeen === false && (
         <div className="fixed bottom-24 right-6 z-50 max-w-[240px] rounded-2xl rounded-br-sm bg-[var(--it-card-bg)] px-3 py-2 shadow-lg ring-1 ring-black/5">
-          <ITText className="!text-[12px] font-semibold">{t("help.hint", { screen: screen.title })}</ITText>
+          <ITText className="!text-[14px] font-semibold">{t("help.hint", { screen: screen.title })}</ITText>
         </div>
       )}
 

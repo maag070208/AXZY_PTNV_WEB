@@ -145,7 +145,7 @@ export default function OrdersPage() {
                 role="tab"
                 aria-selected={view === option}
                 onClick={() => changeView(option)}
-                className={`cursor-pointer rounded-full px-4 py-2 text-[13px] font-semibold transition ${
+                className={`cursor-pointer rounded-full px-4 py-2 text-[14px] font-semibold transition ${
                   view === option
                     ? "bg-[#152b4a]! text-white!"
                     : "border border-slate-200! bg-white! text-slate-700! hover:bg-slate-50!"
@@ -166,7 +166,7 @@ export default function OrdersPage() {
               <button
                 type="button"
                 onClick={() => navigate("/muelle/purchase-orders/new")}
-                className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#152b4a]! px-4 py-2.5 text-[13px] font-bold text-white! hover:opacity-90"
+                className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#152b4a]! px-4 py-2.5 text-[14px] font-bold text-white! hover:opacity-90"
               >
                 <FaPlus size={10} /> {t("orders.new")}
               </button>
@@ -178,16 +178,16 @@ export default function OrdersPage() {
           {/* Tabla de requisiciones: un clic abre el resumen a la derecha. */}
           <div className="overflow-x-auto rounded-2xl border border-slate-200! bg-white">
             <div className="min-w-[720px]">
-              <div className={`${ROW_GRID} border-b border-slate-100! px-4 py-3 text-[11px] font-semibold text-slate-500`}>
+              <div className={`${ROW_GRID} border-b border-slate-100! px-4 py-3 text-[14px] font-semibold text-slate-500`}>
                 <span>{t("orders.columns.folio")}</span>
                 <span>{t("orders.columns.description")}</span>
                 <span>{t("orders.columns.area")}</span>
                 <span className="text-right">{t("orders.columns.total")}</span>
                 <span>{t("orders.columns.status")}</span>
               </div>
-              {loading && <p className="px-4 py-6 text-[13px] text-slate-400">{t("common:actions.loading")}</p>}
+              {loading && <p className="px-4 py-6 text-[14px] text-slate-400">{t("common:actions.loading")}</p>}
               {!loading && visible.length === 0 && (
-                <p className="px-4 py-6 text-[13px] text-slate-400">
+                <p className="px-4 py-6 text-[14px] text-slate-400">
                   {view === "to_sign" ? t("orders.emptyToSign") : t("orders.empty")}
                 </p>
               )}
@@ -201,7 +201,7 @@ export default function OrdersPage() {
                       onClick={() => setSelectedId(row.id)}
                       onDoubleClick={() => navigate(`/muelle/purchase-orders/${row.id}`)}
                       aria-pressed={active}
-                      className={`${ROW_GRID} w-full cursor-pointer border-b border-slate-100! px-4 py-3 text-left text-[13px] last:border-b-0 ${
+                      className={`${ROW_GRID} w-full cursor-pointer border-b border-slate-100! px-4 py-3 text-left text-[14px] last:border-b-0 ${
                         active ? "bg-[#eef4f6]!" : "bg-white! hover:bg-slate-50!"
                       }`}
                     >
@@ -211,7 +211,7 @@ export default function OrdersPage() {
                           {row.firstProduct}
                           {row.itemsCount > 1 ? ` +${row.itemsCount - 1}` : ""}
                         </span>
-                        <span className="block truncate text-[11px] text-slate-500">
+                        <span className="block truncate text-[14px] text-slate-500">
                           {row.requesterName} · {formatDate(row.createdAt, i18n.language)}
                         </span>
                       </span>
@@ -230,18 +230,18 @@ export default function OrdersPage() {
           {/* Resumen de la requisición elegida: seguimiento y PDF. */}
           <aside className="rounded-2xl border border-slate-200! bg-white p-5 lg:sticky lg:top-4">
             {!selected && (
-              <p className="text-[13px] text-slate-400">
+              <p className="text-[14px] text-slate-400">
                 {loading || selectedId ? t("common:actions.loading") : t("orders.pickOne")}
               </p>
             )}
             {selected && (
               <>
-                <span className="text-[11px] font-semibold text-slate-500">{selected.folio}</span>
+                <span className="text-[14px] font-semibold text-slate-500">{selected.folio}</span>
                 <h3 className="mt-0.5 text-[17px]! font-bold leading-snug text-slate-900!">
                   {selected.firstProduct}
                   {selected.itemsCount > 1 ? ` +${selected.itemsCount - 1}` : ""}
                 </h3>
-                <p className="mb-1 text-[12px] text-slate-500">
+                <p className="mb-1 text-[14px] text-slate-500">
                   {selected.departmentName} · {money(selected.total, i18n.language)}
                 </p>
                 <div className="mb-4 flex flex-wrap gap-1.5">
@@ -254,7 +254,7 @@ export default function OrdersPage() {
                     <button
                       type="button"
                       onClick={() => navigate(`/muelle/purchase-orders/${selected.id}`)}
-                      className="cursor-pointer rounded-xl bg-[#152b4a]! py-2.5 text-[13px] font-bold text-white! hover:opacity-90"
+                      className="cursor-pointer rounded-xl bg-[#152b4a]! py-2.5 text-[14px] font-bold text-white! hover:opacity-90"
                     >
                       {t("orders.detail.fulfill")}
                     </button>
@@ -263,7 +263,7 @@ export default function OrdersPage() {
                     <button
                       type="button"
                       onClick={() => navigate(`/muelle/purchase-orders/${selected.id}`)}
-                      className="cursor-pointer rounded-xl bg-[#f3e2c7]! py-2.5 text-[13px] font-bold text-[#5b3a12]! hover:bg-[#f7ead5]!"
+                      className="cursor-pointer rounded-xl bg-[#f3e2c7]! py-2.5 text-[14px] font-bold text-[#5b3a12]! hover:bg-[#f7ead5]!"
                     >
                       {t("orders.signNow")}
                     </button>
@@ -271,14 +271,14 @@ export default function OrdersPage() {
                   <button
                     type="button"
                     onClick={() => navigate(`/muelle/purchase-orders/${selected.id}/print`)}
-                    className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200! bg-white! py-2.5 text-[13px] font-semibold text-slate-800! hover:bg-slate-50!"
+                    className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200! bg-white! py-2.5 text-[14px] font-semibold text-slate-800! hover:bg-slate-50!"
                   >
                     <FaFilePdf size={12} /> {t("orders.viewPdf")}
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate(`/muelle/purchase-orders/${selected.id}`)}
-                    className="flex cursor-pointer items-center justify-center gap-1.5 py-1 text-[13px] font-semibold text-[#1f5a73]! hover:underline"
+                    className="flex cursor-pointer items-center justify-center gap-1.5 py-1 text-[14px] font-semibold text-[#1f5a73]! hover:underline"
                   >
                     {t("orders.openDetail")} <FaArrowRight size={10} />
                   </button>

@@ -106,7 +106,7 @@ export default function KanbanBoard({ fx, guideOpen = false, onGuideEnd }: Props
                     as="span"
                     align="center"
                     justify="center"
-                    className="relative z-0 h-8 w-8 shrink-0 rounded-full bg-slate-100 text-xs font-semibold text-slate-500 ring-2 ring-[color:var(--it-card-bg)]"
+                    className="relative z-0 h-8 w-8 shrink-0 rounded-full bg-slate-100 text-[14px] font-semibold text-slate-500 ring-2 ring-[color:var(--it-card-bg)]"
                   >
                     +{fx.uniqueAssignees.length - 4}
                   </ITFlex>
@@ -118,7 +118,7 @@ export default function KanbanBoard({ fx, guideOpen = false, onGuideEnd }: Props
             <button
               type="button"
               onClick={fx.clearFilters}
-              className="cursor-pointer text-xs font-medium text-slate-400 hover:text-slate-600 underline underline-offset-2"
+              className="cursor-pointer text-[14px] font-medium text-slate-400 hover:text-slate-600 underline underline-offset-2"
             >
               {tt("kanban.clearFilters")}
             </button>
@@ -126,22 +126,22 @@ export default function KanbanBoard({ fx, guideOpen = false, onGuideEnd }: Props
         </ITFlex>
         <ITFlex align="center" gap={2}>
           {fx.loading && (
-            <ITText className="text-xs text-slate-400">
+            <ITText className="text-[14px] text-slate-400">
               {tt("kanban.loading")}
             </ITText>
           )}
           {fx.error && (
-            <ITText className="text-xs font-medium text-[color:var(--color-danger)]">
+            <ITText className="text-[14px] font-medium text-[color:var(--color-danger)]">
               {fx.error}
             </ITText>
           )}
-          <ITText muted className="hidden !text-[12px] lg:block">
+          <ITText muted className="hidden !text-[14px] lg:block">
             {tt("kanban.dragHint")}
           </ITText>
           <ITButton variant="outlined" onClick={fx.reload} className="!h-9">
             <ITFlex align="center" gap={1}>
               <LuRefreshCw size={13} className={fx.loading ? "animate-spin" : ""} />
-              <ITText className="text-xs font-medium">{tt("kanban.refresh")}</ITText>
+              <ITText className="text-[14px] font-medium">{tt("kanban.refresh")}</ITText>
             </ITFlex>
           </ITButton>
         </ITFlex>
@@ -174,12 +174,12 @@ export default function KanbanBoard({ fx, guideOpen = false, onGuideEnd }: Props
                   ) : (
                     <span className="h-2 w-2 rounded-full" style={{ background: laneColor }} />
                   )}
-                  <ITText className="text-[13px] font-bold text-slate-700">
+                  <ITText className="text-[14px] font-bold text-slate-700">
                     {dyn(tt)(`detail.taskStatusOptions.${col.status}`)}
                   </ITText>
                 </ITFlex>
                 <ITText as="span"
-                  className="min-w-6 rounded-full px-2 py-0.5 text-center text-[11px] font-bold tabular-nums"
+                  className="min-w-6 rounded-full px-2 py-0.5 text-center text-[14px] font-bold tabular-nums"
                   style={{
                     background: `color-mix(in srgb, ${laneColor} 16%, transparent)`,
                     color: `color-mix(in srgb, ${laneColor} 78%, #000)`,
@@ -192,7 +192,7 @@ export default function KanbanBoard({ fx, guideOpen = false, onGuideEnd }: Props
               <div className="space-y-2 min-h-[160px]">
                 {count === 0 ? (
                   <div className="p-4 text-center">
-                    <ITText className="text-xs text-slate-400">
+                    <ITText className="text-[14px] text-slate-400">
                       {tt("kanban.emptyColumn")}
                     </ITText>
                   </div>
@@ -223,20 +223,20 @@ export default function KanbanBoard({ fx, guideOpen = false, onGuideEnd }: Props
                           {overdue && <TicketChip label={tt("kanban.overdue")} tone="danger" />}
                         </ITFlex>
 
-                        <ITText className="mb-1.5 text-[13px] font-semibold leading-snug text-slate-800 line-clamp-2">
+                        <ITText className="mb-1.5 text-[14px] font-semibold leading-snug text-slate-800 line-clamp-2">
                           {a.title}
                         </ITText>
 
                         <ITFlex align="center" gap={1} className="mb-2 min-w-0">
                           <LuTicket size={12} className="shrink-0 text-slate-400" />
-                          <ITText className="text-[11.5px] text-slate-500 truncate">
+                          <ITText className="text-[14px] text-slate-500 truncate">
                             {a.ticket.title}
                           </ITText>
                         </ITFlex>
 
                         <ITFlex justify="between" align="center" gap={2}>
                           <ITText as="span"
-                            className={`flex min-w-0 items-center gap-1 text-[11.5px] ${
+                            className={`flex min-w-0 items-center gap-1 text-[14px] ${
                               overdue ? "font-semibold text-[color:var(--color-danger)]" : "text-slate-500"
                             }`}
                           >
@@ -290,7 +290,7 @@ export default function KanbanBoard({ fx, guideOpen = false, onGuideEnd }: Props
               </span>
               <ITFlex direction="column" gap={0}>
                 <ITText className="!text-[15px] font-bold">{tt("kanban.guideTitle")}</ITText>
-                <ITText muted className="!text-[12px]">
+                <ITText muted className="!text-[14px]">
                   {tt("kanban.guideHint")}
                 </ITText>
               </ITFlex>
@@ -299,19 +299,19 @@ export default function KanbanBoard({ fx, guideOpen = false, onGuideEnd }: Props
             {/* Demostración: la tarjeta viaja de una columna a la siguiente */}
             <ITFlex align="center" justify="center" gap={3} className="py-2">
               <ITFlex direction="column" gap={1} className="kanban-guide-col">
-                <ITText muted className="!text-[11px] font-bold uppercase tracking-wide">
+                <ITText muted className="!text-[14px] font-bold uppercase tracking-wide">
                   {dyn(tt)("detail.taskStatusOptions.IN_PROGRESS")}
                 </ITText>
-                <ITText as="span" className="kanban-guide-card rounded-xl bg-[var(--it-card-bg)] px-3 py-2 !text-[12px] font-semibold shadow-md ring-1 ring-black/5">
+                <ITText as="span" className="kanban-guide-card rounded-xl bg-[var(--it-card-bg)] px-3 py-2 !text-[14px] font-semibold shadow-md ring-1 ring-black/5">
                   {tt("kanban.guideCard")}
                 </ITText>
               </ITFlex>
               <LuMoveRight size={18} className="kanban-guide-arrow shrink-0 text-[color:var(--color-primary)]" />
               <ITFlex direction="column" gap={1} className="kanban-guide-col kanban-guide-target">
-                <ITText muted className="!text-[11px] font-bold uppercase tracking-wide">
+                <ITText muted className="!text-[14px] font-bold uppercase tracking-wide">
                   {dyn(tt)("detail.taskStatusOptions.IN_REVIEW")}
                 </ITText>
-                <ITText as="span" className="rounded-xl border border-dashed border-[color:var(--color-primary)] px-3 py-2 !text-[12px] font-semibold text-[color:var(--color-primary)]">
+                <ITText as="span" className="rounded-xl border border-dashed border-[color:var(--color-primary)] px-3 py-2 !text-[14px] font-semibold text-[color:var(--color-primary)]">
                   {tt("kanban.guideDrop")}
                 </ITText>
               </ITFlex>
@@ -319,7 +319,7 @@ export default function KanbanBoard({ fx, guideOpen = false, onGuideEnd }: Props
 
             <ITFlex justify="end">
               <ITButton variant="filled" color="primary" size="sm" onClick={() => onGuideEnd?.()}>
-                <ITText className="!text-[11.5px] font-bold">{tt("kanban.guideDone")}</ITText>
+                <ITText className="!text-[14px] font-bold">{tt("kanban.guideDone")}</ITText>
               </ITButton>
             </ITFlex>
           </ITFlex>

@@ -5,7 +5,7 @@ import ScheduleEditAgent from "../ui/agents/ScheduleEditAgent";
 import EmployeeFinderAgent from "../ui/agents/EmployeeFinderAgent";
 import EmployeeFormAgent from "../ui/agents/EmployeeFormAgent";
 import TaskChatAgent from "../ui/agents/TaskChatAgent";
-import TicketChatAgent from "../ui/agents/TicketChatAgent";
+import TicketFormAgent from "../ui/agents/TicketFormAgent";
 
 /** Claves de i18n de los formularios del panel (tipadas para `t()`). */
 export type AssistantAgentLabelKey =
@@ -111,6 +111,6 @@ export const ASSISTANT_AGENTS: AssistantAgent[] = [
     // Sólo en las pantallas de tickets: en RH o inventario no tiene sentido.
     screens: ["tickets.list", "tickets.tasks", "tickets.kanban", "tickets.detail"],
     tone: "primary",
-    Component: TicketChatAgent,
+    Component: TicketFormAgent,
   },
 ];

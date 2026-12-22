@@ -89,7 +89,7 @@ export default function FeedbackPage() {
                 key={item}
                 type="button"
                 onClick={() => setKind(item)}
-                className={`rounded-full border px-3 py-1 text-[13px] ${kind === item ? "border-slate-800 bg-slate-800 text-white" : "border-slate-300 text-slate-700"}`}
+                className={`rounded-full border px-3 py-1 text-[14px] ${kind === item ? "border-slate-800 bg-slate-800 text-white" : "border-slate-300 text-slate-700"}`}
               >
                 {t(`v3.feedback.kinds.${item}`)}
               </button>
@@ -113,11 +113,11 @@ export default function FeedbackPage() {
             {t(hrOnly ? "v3.feedback.hrNote" : "v3.feedback.publicNote")}
           </ITAlert>
           <ITTextarea name="feedbackMessage" label={t("v3.feedback.message")} value={message} onChange={(value: string) => setMessage(value)} />
-          <label className="mt-3 flex items-start gap-2 text-[13px] text-slate-700">
+          <label className="mt-3 flex items-start gap-2 text-[14px] text-slate-700">
             <input type="checkbox" className="mt-1" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
             <span>
               {t("v3.feedback.anonymous")}
-              <span className="block text-[11px] text-slate-500">{t(hrOnly ? "v3.feedback.anonymousHrNote" : "v3.feedback.anonymousNote")}</span>
+              <span className="block text-[14px] text-slate-500">{t(hrOnly ? "v3.feedback.anonymousHrNote" : "v3.feedback.anonymousNote")}</span>
             </span>
           </label>
           <ITFlex justify="end" className="mt-3">
@@ -156,7 +156,7 @@ export default function FeedbackPage() {
                     type="button"
                     aria-pressed={item.supportedByMe}
                     onClick={() => void toggleSupport(item)}
-                    className={`mt-2 min-h-11 cursor-pointer rounded-full border px-4 text-[13px] font-semibold ${item.supportedByMe ? "border-slate-800 bg-slate-800 text-white" : "border-slate-300 text-slate-700"}`}
+                    className={`mt-2 min-h-11 cursor-pointer rounded-full border px-4 text-[14px] font-semibold ${item.supportedByMe ? "border-slate-800 bg-slate-800 text-white" : "border-slate-300 text-slate-700"}`}
                   >
                     {t("v3.feedback.support", { count: item.supports })}
                   </button>

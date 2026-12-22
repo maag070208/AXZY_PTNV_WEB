@@ -10,6 +10,7 @@ import type {
   MuelleDepartment,
   MuelleFilePayload,
   MuelleManual,
+  MuelleTopic,
   MuelleMe,
   MuelleOrderDetail,
   MuelleOrderInput,
@@ -88,6 +89,7 @@ export const muelleApi = {
     title: string;
     description: string | null;
     kind: string;
+    topic: MuelleTopic;
     departmentId: string | null;
     isPublic: boolean;
     file: MuelleFilePayload;
@@ -95,7 +97,7 @@ export const muelleApi = {
   manualFile: (id: string) => getBlob(`/muelle/manuals/${id}/file`),
   updateManual: (
     id: string,
-    input: Partial<{ title: string; description: string | null; kind: string; isPublic: boolean }>
+    input: Partial<{ title: string; description: string | null; kind: string; topic: MuelleTopic; isPublic: boolean }>
   ) => api.patch<MuelleManual>(`/muelle/manuals/${id}`, input),
   deleteManual: (id: string) => api.delete<{ ok: true }>(`/muelle/manuals/${id}`),
 

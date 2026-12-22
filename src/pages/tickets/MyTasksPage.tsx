@@ -47,21 +47,21 @@ export default function MyTasksPage() {
           <ITButton variant="outlined" color="secondary" onClick={fx.reload}>
             <ITFlex align="center" gap={1}>
               <LuRefreshCw size={13} />
-              <ITText className="font-bold text-[11px]">{tt("mytasks.refresh")}</ITText>
+              <ITText className="font-bold text-[14px]">{tt("mytasks.refresh")}</ITText>
             </ITFlex>
           </ITButton>
           <ITButton variant="outlined" color="secondary" onClick={() => navigate("/tickets/kanban")}>
             <ITFlex align="center" gap={1}>
               <LuKanban size={14} />
-              <ITText className="font-bold text-[11px]">{tt("mytasks.viewBoard")}</ITText>
+              <ITText className="font-bold text-[14px]">{tt("mytasks.viewBoard")}</ITText>
             </ITFlex>
           </ITButton>
         </ITFlex>
       }
     >
       <ITFlex align="center" gap={2} className="mb-3 min-h-6">
-        {fx.loading && <ITText className="text-[12px] font-semibold text-slate-400">{tt("mytasks.loading")}</ITText>}
-        {fx.error && <ITText className="text-[12px] font-semibold text-[color:var(--color-danger)]">{fx.error}</ITText>}
+        {fx.loading && <ITText className="text-[14px] font-semibold text-slate-400">{tt("mytasks.loading")}</ITText>}
+        {fx.error && <ITText className="text-[14px] font-semibold text-[color:var(--color-danger)]">{fx.error}</ITText>}
         {fx.overdue > 0 && <TicketChip tone="danger" label={tt("mytasks.overdueTasks", { count: fx.overdue })} />}
       </ITFlex>
 

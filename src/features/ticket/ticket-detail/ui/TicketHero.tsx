@@ -36,7 +36,7 @@ export default function TicketHero({ fx, onEdit, canAssign }: Props) {
         <div className="flex h-full flex-col gap-4">
           <ITFlex align="start" justify="between" wrap="wrap" gap={2}>
             <ITFlex className="min-w-0">
-              <ITText className="m-0 text-[12px] font-semibold text-slate-500">{tt("detail.folio")}</ITText>
+              <ITText className="m-0 text-[14px] font-semibold text-slate-500">{tt("detail.folio")}</ITText>
               <ITText className="m-0 text-[26px] font-extrabold leading-tight tabular-nums text-slate-800">
                 #{ticket.id.slice(0, 8).toUpperCase()}
               </ITText>
@@ -45,7 +45,7 @@ export default function TicketHero({ fx, onEdit, canAssign }: Props) {
               // El testid va en el envoltorio: `ITButton` no reenvía props sueltas.
               <ITText as="span" data-testid="editar-ticket" className="inline-flex">
                 <ITButton variant="outlined" color="secondary" size="sm" onClick={onEdit} title={tt("detail.editTitle")}>
-                  <ITText as="span" className="flex items-center gap-1 text-[11px] font-bold">
+                  <ITText as="span" className="flex items-center gap-1 text-[14px] font-bold">
                     <LuPencil size={12} />
                     {tt("detail.edit")}
                   </ITText>
@@ -64,7 +64,7 @@ export default function TicketHero({ fx, onEdit, canAssign }: Props) {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <ITStack className="min-w-0" spacing={1.5}>
-              <ITText as="span" className="flex items-center gap-1.5 text-[12px] font-semibold text-slate-500">
+              <ITText as="span" className="flex items-center gap-1.5 text-[14px] font-semibold text-slate-500">
                 <LuUser size={13} />
                 {canAssign ? tt("detail.responsible") : tt("detail.assignedTo")}
               </ITText>
@@ -78,12 +78,12 @@ export default function TicketHero({ fx, onEdit, canAssign }: Props) {
               ) : ticket.assignedTo ? (
                 <PersonLine name={ticket.assignedTo.name} sub={ticket.assignedTo.jobTitle} />
               ) : (
-                <ITText as="span" className="text-[13px] font-semibold text-slate-400">{tt("detail.unassigned")}</ITText>
+                <ITText as="span" className="text-[14px] font-semibold text-slate-400">{tt("detail.unassigned")}</ITText>
               )}
             </ITStack>
 
             <ITStack className="min-w-0" spacing={1.5}>
-              <ITText as="span" className="flex items-center gap-1.5 text-[12px] font-semibold text-slate-500">
+              <ITText as="span" className="flex items-center gap-1.5 text-[14px] font-semibold text-slate-500">
                 <LuCalendarClock size={13} />
                 {tt("detail.createdBy")}
               </ITText>
@@ -91,7 +91,7 @@ export default function TicketHero({ fx, onEdit, canAssign }: Props) {
             </ITStack>
           </div>
 
-          <ITText className="m-0 flex items-center gap-1.5 text-[12.5px] text-slate-500">
+          <ITText className="m-0 flex items-center gap-1.5 text-[14px] text-slate-500">
             <LuBuilding2 size={13} />
             {tt("detail.department")}: <ITText as="span" className="font-semibold text-slate-700">{ticket.department?.name ?? "—"}</ITText>
           </ITText>
@@ -145,8 +145,8 @@ function PersonLine({ name, sub }: { name: string; sub?: string | null }) {
     <ITFlex align="center" gap={2.5} className="min-w-0">
       <ProfileAvatar name={name} size="md" />
       <ITFlex className="min-w-0">
-        <ITText className="m-0 truncate text-[13px] font-bold text-slate-800">{name}</ITText>
-        {sub && <ITText className="m-0 truncate text-[11.5px] text-slate-500">{sub}</ITText>}
+        <ITText className="m-0 truncate text-[14px] font-bold text-slate-800">{name}</ITText>
+        {sub && <ITText className="m-0 truncate text-[14px] text-slate-500">{sub}</ITText>}
       </ITFlex>
     </ITFlex>
   );

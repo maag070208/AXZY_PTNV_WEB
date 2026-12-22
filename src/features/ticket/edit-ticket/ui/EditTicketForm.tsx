@@ -42,7 +42,7 @@ export default function EditTicketForm({ form, errors, onFieldChange }: Props) {
                 aria-invalid={!!errors?.title}
               />
               {errors?.title && (
-                <ITText as="span" role="alert" className="mt-1 block text-xs text-[color:var(--color-danger)]">
+                <ITText as="span" role="alert" className="mt-1 block text-[14px] text-[color:var(--color-danger)]">
                   {errors.title}
                 </ITText>
               )}
@@ -57,7 +57,7 @@ export default function EditTicketForm({ form, errors, onFieldChange }: Props) {
                 placeholder={tt("edit.descPlaceholder")}
                 rows={6}
               />
-              <ITText className="text-right text-[11px] text-slate-400">
+              <ITText className="text-right text-[14px] text-slate-400">
                 {form.description.length} / 2000
               </ITText>
             </ITFlex>
@@ -76,7 +76,7 @@ export default function EditTicketForm({ form, errors, onFieldChange }: Props) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => onFieldChange("priority", value)}
-                  className="cursor-pointer rounded-full !border-0 px-4 py-2 text-[12px] font-semibold transition-all"
+                  className="cursor-pointer rounded-full !border-0 px-4 py-2 text-[14px] font-semibold transition-all"
                   style={
                     active
                       ? { background: color, color: "#ffffff" }

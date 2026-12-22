@@ -123,7 +123,7 @@ export default function SurveysPage() {
               <div className="md:col-span-2">
                 <ITInput name="surveyDescription" label={t("v3.surveys.fieldDescription")} value={description} onChange={(e) => setDescription(e.target.value)} />
               </div>
-              <label className="flex flex-col gap-1 text-[13px] text-slate-700">
+              <label className="flex flex-col gap-1 text-[14px] text-slate-700">
                 {t("v3.surveys.audience")}
                 <select
                   className="min-h-11 rounded-md border border-slate-300 px-2 py-2"
@@ -143,7 +143,7 @@ export default function SurveysPage() {
                   )}
                 </select>
               </label>
-              <label className="flex items-center gap-2 text-[13px] text-slate-700">
+              <label className="flex items-center gap-2 text-[14px] text-slate-700">
                 <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
                 {t("v3.surveys.anonymous")}
               </label>
@@ -151,12 +151,12 @@ export default function SurveysPage() {
 
             <ITAlert variant="info" className="mt-3">{t("v3.surveys.publicNote")}</ITAlert>
 
-            <ITText className="mb-2 mt-4 text-[13px] font-bold text-slate-700">{t("v3.surveys.questions")}</ITText>
+            <ITText className="mb-2 mt-4 text-[14px] font-bold text-slate-700">{t("v3.surveys.questions")}</ITText>
             <div className="space-y-2">
               {questions.map((q, index) => (
                 <div key={index} className="grid grid-cols-1 gap-2 md:grid-cols-[2fr_1fr_2fr_auto] md:items-end">
                   <ITInput name={`q${index}`} label={t("v3.surveys.questionText")} value={q.text} onChange={(e) => updateQuestion(index, { text: e.target.value })} />
-                  <label className="flex flex-col gap-1 text-[13px] text-slate-700">
+                  <label className="flex flex-col gap-1 text-[14px] text-slate-700">
                     {t("v3.surveys.questionType")}
                     <select className="rounded-md border border-slate-300 px-2 py-2" value={q.type} onChange={(e) => updateQuestion(index, { type: e.target.value as DraftQuestion["type"] })}>
                       <option value="scale">{t("v3.surveys.types.scale")}</option>
@@ -187,21 +187,21 @@ export default function SurveysPage() {
         )}
 
         <PanelCard>
-          {rows.length === 0 && <ITText className="text-[13px] text-slate-500">{t("v3.surveys.empty")}</ITText>}
+          {rows.length === 0 && <ITText className="text-[14px] text-slate-500">{t("v3.surveys.empty")}</ITText>}
           <ul className="divide-y divide-slate-100">
             {rows.map((row) => (
               <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <Link to={`/muelle/surveys/${row.id}`} className="min-w-0 flex-1">
                   <div className="font-semibold text-slate-800">{row.title}</div>
-                  <div className="text-[12px] text-slate-500">
+                  <div className="text-[14px] text-slate-500">
                     {row.departmentName ?? t("v3.surveys.wholeHotel")} · {t("v3.surveys.closesOn", { date: formatDate(row.closesAt, i18n.language) })}
                   </div>
                 </Link>
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${row.status === "open" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                <span className={`rounded-full px-2 py-0.5 text-[14px] font-semibold ${row.status === "open" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
                   {row.status === "open" ? t("v3.surveys.open") : t("v3.surveys.closed")}
                 </span>
-                {row.canAnswer && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">{t("v3.surveys.pendingBadge")}</span>}
-                {row.answered && <span className="text-[11px] text-slate-500">{t("v3.surveys.answeredBadge")}</span>}
+                {row.canAnswer && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[14px] font-semibold text-amber-800">{t("v3.surveys.pendingBadge")}</span>}
+                {row.answered && <span className="text-[14px] text-slate-500">{t("v3.surveys.answeredBadge")}</span>}
               </li>
             ))}
           </ul>

@@ -23,7 +23,7 @@ export default function MusicPlayer({ music }: { music: Music }) {
       >
         <LangostinAvatar anim="dj" size={56} animated={!reduced && music.playing} />
         <ITFlex direction="column" gap={0.5} className="min-w-0 flex-1">
-          <ITText muted className="!text-[11px] font-bold uppercase tracking-[0.06em]">
+          <ITText muted className="!text-[14px] font-bold uppercase tracking-[0.06em]">
             {music.playing ? t("help.music.nowPlaying") : t("help.music.paused")}
           </ITText>
           <ITText className="truncate !text-[15px] font-bold leading-tight">
@@ -74,7 +74,7 @@ export default function MusicPlayer({ music }: { music: Music }) {
       </ITFlex>
 
       {/* Lista de reproducción */}
-      <ITText muted className="mt-1 !text-[11px] font-bold uppercase tracking-[0.06em]">
+      <ITText muted className="mt-1 !text-[14px] font-bold uppercase tracking-[0.06em]">
         {t("help.music.playlist")}
       </ITText>
       <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
@@ -92,10 +92,10 @@ export default function MusicPlayer({ music }: { music: Music }) {
                     : "hover:bg-[color-mix(in_srgb,currentColor_6%,transparent)]"
                 }`}
               >
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center text-[12px]">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center text-[14px]">
                   {current && music.playing ? <LuPlay size={13} /> : i + 1}
                 </span>
-                <ITText as="span" className="min-w-0 flex-1 truncate !text-[13.5px]">
+                <ITText as="span" className="min-w-0 flex-1 truncate !text-[14px]">
                   {t(`help.music.songs.${id}`)}
                 </ITText>
               </button>

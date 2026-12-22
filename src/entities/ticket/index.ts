@@ -2,6 +2,7 @@
 // directo desde model/ o api/ — todo pasa por este barrel.
 export * from "./model/types";
 export * from "./model/labels";
+export { ticketTitle } from "./model/ticketTitle";
 export * from "./model/waitRating";
 export * from "./model/ticket.slice";
 export { default } from "./model/ticket.slice";

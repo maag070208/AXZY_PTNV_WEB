@@ -123,7 +123,7 @@ export function MuelleTurn({ order, withNames = false }: { order: MuelleOrderRow
   const names = withNames && order.pendingWith.length > 0 ? ` (${order.pendingWith.join(", ")})` : "";
   const days = daysSince(order.stepSince);
   return (
-    <span className="text-[12px] text-slate-600">
+    <span className="text-[14px] text-slate-600">
       {t("orders.turn.label", { who: `${who}${names}` })} ·{" "}
       {days === 0 ? t("orders.turn.today") : t("orders.turn.days", { count: days })}
     </span>
@@ -162,26 +162,26 @@ export function MuelleSignatureTimeline({ order }: { order: MuelleOrderDetail })
             {index < ORDER_STEPS.length - 1 && (
               <span className="absolute left-[13px] top-7 h-[calc(100%-24px)] w-px bg-slate-200" aria-hidden />
             )}
-            <span className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-bold ${circle}`}>
+            <span className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[14px] font-bold ${circle}`}>
               {rejected ? "✕" : signature ? "✓" : index + 1}
             </span>
             <span className="min-w-0 pt-0.5">
-              <span className="block text-[13px] font-bold text-slate-800">{tr(`step.${step}`)}</span>
-              <span className={`block text-[12px] ${pending ? "font-semibold text-[#152b4a]" : "text-slate-500"}`}>{hint}</span>
+              <span className="block text-[14px] font-bold text-slate-800">{tr(`step.${step}`)}</span>
+              <span className={`block text-[14px] ${pending ? "font-semibold text-[#152b4a]" : "text-slate-500"}`}>{hint}</span>
               {pending && (
-                <span className="block text-[12px] text-slate-500">
+                <span className="block text-[14px] text-slate-500">
                   {daysSince(order.stepSince) === 0
                     ? t("orders.turn.today")
                     : t("orders.turn.days", { count: daysSince(order.stepSince) })}
                 </span>
               )}
               {step === "fulfilled" && order.purchaseOrderNumber && (
-                <span className="block text-[12px] font-semibold text-slate-700">
+                <span className="block text-[14px] font-semibold text-slate-700">
                   {t("orders.detail.purchaseOrderNumber")}: {order.purchaseOrderNumber}
                 </span>
               )}
               {signature?.comment && (
-                <span className="mt-0.5 block text-[12px] italic text-slate-600">“{signature.comment}”</span>
+                <span className="mt-0.5 block text-[14px] italic text-slate-600">“{signature.comment}”</span>
               )}
             </span>
           </li>
@@ -213,7 +213,7 @@ export function MuelleSearchBox({
         placeholder={placeholder}
         aria-label={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full border-0! bg-transparent! p-0! text-[13px] text-slate-800 outline-none placeholder:text-slate-400"
+        className="w-full border-0! bg-transparent! p-0! text-[14px] text-slate-800 outline-none placeholder:text-slate-400"
       />
     </label>
   );

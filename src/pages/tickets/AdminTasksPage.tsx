@@ -74,13 +74,13 @@ export default function AdminTasksPage() {
           <ITButton variant="outlined" color="secondary" onClick={() => navigate("/tickets/kanban")}>
             <ITFlex align="center" gap={1}>
               <LuKanban size={14} />
-              <ITText className="font-bold text-[11px]">{tt("admintasks.viewBoard")}</ITText>
+              <ITText className="font-bold text-[14px]">{tt("admintasks.viewBoard")}</ITText>
             </ITFlex>
           </ITButton>
           <ITButton variant="outlined" onClick={fx.reload}>
             <ITFlex align="center" gap={1}>
               <LuRefreshCw size={13} />
-              <ITText className="font-bold text-[11px]">{tt("admintasks.refresh")}</ITText>
+              <ITText className="font-bold text-[14px]">{tt("admintasks.refresh")}</ITText>
             </ITFlex>
           </ITButton>
         </ITFlex>
@@ -105,8 +105,8 @@ export default function AdminTasksPage() {
 
       {(fx.loading || fx.error) && (
         <ITFlex justify="end" align="center" gap={2} className="mb-2">
-          {fx.loading && <ITText className="text-[12px] font-bold text-slate-400">{tt("admintasks.loading")}</ITText>}
-          {fx.error && <ITText className="text-[12px] font-semibold text-[color:var(--color-danger)]">{fx.error}</ITText>}
+          {fx.loading && <ITText className="text-[14px] font-bold text-slate-400">{tt("admintasks.loading")}</ITText>}
+          {fx.error && <ITText className="text-[14px] font-semibold text-[color:var(--color-danger)]">{fx.error}</ITText>}
         </ITFlex>
       )}
 
@@ -134,7 +134,7 @@ export default function AdminTasksPage() {
               value={status}
               onChange={setStatus}
             />
-            <ITText muted className="ml-auto whitespace-nowrap !text-[12px]">
+            <ITText muted className="ml-auto whitespace-nowrap !text-[14px]">
               {tt("tasksTable.visible", { shown, total })}
             </ITText>
           </ITFlex>

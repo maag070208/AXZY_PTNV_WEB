@@ -84,7 +84,7 @@ export default function TicketEditDialog({ fx, open, onClose }: Props) {
 
         <ITFlex justify="end">
           <ITButton variant="filled" color="primary" size="sm" onClick={onClose}>
-            <ITText className="!text-[11px] font-bold">{tt("detail.done")}</ITText>
+            <ITText className="!text-[14px] font-bold">{tt("detail.done")}</ITText>
           </ITButton>
         </ITFlex>
       </ITFlex>

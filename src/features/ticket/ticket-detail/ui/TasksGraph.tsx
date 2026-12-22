@@ -65,11 +65,11 @@ export default function TasksGraph({ fx, canManage, renderAssignmentAttachments 
       >
         <ITFlex align="center" gap={2}>
           <LuListChecks size={16} className="text-slate-400" />
-          <ITText className="!text-[13px] font-bold text-slate-800">{tt("detail.tasksTitle")}</ITText>
+          <ITText className="!text-[14px] font-bold text-slate-800">{tt("detail.tasksTitle")}</ITText>
           <TicketChip tone="primary" label={String(tareas.length)} />
         </ITFlex>
         <ITButton variant="outlined" color="secondary" size="sm" onClick={() => fx.setTasksOpen(true)}>
-          <ITText className="!text-[11px] font-bold">{tt("detail.showTasks")}</ITText>
+          <ITText className="!text-[14px] font-bold">{tt("detail.showTasks")}</ITText>
         </ITButton>
       </ITFlex>
     );
@@ -94,12 +94,12 @@ export default function TasksGraph({ fx, canManage, renderAssignmentAttachments 
             >
               <ITFlex align="center" gap={1}>
                 <LuPlus size={12} />
-                <ITText className="!text-[11px] font-bold">{tt("detail.newTask")}</ITText>
+                <ITText className="!text-[14px] font-bold">{tt("detail.newTask")}</ITText>
               </ITFlex>
             </ITButton>
           )}
           <ITButton variant="text" color="secondary" size="sm" onClick={() => fx.setTasksOpen(false)}>
-            <ITText className="!text-[11px] font-bold">{tt("detail.hideTasks")}</ITText>
+            <ITText className="!text-[14px] font-bold">{tt("detail.hideTasks")}</ITText>
           </ITButton>
         </ITFlex>
       </ITFlex>
@@ -107,7 +107,7 @@ export default function TasksGraph({ fx, canManage, renderAssignmentAttachments 
       {tareas.length > 0 && (
         <ITStack spacing={1.5}>
           <ITBentoSegments total={tareas.length} done={tareas.filter((a) => a.status === "COMPLETED").length} />
-          <ITText className="m-0 text-[12px] text-slate-500">
+          <ITText className="m-0 text-[14px] text-slate-500">
             {tt("detail.tasksProgress", {
               done: tareas.filter((a) => a.status === "COMPLETED").length,
               total: tareas.length,
@@ -144,9 +144,9 @@ export default function TasksGraph({ fx, canManage, renderAssignmentAttachments 
                   <ITFlex align="center" gap={2} className="min-w-0">
                     <ProfileAvatar name={a.user.name} size="sm" />
                     <ITFlex direction="column" gap={0} className="min-w-0">
-                      <ITText className="!text-[12px] font-bold text-slate-800 truncate">{a.user.name}</ITText>
+                      <ITText className="!text-[14px] font-bold text-slate-800 truncate">{a.user.name}</ITText>
                       {a.user.employeeNumber && (
-                        <ITText className="!text-[12px] font-bold text-slate-400">
+                        <ITText className="!text-[14px] font-bold text-slate-400">
                           {tt("detail.employeeNo", { number: a.user.employeeNumber })}
                         </ITText>
                       )}
@@ -176,7 +176,7 @@ export default function TasksGraph({ fx, canManage, renderAssignmentAttachments 
                       }
                     >
                       <ITFlex align="center" gap={1}>
-                        <ITText className="!text-[10px] font-bold">
+                        <ITText className="!text-[14px] font-bold">
                           {tt("detail.taskDetails")}
                         </ITText>
                         {open ? <LuChevronUp size={12} /> : <LuChevronDown size={12} />}
@@ -187,10 +187,10 @@ export default function TasksGraph({ fx, canManage, renderAssignmentAttachments 
 
                 {/* Qué hay que hacer y cuándo. */}
                 <ITFlex direction="column" gap={1.5} className="px-3 pb-3">
-                  <ITText className="!text-[13px] font-semibold text-slate-800">
+                  <ITText className="!text-[14px] font-semibold text-slate-800">
                     {a.title || tt("detail.taskTitlePlaceholder")}
                   </ITText>
-                  <ITFlex align="center" gap={3} wrap="wrap" className="!text-[12px] text-slate-500">
+                  <ITFlex align="center" gap={3} wrap="wrap" className="!text-[14px] text-slate-500">
                     {a.startDate && (
                       <ITText as="span" className="flex items-center gap-1">
                         <LuCalendarDays size={12} />
@@ -298,7 +298,7 @@ export default function TasksGraph({ fx, canManage, renderAssignmentAttachments 
                       >
                         <ITFlex align="center" gap={1}>
                           <LuMessageSquare size={12} />
-                          <ITText className="!text-[10px] font-bold">
+                          <ITText className="!text-[14px] font-bold">
                             {tt("detail.commentsCount", { count: comentarios })}
                           </ITText>
                         </ITFlex>
@@ -307,19 +307,19 @@ export default function TasksGraph({ fx, canManage, renderAssignmentAttachments 
                       {fx.commentOpen[a.id] && (
                         <div className="mt-2 space-y-2">
                           {(a.comments ?? []).length === 0 ? (
-                            <ITText className="!text-[11px] text-slate-400">{tt("detail.noComments")}</ITText>
+                            <ITText className="!text-[14px] text-slate-400">{tt("detail.noComments")}</ITText>
                           ) : (
                             (a.comments ?? []).map((c) => (
                               <div key={c.id} className="rounded-xl bg-[var(--it-card-bg)] p-2.5">
                                 <ITFlex justify="between" align="center" className="mb-0.5">
-                                  <ITText className="!text-[10px] font-bold text-slate-600">
+                                  <ITText className="!text-[14px] font-bold text-slate-600">
                                     {c.author?.name ?? tt("detail.systemUser")}
                                   </ITText>
-                                  <ITText className="!text-[9px] text-slate-400">
+                                  <ITText className="!text-[14px] text-slate-400">
                                     {formatDateTime(c.createdAt)}
                                   </ITText>
                                 </ITFlex>
-                                <ITText className="!text-[11px] text-slate-600 whitespace-pre-wrap">{c.text}</ITText>
+                                <ITText className="!text-[14px] text-slate-600 whitespace-pre-wrap">{c.text}</ITText>
                               </div>
                             ))
                           )}

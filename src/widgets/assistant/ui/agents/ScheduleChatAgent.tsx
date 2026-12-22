@@ -69,7 +69,7 @@ export default function ScheduleChatAgent({ onDone }: Props) {
             </ITText>
           )}
           {state === "err" && (
-            <ITText className="!text-[13px] font-semibold text-[color:var(--color-danger)]">
+            <ITText className="!text-[14px] font-semibold text-[color:var(--color-danger)]">
               {t("agent.saveError")}
             </ITText>
           )}

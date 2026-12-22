@@ -68,7 +68,7 @@ export interface HelpScreen {
  * Rutas que nunca muestran el FAB de Langostín: tienen su propio flujo de chat
  * o el globo tapa una tabla/asistente que necesita toda la pantalla.
  */
-export const HELP_HIDDEN_ROUTES = ["/tickets/new", "/login", "/employees/sync", "/linen/tablet"];
+export const HELP_HIDDEN_ROUTES = ["/login", "/employees/sync", "/linen/tablet"];
 
 export const HELP_SCREENS: HelpScreen[] = [
   {
@@ -103,6 +103,18 @@ export const HELP_SCREENS: HelpScreen[] = [
       "En seguimiento": "Alguien ya tomó el ticket y está trabajando en él.",
       "Sin asignar": "Nadie lo tiene todavía; hace falta asignarlo.",
     },
+  },
+  {
+    screenId: "tickets.new",
+    title: "Nuevo ticket",
+    route: "/tickets/new",
+    explain: "Son tres datos: qué falla, qué le pasa y en qué lugar. Tu nombre y tu área ya van incluidos.",
+    match: (p) => p === "/tickets/new",
+    actions: [
+      { label: "¿Qué elijo si no veo mi problema?", answer: "Elige el grupo que más se parezca y toca «Otro»: ahí escribes en pocas palabras qué pasa." },
+      { label: "¿Cuándo marco que no puedo trabajar?", answer: "Cuando la falla te detiene o afecta a un huésped. Sistemas lo ve como urgente." },
+      { label: "Ver mis tickets", to: "/tickets", permission: "tickets.view" },
+    ],
   },
   {
     screenId: "tickets.tasks",

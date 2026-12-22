@@ -32,7 +32,7 @@ const today = (): string => {
 };
 
 const primaryChip =
-  "cursor-pointer rounded-full px-4 py-2 text-[12.5px] font-semibold transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40";
+  "cursor-pointer rounded-full px-4 py-2 text-[14px] font-semibold transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40";
 
 const primaryStyle = {
   backgroundColor: "var(--it-bento-ink-bg, var(--color-primary))",
@@ -299,10 +299,10 @@ export default function ActChatAgent({ onDone }: Props) {
   return (
     <ITFlex direction="column" className="relative h-full min-h-0">
       <ITFlex align="center" gap={2} className="shrink-0 border-b border-slate-200/70 px-4 py-2">
-        <ITText className="rounded-full bg-[color-mix(in_srgb,currentColor_6%,transparent)] px-2 py-0.5 !text-[11px] font-bold">
+        <ITText className="rounded-full bg-[color-mix(in_srgb,currentColor_6%,transparent)] px-2 py-0.5 !text-[14px] font-bold">
           {t("form.agent.progress", { current: stepNumber, total: STEPS.length })}
         </ITText>
-        <ITText muted className="min-w-0 flex-1 truncate !text-[12px]">
+        <ITText muted className="min-w-0 flex-1 truncate !text-[14px]">
           {t(`form.agent.step.${step === "done" ? "done" : step}`)}
         </ITText>
         <button
@@ -331,7 +331,7 @@ export default function ActChatAgent({ onDone }: Props) {
                 ) : (
                   <ITText as="span" aria-hidden className="w-[38px] shrink-0" />
                 )}
-                <ITText as="span" className="w-fit max-w-[82%] rounded-2xl rounded-bl-md bg-[var(--it-card-bg)] px-3.5 py-2 !text-[12.5px] leading-snug shadow-sm">
+                <ITText as="span" className="w-fit max-w-[82%] rounded-2xl rounded-bl-md bg-[var(--it-card-bg)] px-3.5 py-2 !text-[14px] leading-snug shadow-sm">
                   {m.text}
                 </ITText>
               </ITFlex>
@@ -339,7 +339,7 @@ export default function ActChatAgent({ onDone }: Props) {
           }
           return (
             <ITFlex key={m.id} align="end" justify="end" gap={1.5} className="agent-pop max-w-full self-end">
-              <ITText as="span" className="w-fit max-w-[78%] rounded-2xl rounded-br-md bg-[var(--it-bento-ink-bg,var(--color-primary))] px-3.5 py-2 !text-[12.5px] font-semibold leading-snug text-[var(--it-bento-ink-text,#fff)]">
+              <ITText as="span" className="w-fit max-w-[78%] rounded-2xl rounded-br-md bg-[var(--it-bento-ink-bg,var(--color-primary))] px-3.5 py-2 !text-[14px] font-semibold leading-snug text-[var(--it-bento-ink-text,#fff)]">
                 {m.text}
               </ITText>
               <ProfileAvatar name={userName} size="xs" />
@@ -349,7 +349,7 @@ export default function ActChatAgent({ onDone }: Props) {
         {typing && (
           <ITFlex align="center" gap={1.5}>
             <LangostinAvatar anim="think" size={22} />
-            <ITText muted className="!text-[11.5px]">
+            <ITText muted className="!text-[14px]">
               Langostín…
             </ITText>
           </ITFlex>
@@ -377,7 +377,7 @@ export default function ActChatAgent({ onDone }: Props) {
             </ITText>
           )}
           {sendState === "err" && (
-            <ITText className="!text-[13px] font-semibold text-[color:var(--color-danger)]">
+            <ITText className="!text-[14px] font-semibold text-[color:var(--color-danger)]">
               {t("form.agent.saveError")}
             </ITText>
           )}

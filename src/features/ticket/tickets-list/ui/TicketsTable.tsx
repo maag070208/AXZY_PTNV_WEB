@@ -25,6 +25,7 @@ import {
   TicketChip,
   UNASSIGNED,
   daysOnHold,
+  ticketTitle,
   waitRating,
   type Ticket,
   type TicketFilterOptions,
@@ -72,17 +73,17 @@ export default function TicketsTable({
       key: "title",
       label: tt("list.columns.title"),
       type: "string",
-      width: 200,
+      width: 300,
       filter: true,
       sortable: false,
       render: (t) => (
         <ITFlex direction="column" gap={0.5}>
           <ITFlex align="center" gap={1}>
-            <ITText className="text-[12px] font-black text-slate-800">{t.title}</ITText>
+            <ITText className="text-[14px] font-black text-slate-800">{ticketTitle(t)}</ITText>
             {t.deletedAt && <TicketChip label={tt("list.deleted")} />}
           </ITFlex>
-          <ITText className="text-[12px] font-bold text-slate-400">
-            {t.category?.name ?? "—"}
+          <ITText className="text-[14px] font-bold text-slate-400">
+            {t.department?.name ?? "—"}
           </ITText>
         </ITFlex>
       ),
@@ -96,7 +97,7 @@ export default function TicketsTable({
       sortable: false,
       catalogOptions: catalog(filterOptions.categories),
       render: (t) => (
-        <ITText className="text-[11px] font-bold text-slate-600">
+        <ITText className="text-[14px] font-bold text-slate-600">
           {t.category?.name ?? "—"}
         </ITText>
       ),
@@ -148,7 +149,7 @@ export default function TicketsTable({
       sortable: false,
       dateFilterOptions: { maxDate: new Date() },
       render: (t) => (
-        <ITText className="text-[11px] font-bold text-slate-600">{formatDate(t.createdAt)}</ITText>
+        <ITText className="text-[14px] font-bold text-slate-600">{formatDate(t.createdAt)}</ITText>
       ),
     },
     {
@@ -161,7 +162,7 @@ export default function TicketsTable({
         const rating = waitRating(days);
         return (
           <ITFlex direction="column" align="center" gap={1}>
-            <ITText className="text-[11px] font-bold text-slate-700">{days} d</ITText>
+            <ITText className="text-[14px] font-bold text-slate-700">{days} d</ITText>
             <TicketChip tone={WAIT_RATING_TONE[rating]} label={dyn(tt)(`list.waitLabels.${rating}`)} />
           </ITFlex>
         );
@@ -226,7 +227,7 @@ export default function TicketsTable({
       itemsPerPageOptions={[25, 50, 100]}
       layout="fixed"
       density="compact"
-      rowHeight={50}
+      rowHeight={58}
       virtualized
       virtualizedMaxHeight={460}
     />
@@ -236,11 +237,11 @@ export default function TicketsTable({
 
 /** Persona con su Blobatar; sin nombre, un texto tenue. */
 function PersonCell({ name, fallback = "—" }: { name?: string; fallback?: string }) {
-  if (!name) return <ITText className="text-[12px] text-slate-400">{fallback}</ITText>;
+  if (!name) return <ITText className="text-[14px] text-slate-400">{fallback}</ITText>;
   return (
     <ITFlex align="center" gap={2} className="min-w-0">
       <ProfileAvatar name={name} size="xs" />
-      <ITText className="truncate text-[12px] font-semibold text-slate-600">{name}</ITText>
+      <ITText className="truncate text-[14px] font-semibold text-slate-600">{name}</ITText>
     </ITFlex>
   );
 }

@@ -23,7 +23,7 @@ export default function TicketInfoCard({ fx, attachments }: Props) {
           </ITText>
           {tt("detail.description")}
         </ITText>
-        <ITText className="m-0 whitespace-pre-wrap break-words text-[13.5px] leading-relaxed text-slate-700">
+        <ITText className="m-0 whitespace-pre-wrap break-words text-[14px] leading-relaxed text-slate-700">
           {ticket.description || tt("detail.noDescription")}
         </ITText>
         {attachments}

@@ -53,7 +53,7 @@ export default function EmployeeFinderAgent({ onDone }: Props) {
 
   return (
     <ITFlex direction="column" gap={3} className="h-full min-h-0 px-4 py-4">
-      <ITText className="!text-[13px] font-semibold">{t("bot.searchTitle")}</ITText>
+      <ITText className="!text-[14px] font-semibold">{t("bot.searchTitle")}</ITText>
       <ITSearchSelect
         name="employeeFinder"
         placeholder={t("bot.searchPlaceholder")}
@@ -71,14 +71,14 @@ export default function EmployeeFinderAgent({ onDone }: Props) {
           <ITFlex align="center" gap={2} className="rounded-2xl bg-[color-mix(in_srgb,currentColor_5%,transparent)] px-3 py-2.5">
             <ProfileAvatar name={selected.name} size="md" />
             <ITFlex direction="column" gap={0} className="min-w-0">
-              <ITText className="truncate !text-[13px] font-bold">{selected.name}</ITText>
-              <ITText muted className="truncate !text-[11.5px]">
+              <ITText className="truncate !text-[14px] font-bold">{selected.name}</ITText>
+              <ITText muted className="truncate !text-[14px]">
                 {[selected.employeeNumber ? `#${selected.employeeNumber}` : null, selected.jobTitle].filter(Boolean).join(" · ")}
               </ITText>
             </ITFlex>
           </ITFlex>
 
-          <ITText muted className="!text-[11px] font-bold uppercase tracking-[0.06em]">
+          <ITText muted className="!text-[14px] font-bold uppercase tracking-[0.06em]">
             {t("bot.actionsTitle")}
           </ITText>
           <ITFlex wrap="wrap" gap={1.5}>
@@ -93,12 +93,12 @@ export default function EmployeeFinderAgent({ onDone }: Props) {
               }}
             />
           </ITFlex>
-          <ITText muted className="!text-[11.5px] leading-snug">
+          <ITText muted className="!text-[14px] leading-snug">
             {t("bot.deactivateHint")}
           </ITText>
         </ITFlex>
       ) : (
-        <ITText muted className="!text-[12px]">
+        <ITText muted className="!text-[14px]">
           {t("bot.pickHint")}
         </ITText>
       )}
