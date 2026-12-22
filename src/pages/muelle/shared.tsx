@@ -7,8 +7,9 @@ import { resolveImageUrl } from "@entities/muelle";
 import type {
   MuelleAnnouncementImage,
   MuelleOrderDetail,
+  MuelleOrderRow,
+  MuellePendingStep,
   MuellePriority,
-  MuelleQuotationStatus,
   MuelleSignature,
   MuelleStatus,
 } from "@entities/muelle";
@@ -99,39 +100,45 @@ export function MuellePriorityBadge({ priority }: { priority: MuellePriority }) 
   );
 }
 
-const QUOTATION_COLOR: Record<MuelleQuotationStatus, "warning" | "info" | "success" | "danger" | "gray"> = {
-  requested: "warning",
-  in_review: "info",
-  ready: "success",
-  ordered: "success",
-  cancelled: "gray",
-};
-
-/** Pasos de firma de una orden, en orden. */
-export const ORDER_STEPS = ["solicitante", "head", "purchasing"] as const;
+/** Los cinco pasos del seguimiento: enviada, firma del jefe, autorización, orden generada y recibido. */
+export const ORDER_STEPS = ["solicitante", "head", "purchasing", "fulfilled", "received"] as const;
 export type OrderStep = (typeof ORDER_STEPS)[number];
 
-/** Paso que tiene la orden en sus manos según su estado (null si ya no está en firmas). */
-export const CURRENT_STEP: Record<MuelleStatus, OrderStep | null> = {
-  pending_head: "head",
-  pending_purchasing: "purchasing",
-  pending_direction: "purchasing",
-  authorized: null,
-  fulfilled: null,
-  received: null,
-  rejected: null,
-  cancelled: null,
+const STEP_OF_PENDING: Record<MuellePendingStep, OrderStep> = {
+  head: "head",
+  purchasing: "purchasing",
+  order: "fulfilled",
+  receipt: "received",
 };
+
+/** Días completos desde que la requisición entró al paso actual. */
+const daysSince = (value: string): number =>
+  Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 86_400_000));
+
+/** "Le toca a: Gerencia de Compras · 2 días en este paso". No sale si ya terminó. */
+export function MuelleTurn({ order, withNames = false }: { order: MuelleOrderRow; withNames?: boolean }) {
+  const { t } = useTranslation("muelle");
+  if (!order.pendingStep) return null;
+  const who = dyn(t)(`orders.turn.${order.pendingStep}`);
+  const names = withNames && order.pendingWith.length > 0 ? ` (${order.pendingWith.join(", ")})` : "";
+  const days = daysSince(order.stepSince);
+  return (
+    <span className="text-[12px] text-slate-600">
+      {t("orders.turn.label", { who: `${who}${names}` })} ·{" "}
+      {days === 0 ? t("orders.turn.today") : t("orders.turn.days", { count: days })}
+    </span>
+  );
+}
 
 /** Última firma de un paso (el historial solo crece; la más reciente manda). */
 export const latestSignature = (signatures: MuelleSignature[], step: string): MuelleSignature | null =>
   [...signatures].reverse().find((signature) => signature.step === step) ?? null;
 
-/** Ruta de firmas en vertical: firmado, pendiente aquí o por venir. */
-export function MuelleSignatureTimeline({ order }: { order: Pick<MuelleOrderDetail, "status" | "signatures"> }) {
+/** Seguimiento en vertical: quién hizo cada paso, cuándo y su comentario; el actual dice a quién le toca. */
+export function MuelleSignatureTimeline({ order }: { order: MuelleOrderDetail }) {
   const { t, i18n } = useTranslation("muelle");
   const tr = dyn(t);
-  const current = CURRENT_STEP[order.status] ?? null;
+  const current = order.pendingStep && STEP_OF_PENDING[order.pendingStep];
   return (
     <ol className="flex flex-col">
       {ORDER_STEPS.map((step, index) => {
@@ -148,7 +155,7 @@ export function MuelleSignatureTimeline({ order }: { order: Pick<MuelleOrderDeta
         const hint = signature
           ? `${signature.personName} · ${formatDateTime(signature.createdAt, i18n.language)}`
           : pending
-            ? t("orders.detail.pendingHere")
+            ? order.pendingWith.join(", ") || t("orders.turn.nobody")
             : tr(`orders.stepHint.${step}`);
         return (
           <li key={step} className="relative flex gap-3 pb-4 last:pb-0">
@@ -161,6 +168,18 @@ export function MuelleSignatureTimeline({ order }: { order: Pick<MuelleOrderDeta
             <span className="min-w-0 pt-0.5">
               <span className="block text-[13px] font-bold text-slate-800">{tr(`step.${step}`)}</span>
               <span className={`block text-[12px] ${pending ? "font-semibold text-[#152b4a]" : "text-slate-500"}`}>{hint}</span>
+              {pending && (
+                <span className="block text-[12px] text-slate-500">
+                  {daysSince(order.stepSince) === 0
+                    ? t("orders.turn.today")
+                    : t("orders.turn.days", { count: daysSince(order.stepSince) })}
+                </span>
+              )}
+              {step === "fulfilled" && order.purchaseOrderNumber && (
+                <span className="block text-[12px] font-semibold text-slate-700">
+                  {t("orders.detail.purchaseOrderNumber")}: {order.purchaseOrderNumber}
+                </span>
+              )}
               {signature?.comment && (
                 <span className="mt-0.5 block text-[12px] italic text-slate-600">“{signature.comment}”</span>
               )}
@@ -197,15 +216,6 @@ export function MuelleSearchBox({
         className="w-full border-0! bg-transparent! p-0! text-[13px] text-slate-800 outline-none placeholder:text-slate-400"
       />
     </label>
-  );
-}
-
-export function MuelleQuotationStatusBadge({ status }: { status: MuelleQuotationStatus }) {
-  const { t } = useTranslation("muelle");
-  return (
-    <ITBadget color={QUOTATION_COLOR[status] ?? "gray"} size="sm">
-      {dyn(t)(`quotations.status.${status}`)}
-    </ITBadget>
   );
 }
 

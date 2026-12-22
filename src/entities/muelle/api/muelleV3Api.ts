@@ -1,7 +1,9 @@
 import { api } from "@shared/api/client";
 import type {
+  MuelleArea,
   MuelleCalendarEvent,
   MuelleCalendarEventInput,
+  MuelleContactInput,
   MuelleFeedback,
   MuelleFeedbackKind,
   MuelleDirectoryRow,
@@ -42,9 +44,12 @@ export const muelleV3Api = {
   feedbackInbox: (status = "all") => api.get<MuelleFeedback[]>("/muelle/feedback", { params: { status } }),
   reviewFeedback: (id: string, input: { status?: string; reply?: string | null }) =>
     api.patch<MuelleFeedback>(`/muelle/feedback/${id}`, input),
+  supportFeedback: (id: string, supported: boolean) =>
+    api.put<MuelleFeedback>(`/muelle/feedback/${id}/support`, { supported }),
 
-  setBirthday: (birthMonthDay: string | null) =>
-    api.put<{ birthMonthDay: string | null }>("/muelle/me/birthday", { birthMonthDay }),
   home: () => api.get<MuelleHomeExtras>("/muelle/home"),
-  directory: (q?: string) => api.get<MuelleDirectoryRow[]>("/muelle/directory", { params: { q } }),
+  directory: () => api.get<MuelleDirectoryRow[]>("/muelle/directory"),
+  updateContact: (userId: string, input: MuelleContactInput) =>
+    api.put<MuelleDirectoryRow>(`/muelle/directory/${userId}/contact`, input),
+  areas: () => api.get<MuelleArea[]>("/muelle/areas"),
 };

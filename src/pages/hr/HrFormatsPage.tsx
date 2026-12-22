@@ -1,6 +1,6 @@
 import { ITButton, ITFlex, ITText } from "@axzydev/axzy_ui_system";
 import { AppPage } from "@shared/ui/app-page";
-import { LuBaby, LuFileText, LuReceipt, LuShoppingCart, LuTriangleAlert } from "react-icons/lu";
+import { LuBaby, LuFileText, LuShoppingCart, LuTriangleAlert } from "react-icons/lu";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { HrFormatKind } from "@widgets/hr-formats";
@@ -12,7 +12,6 @@ const FORMATS: { kind: HrFormatKind; file?: string; path: string; icon: React.Re
   { kind: "apercibimiento", file: "carta-apercibimiento.docx", path: "/hr/formats/warning-letter", icon: <LuTriangleAlert size={22} /> },
   { kind: "daycare", file: "carta-guarderia.docx", path: "/hr/formats/daycare-letter", icon: <LuBaby size={22} /> },
   { kind: "purchaseRequest", path: "/hr/formats/purchase-request", icon: <LuShoppingCart size={22} /> },
-  { kind: "quotationRequest", path: "/hr/formats/quotation-request", icon: <LuReceipt size={22} /> },
 ];
 
 /** Formatos de RH: genera cada carta en PDF o descarga la plantilla original. */

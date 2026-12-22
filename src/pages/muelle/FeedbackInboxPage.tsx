@@ -10,7 +10,7 @@ import { MUELLE_PAGE_CLASS, errorMessage, formatDate } from "./shared";
 
 const FILTERS = ["new", "in_review", "resolved", "all"] as const;
 
-/** Responder: Dirección y quien tenga el rol Buzón; los demás van al tablero. En anónimos se ve el mensaje, nunca quién lo envió. */
+/** Responder: RH (lo público), Dirección y quien tenga el rol Buzón; los demás van al tablero. En anónimos se ve el mensaje, nunca quién lo envió. */
 export default function FeedbackInboxPage() {
   const { t, i18n } = useTranslation(["muelle", "common"]);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("new");
@@ -36,7 +36,7 @@ export default function FeedbackInboxPage() {
   useEffect(() => {
     muelleApi
       .me()
-      .then((me) => setCanReview(me.roles.isDirection || me.roles.isFeedbackReviewer))
+      .then((me) => setCanReview(me.roles.isDirection || me.roles.isFeedbackReviewer || me.roles.isHr))
       .catch((err) => setError(errorMessage(err)));
   }, []);
 

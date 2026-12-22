@@ -12,7 +12,7 @@ import {
   ITTextarea,
 } from "@axzydev/axzy_ui_system";
 import { FaArrowLeft, FaPlus, FaTrash } from "react-icons/fa";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   muelleApi,
@@ -24,7 +24,6 @@ import {
   type MuelleOrderRoute,
   type MuelleOrderRow,
   type MuellePriority,
-  type MuelleQuotation,
 } from "@entities/muelle";
 import { PanelCard } from "@shared/ui/panel-card";
 import { newId } from "@shared/lib/newId";
@@ -61,8 +60,6 @@ const toNumber = (value: string): number => {
 export default function NewOrderPage() {
   const { t, i18n } = useTranslation(["muelle", "common"]);
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const quotationId = params.get("quotation");
   const tr = dyn(t);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -75,8 +72,6 @@ export default function NewOrderPage() {
   const [urgencyReason, setUrgencyReason] = useState("");
   const [ticketRef, setTicketRef] = useState("");
   const [lines, setLines] = useState<Line[]>([emptyLine()]);
-  // Total cotizado por Compras (solo cuando la cotización trae varios renglones).
-  const [quotedTotal, setQuotedTotal] = useState<number | null>(null);
   const [attachments, setAttachments] = useState<File[]>([]);
   const [catalog, setCatalog] = useState<MuelleCatalogItem[]>([]);
   const [route, setRoute] = useState<MuelleOrderRoute | null>(null);
@@ -84,7 +79,6 @@ export default function NewOrderPage() {
   const [error, setError] = useState<string | null>(null);
   const [previous, setPrevious] = useState<MuelleOrderRow[]>([]);
   const [repeatId, setRepeatId] = useState("");
-  const [quotation, setQuotation] = useState<MuelleQuotation | null>(null);
 
   useEffect(() => {
     muelleApi.me().then(setMe).catch((err) => setError(errorMessage(err)));
@@ -95,47 +89,6 @@ export default function NewOrderPage() {
       .then((rows) => setPrevious(rows.slice(0, 30)))
       .catch(() => undefined);
   }, []);
-
-  // Orden desde una cotización: se llena con la opción elegida (manual §8.4).
-  useEffect(() => {
-    if (!quotationId) return;
-    muelleApi
-      .quotation(quotationId)
-      .then((row) => {
-        const chosen = row.options.find((option) => option.id === row.chosenOptionId);
-        if (row.status !== "ready" || !chosen) {
-          setError(t("orders.form.quotationNotReady"));
-          return;
-        }
-        setQuotation(row);
-        const items = row.items.length > 0 ? row.items : [{ product: row.product, quantity: row.quantity, unit: row.unit }];
-        // Con un solo renglón el total cotizado se vuelve precio unitario; con varios
-        // se deja vacío (el total no se reparte solo) y se avisa el total cotizado.
-        const breakdown = new Map(chosen.items.map((line) => [line.quotationItemId, line.unitPrice]));
-        const hasBreakdown = breakdown.size > 0;
-        setQuotedTotal(items.length > 1 && !hasBreakdown ? chosen.totalPrice : null);
-        setSupplier(chosen.supplier);
-        setJustification(row.details?.trim() || row.product);
-        if (row.neededBy) setRequiredDate(new Date(`${row.neededBy.slice(0, 10)}T12:00:00`));
-        setLines(
-          items.map((item) => {
-            const quantity = item.quantity && item.quantity > 0 ? item.quantity : 1;
-            const itemId = "id" in item ? (item as { id: string }).id : null;
-            const lineUnit = itemId ? breakdown.get(itemId) : undefined;
-            const unitPrice =
-              lineUnit !== undefined && lineUnit !== null
-                ? String(lineUnit)
-                : hasBreakdown
-                  ? ""
-                  : items.length === 1 && chosen.totalPrice !== null ? String(round2(chosen.totalPrice / quantity)) : "";
-            return { ...emptyLine(), product: item.product, quantity: String(quantity), unit: item.unit, unitPrice };
-          })
-        );
-      })
-      .catch((err) => setError(errorMessage(err)));
-    // `t` no cambia el arranque; solo se carga una vez por cotización.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quotationId]);
 
   const total = useMemo(
     () => round2(lines.reduce((sum, line) => sum + toNumber(line.unitPrice) * toNumber(line.quantity), 0)),
@@ -192,7 +145,6 @@ export default function NewOrderPage() {
         justification: justification.trim(),
         urgencyReason: urgencyReason.trim() || null,
         ticketRef: ticketRef.trim() || null,
-        quotationId: quotation?.id ?? null,
         items: lines.map((line) => ({
           product: line.product.trim(),
           sku: line.sku.trim() || null,
@@ -212,7 +164,7 @@ export default function NewOrderPage() {
   };
 
 
-  // "Repetir una solicitud anterior": copia tipo de gasto, proveedor, justificación
+  // "Repetir una requisición anterior": copia tipo de gasto, proveedor, justificación
   // y renglones; NO prioridad, fecha ni motivo de urgencia (como en el zip).
   const repeatPrevious = async (orderId: string) => {
     setRepeatId(orderId);
@@ -237,8 +189,6 @@ export default function NewOrderPage() {
     }
   };
 
-  const budget = me?.person.budget ?? null;
-  const overBudget = budget !== null && total > budget;
   const itemsCount = lines.filter((line) => line.product.trim()).length;
 
   const chip = (active: boolean) =>
@@ -269,7 +219,7 @@ export default function NewOrderPage() {
             </button>
             <ITText className="font-serif text-[30px] text-slate-800!">{t("orders.form.title")}</ITText>
           </div>
-          {previous.length > 0 && !quotation && (
+          {previous.length > 0 && (
             <div className="w-full max-w-sm">
               <ITSelect
                 name="muelleRepeat"
@@ -285,16 +235,6 @@ export default function NewOrderPage() {
           )}
         </ITFlex>
 
-        {quotation && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-950">
-            {t("orders.form.fromQuotation", { folio: quotation.folio, product: quotation.itemsCount > 1 ? `${quotation.product} +${quotation.itemsCount - 1}` : quotation.product })}
-            {quotedTotal !== null && (
-              <span className="mt-1 block font-semibold">
-                {t("orders.form.quotedTotal", { total: money(quotedTotal, i18n.language) })}
-              </span>
-            )}
-          </div>
-        )}
         {error && (
           <ITAlert variant="error" dismissible onDismiss={() => setError(null)}>
             {error}
@@ -556,15 +496,6 @@ export default function NewOrderPage() {
                   <ITText className="text-[13px] text-slate-600">{t("orders.form.total")}</ITText>
                   <ITText className="text-[13px] font-bold text-slate-800">{money(total, i18n.language)}</ITText>
                 </ITFlex>
-                <ITFlex justify="between">
-                  <ITText className="text-[13px] text-slate-600">{t("orders.form.areaBudget")}</ITText>
-                  <ITText className="text-[13px] font-bold text-slate-800">{money(budget, i18n.language)}</ITText>
-                </ITFlex>
-                {overBudget && (
-                  <div className="rounded-lg bg-rose-50 px-3 py-2 text-[12px] font-semibold text-rose-700">
-                    {t("orders.form.overBudget")}
-                  </div>
-                )}
               </ITFlex>
 
               <ITText className="mb-2 mt-3 text-[13px] font-bold text-slate-800">{t("orders.form.route")}</ITText>
@@ -600,7 +531,7 @@ export default function NewOrderPage() {
                   color="secondary"
                   className="w-full"
                   label={t("common:actions.cancel")}
-                  onClick={() => navigate(quotation ? `/muelle/quotations/${quotation.id}` : "/muelle/purchase-orders")}
+                  onClick={() => navigate("/muelle/purchase-orders")}
                   disabled={saving}
                 />
               </ITFlex>

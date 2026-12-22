@@ -12,42 +12,30 @@ import { PanelCard } from "@shared/ui/panel-card";
 import { parseLocalDay, toDayString } from "@shared/utils/dates";
 import {
   emptyPurchaseRequest,
-  emptyQuotationRequest,
   emptyRequestItem,
   type PurchaseExpenseType,
   type PurchaseRequestData,
-  type QuotationRequestData,
   type RequestItem,
 } from "../model/types";
-import { downloadPurchaseRequestPdf, downloadQuotationRequestPdf } from "../model/pdf";
+import { downloadPurchaseRequestPdf } from "../model/pdf";
 import PurchaseRequestPdf from "./PurchaseRequestPdf";
-import QuotationRequestPdf from "./QuotationRequestPdf";
 
 const BACK = "/hr/formats";
 
-type RequestKind = "purchaseRequest" | "quotationRequest";
-
-/** Editor de las solicitudes de compra y cotización: todos los campos son opcionales (se puede imprimir en blanco). */
-export default function RequestFormEditor({ kind }: { kind: RequestKind }) {
+/** Editor de la requisición de compra: todos los campos son opcionales (se puede imprimir en blanco). */
+export default function RequestFormEditor() {
   const { t } = useTranslation(["hr-formats", "common"]);
   const navigate = useNavigate();
   const goBack = useGoBack();
   const today = toDayString(new Date());
-  const isPurchase = kind === "purchaseRequest";
 
-  const [purchase, setPurchase] = useState<PurchaseRequestData>(() => emptyPurchaseRequest(today));
-  const [quotation, setQuotation] = useState<QuotationRequestData>(() => emptyQuotationRequest(today));
+  const [data, setData] = useState<PurchaseRequestData>(() => emptyPurchaseRequest(today));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const data = isPurchase ? purchase : quotation;
   const previewData = useDebouncedValue(data, 500);
 
-  /** Actualiza el formulario activo sin duplicar los campos comunes. */
-  const patch = (changes: Partial<PurchaseRequestData & QuotationRequestData>) => {
-    if (isPurchase) setPurchase((d) => ({ ...d, ...changes }) as PurchaseRequestData);
-    else setQuotation((d) => ({ ...d, ...changes }) as QuotationRequestData);
-  };
+  const patch = (changes: Partial<PurchaseRequestData>) => setData((current) => ({ ...current, ...changes }));
 
   const text = (key: string, label: string, hint?: string) => ({
     name: `req-${key}`,
@@ -84,8 +72,7 @@ export default function RequestFormEditor({ kind }: { kind: RequestKind }) {
     setBusy(true);
     setError(null);
     try {
-      if (isPurchase) await downloadPurchaseRequestPdf(purchase);
-      else await downloadQuotationRequestPdf(quotation);
+      await downloadPurchaseRequestPdf(data);
       goBack(BACK);
     } catch {
       setError(t("errors.generate"));
@@ -98,8 +85,8 @@ export default function RequestFormEditor({ kind }: { kind: RequestKind }) {
     <AppPage
       className="m-0! p-0! px-8! min-w-full! pb-12!"
       noPadding
-      title={t(`${kind}.title`)}
-      description={t(`${kind}.description`)}
+      title={t("purchaseRequest.title")}
+      description={t("purchaseRequest.description")}
       icon={<LuFileText size={20} />}
       backAction={() => goBack(BACK)}
       actions={
@@ -112,7 +99,7 @@ export default function RequestFormEditor({ kind }: { kind: RequestKind }) {
         { label: t("common:breadcrumbs.home"), onClick: () => navigate("/") },
         { label: t("hr"), onClick: () => navigate("/hr") },
         { label: t("breadcrumb"), onClick: () => navigate(BACK) },
-        { label: t(`${kind}.title`) },
+        { label: t("purchaseRequest.title") },
       ]}
     >
       <div className="grid grid-cols-1 items-start gap-4 lg:!grid-cols-2">
@@ -120,40 +107,23 @@ export default function RequestFormEditor({ kind }: { kind: RequestKind }) {
           <FormSection number={1} icon={<LuPencilLine size={16} />} title={t("request.sectionGeneral")} description={t("request.optionalHint")} complete>
             <ITStack spacing={4}>
               {dateField("requestDate", t("request.requestDate"))}
-              {isPurchase ? (
-                <>
-                  <ITInput {...text("priority", t("request.priority"), t("request.priorityHint"))} />
-                  <ITInput {...text("requestingArea", t("request.requestingArea"))} />
-                  {dateField("requiredDate", t("request.requiredDate"))}
-                  <ITInput {...text("costCenter", t("request.costCenter"))} />
-                  <ITInput {...text("availableBudget", t("request.availableBudget"))} />
-                  <ITSelect
-                    name="req-expenseType"
-                    label={t("request.expenseType")}
-                    value={purchase.expenseType}
-                    options={[
-                      { value: "", label: "—" },
-                      { value: "operativo", label: t("request.expenseOperating") },
-                      { value: "capex", label: t("request.expenseCapex") },
-                      { value: "mantenimiento", label: t("request.expenseMaintenance") },
-                    ]}
-                    onChange={(e: { target: { value: string } }) => patch({ expenseType: e.target.value as PurchaseExpenseType })}
-                  />
-                  <ITInput {...text("requesterName", t("request.requesterName"))} />
-                </>
-              ) : (
-                <>
-                  <ITInput {...text("folio", t("request.folio"))} />
-                  <ITInput {...text("requestingArea", t("request.requestingArea"))} />
-                  <ITInput {...text("requesterName", t("request.requesterName"))} />
-                  <ITInput {...text("supplierName", t("request.supplierName"))} />
-                  <ITInput {...text("supplierContact", t("request.supplierContact"))} />
-                  <ITInput {...text("supplierPhone", t("request.supplierPhone"))} />
-                  <ITInput {...text("supplierEmail", t("request.supplierEmail"))} />
-                  {dateField("responseDeadline", t("request.responseDeadline"))}
-                  {area("deliveryTerms", t("request.deliveryTerms"), 3)}
-                </>
-              )}
+              <ITInput {...text("priority", t("request.priority"), t("request.priorityHint"))} />
+              <ITInput {...text("requestingArea", t("request.requestingArea"))} />
+              {dateField("requiredDate", t("request.requiredDate"))}
+              <ITInput {...text("costCenter", t("request.costCenter"))} />
+              <ITSelect
+                name="req-expenseType"
+                label={t("request.expenseType")}
+                value={data.expenseType}
+                options={[
+                  { value: "", label: "—" },
+                  { value: "operativo", label: t("request.expenseOperating") },
+                  { value: "capex", label: t("request.expenseCapex") },
+                  { value: "mantenimiento", label: t("request.expenseMaintenance") },
+                ]}
+                onChange={(e: { target: { value: string } }) => patch({ expenseType: e.target.value as PurchaseExpenseType })}
+              />
+              <ITInput {...text("requesterName", t("request.requesterName"))} />
             </ITStack>
           </FormSection>
 
@@ -193,15 +163,9 @@ export default function RequestFormEditor({ kind }: { kind: RequestKind }) {
 
           <FormSection number={3} icon={<LuPencilLine size={16} />} title={t("request.sectionNotes")} complete>
             <ITStack spacing={4}>
-              {isPurchase ? (
-                <>
-                  {area("urgencyReason", t("request.urgencyReason"), 3)}
-                  {area("justification", t("request.justification"), 4)}
-                  <ITInput {...text("suggestedSupplier", t("request.suggestedSupplier"))} />
-                </>
-              ) : (
-                area("notes", t("request.notes"), 4)
-              )}
+              {area("urgencyReason", t("request.urgencyReason"), 3)}
+              {area("justification", t("request.justification"), 4)}
+              <ITInput {...text("suggestedSupplier", t("request.suggestedSupplier"))} />
               {error && <ITText className="!text-[12px] text-red-600">{error}</ITText>}
             </ITStack>
           </FormSection>
@@ -213,11 +177,7 @@ export default function RequestFormEditor({ kind }: { kind: RequestKind }) {
               style={{ width: "100%", height: "calc(100vh - 220px)", minHeight: 560, border: "none", borderRadius: 16 }}
               showToolbar={false}
             >
-              {isPurchase ? (
-                <PurchaseRequestPdf data={previewData as PurchaseRequestData} />
-              ) : (
-                <QuotationRequestPdf data={previewData as QuotationRequestData} />
-              )}
+              <PurchaseRequestPdf data={previewData} />
             </PDFViewer>
           </PanelCard>
         </div>

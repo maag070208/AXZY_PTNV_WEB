@@ -3,7 +3,7 @@ import { ITAlert, ITButton, ITFlex, ITInput, ITText } from "@axzydev/axzy_ui_sys
 import { FaPoll, FaPlus, FaTrash } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { muelleV3Api, type MuelleSurveyCreateInput, type MuelleSurveyRow } from "@entities/muelle";
+import { muelleApi, muelleV3Api, type MuelleArea, type MuelleMe, type MuelleSurveyCreateInput, type MuelleSurveyRow } from "@entities/muelle";
 import { AppPage } from "@shared/ui/app-page";
 import { PanelCard } from "@shared/ui/panel-card";
 import { MUELLE_PAGE_CLASS, errorMessage, formatDate } from "./shared";
@@ -23,6 +23,13 @@ export default function SurveysPage() {
   const [anonymous, setAnonymous] = useState(true);
   const [questions, setQuestions] = useState<DraftQuestion[]>([{ ...EMPTY_DRAFT, text: "" }]);
   const [busy, setBusy] = useState(false);
+  const [me, setMe] = useState<MuelleMe | null>(null);
+  const [areas, setAreas] = useState<MuelleArea[]>([]);
+  // "" = todo el hotel (solo Dirección y admin; los jefes preguntan a su área).
+  const [audience, setAudience] = useState("");
+
+  const canAskAnyone = Boolean(me && (me.roles.isAdmin || me.roles.isDirection));
+  const canCreate = canAskAnyone || Boolean(me?.person.departmentId && (me.roles.isHead || me.roles.isManager));
 
   const load = () =>
     muelleV3Api
@@ -32,6 +39,15 @@ export default function SurveysPage() {
 
   useEffect(() => {
     void load();
+    muelleApi
+      .me()
+      .then((person) => {
+        setMe(person);
+        if (person.roles.isAdmin || person.roles.isDirection) return muelleV3Api.areas().then(setAreas);
+        setAudience(person.person.departmentId ?? "");
+        return undefined;
+      })
+      .catch((err) => setError(errorMessage(err)));
   }, []);
 
   const updateQuestion = (index: number, patch: Partial<DraftQuestion>) =>
@@ -44,6 +60,7 @@ export default function SurveysPage() {
       const input: MuelleSurveyCreateInput = {
         title: title.trim(),
         description: description.trim() || null,
+        departmentId: audience || null,
         anonymous,
         closesAt,
         questions: questions
@@ -85,15 +102,17 @@ export default function SurveysPage() {
           </ITAlert>
         )}
 
-        <ITFlex justify="end">
-          <ITButton
-            variant="filled"
-            color="primary"
-            icon={<FaPlus size={10} />}
-            label={t("v3.surveys.new")}
-            onClick={() => setCreating((value) => !value)}
-          />
-        </ITFlex>
+        {canCreate && (
+          <ITFlex justify="end">
+            <ITButton
+              variant="filled"
+              color="primary"
+              icon={<FaPlus size={10} />}
+              label={t("v3.surveys.new")}
+              onClick={() => setCreating((value) => !value)}
+            />
+          </ITFlex>
+        )}
 
         {creating && (
           <PanelCard>
@@ -102,13 +121,35 @@ export default function SurveysPage() {
               <ITInput name="surveyTitle" label={t("v3.surveys.fieldTitle")} value={title} onChange={(e) => setTitle(e.target.value)} />
               <ITInput name="surveyCloses" label={t("v3.surveys.closes")} placeholder="2026-12-20" value={closesAt} onChange={(e) => setClosesAt(e.target.value)} />
               <div className="md:col-span-2">
-                <ITInput name="surveyDescription" label={t("v3.surveys.description")} value={description} onChange={(e) => setDescription(e.target.value)} />
+                <ITInput name="surveyDescription" label={t("v3.surveys.fieldDescription")} value={description} onChange={(e) => setDescription(e.target.value)} />
               </div>
+              <label className="flex flex-col gap-1 text-[13px] text-slate-700">
+                {t("v3.surveys.audience")}
+                <select
+                  className="min-h-11 rounded-md border border-slate-300 px-2 py-2"
+                  value={audience}
+                  disabled={!canAskAnyone}
+                  onChange={(e) => setAudience(e.target.value)}
+                >
+                  {canAskAnyone ? (
+                    <>
+                      <option value="">{t("v3.surveys.wholeHotel")}</option>
+                      {areas.map((area) => (
+                        <option key={area.id} value={area.id}>{area.name}</option>
+                      ))}
+                    </>
+                  ) : (
+                    <option value={audience}>{me?.person.departmentName}</option>
+                  )}
+                </select>
+              </label>
               <label className="flex items-center gap-2 text-[13px] text-slate-700">
                 <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
                 {t("v3.surveys.anonymous")}
               </label>
             </div>
+
+            <ITAlert variant="info" className="mt-3">{t("v3.surveys.publicNote")}</ITAlert>
 
             <ITText className="mb-2 mt-4 text-[13px] font-bold text-slate-700">{t("v3.surveys.questions")}</ITText>
             <div className="space-y-2">
@@ -159,6 +200,7 @@ export default function SurveysPage() {
                 <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${row.status === "open" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
                   {row.status === "open" ? t("v3.surveys.open") : t("v3.surveys.closed")}
                 </span>
+                {row.canAnswer && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">{t("v3.surveys.pendingBadge")}</span>}
                 {row.answered && <span className="text-[11px] text-slate-500">{t("v3.surveys.answeredBadge")}</span>}
               </li>
             ))}

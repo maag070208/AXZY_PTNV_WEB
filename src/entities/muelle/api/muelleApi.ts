@@ -15,10 +15,6 @@ import type {
   MuelleOrderInput,
   MuelleOrderRoute,
   MuelleOrderRow,
-  MuelleQuotation,
-  MuelleQuotationInput,
-  MuelleQuotationOptionInput,
-  MuelleQuotationView,
   MuellePublicPortal,
   MuelleSummary,
 } from "../model/types";
@@ -113,40 +109,18 @@ export const muelleApi = {
     api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/approve`, { comment }),
   rejectOrder: (id: string, comment: string) =>
     api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/reject`, { comment }),
-  fulfillOrder: (id: string, purchaseOrderNumber: string, comment?: string) =>
-    api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/fulfill`, { purchaseOrderNumber, comment }),
+  /** Gerencia de Compras genera la orden de compra de una requisición autorizada. */
+  fulfillOrder: (
+    id: string,
+    input: { purchaseOrderNumber: string; supplierName: string; total: number; comment?: string }
+  ) => api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/fulfill`, input),
+  requestProgress: (id: string) => api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/progress`, {}),
   cancelOrder: (id: string, comment?: string) =>
     api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/cancel`, { comment }),
-  // v3: cotizaciones dentro de la requisición (Compras) y recepción (área).
-  addPurchaseQuote: (
-    id: string,
-    input: { supplierName: string; totalPrice: number; deliveryDays?: number | null; notes?: string }
-  ) => api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/quotes`, input),
-  choosePurchaseQuote: (id: string, quoteId: string) =>
-    api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/quotes/${quoteId}/choose`, {}),
-  removePurchaseQuote: (id: string, quoteId: string) =>
-    api.delete<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/quotes/${quoteId}`),
   confirmReceipt: (id: string, comment?: string) =>
     api.post<MuelleOrderDetail>(`/muelle/purchase-orders/${id}/receipt`, { comment }),
   attachmentFile: (orderId: string, attachmentId: string) =>
     getBlob(`/muelle/purchase-orders/${orderId}/attachments/${attachmentId}`),
-
-  quotations: (view: MuelleQuotationView) =>
-    api.get<MuelleQuotation[]>(withQuery("/muelle/quotations", { view })),
-  quotation: (id: string) => api.get<MuelleQuotation>(`/muelle/quotations/${id}`),
-  createQuotation: (input: MuelleQuotationInput) =>
-    api.post<MuelleQuotation>("/muelle/quotations", input),
-  addQuotationOption: (id: string, input: MuelleQuotationOptionInput) =>
-    api.post<MuelleQuotation>(`/muelle/quotations/${id}/options`, input),
-  updateQuotationOption: (id: string, optionId: string, input: MuelleQuotationOptionInput) =>
-    api.patch<MuelleQuotation>(`/muelle/quotations/${id}/options/${optionId}`, input),
-  markQuotationReady: (id: string) =>
-    api.post<MuelleQuotation>(`/muelle/quotations/${id}/ready`, {}),
-  chooseQuotationOption: (id: string, optionId: string) =>
-    api.post<MuelleQuotation>(`/muelle/quotations/${id}/choose`, { optionId }),
-  cancelQuotation: (id: string) => api.post<MuelleQuotation>(`/muelle/quotations/${id}/cancel`, {}),
-  quotationOptionFile: (id: string, optionId: string) =>
-    getBlob(`/muelle/quotations/${id}/options/${optionId}/file`),
 
   catalog: (q?: string) => api.get<MuelleCatalogItem[]>(withQuery("/muelle/catalog", { q })),
 
@@ -163,10 +137,8 @@ export const muelleApi = {
     }>
   ) => api.patch<MuelleAdminPerson>(`/muelle/admin/people/${userId}`, input),
   adminDepartments: () => api.get<MuelleDepartment[]>("/muelle/admin/departments"),
-  updateDepartmentBudget: (
-    departmentId: string,
-    input: { costCenter: string | null; budget: number | null }
-  ) => api.put<MuelleDepartment>(`/muelle/admin/departments/${departmentId}/budget`, input),
+  updateDepartmentCostCenter: (departmentId: string, costCenter: string | null) =>
+    api.put<MuelleDepartment>(`/muelle/admin/departments/${departmentId}/cost-center`, { costCenter }),
 };
 
 /** Lee un archivo como base64 sin el prefijo `data:` (lo que espera la API). */

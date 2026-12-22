@@ -3,7 +3,7 @@ import { LOGO_PUERTO_NUEVO_BASE64 } from "@shared/assets/logoPuertoNuevo";
 import { formatLongDateEs, parseLocalDay } from "@shared/utils/dates";
 import type { RequestItem } from "../model/types";
 
-/** Estilos compartidos por los formatos de solicitud (compra y cotización). */
+/** Estilos del formato de requisición de compra. */
 export const formStyles = StyleSheet.create({
   page: { paddingTop: 28, paddingBottom: 28, paddingHorizontal: 36, fontSize: 9, fontFamily: "Helvetica", color: "#000" },
   header: { flexDirection: "row", alignItems: "center", marginBottom: 10 },

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { ITAlert, ITInputNumber, ITToast } from "@axzydev/axzy_ui_system";
-import { FaCheck, FaCog, FaLock, FaRegSave, FaUsers, FaWallet } from "react-icons/fa";
+import { ITAlert, ITToast } from "@axzydev/axzy_ui_system";
+import { FaCheck, FaCog, FaLock, FaRegSave, FaUsers, FaBuilding } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import {
   muelleApi,
@@ -11,7 +11,7 @@ import {
 import { AppPage } from "@shared/ui/app-page";
 import { ProfileAvatar } from "@shared/ui/profile-avatar";
 import { dyn } from "@shared/i18n/dyn";
-import { MUELLE_PAGE_CLASS, MuelleSearchBox, errorMessage, money } from "./shared";
+import { MUELLE_PAGE_CLASS, MuelleSearchBox, errorMessage } from "./shared";
 
 type Flag = "isHead" | "isManager" | "isPurchasing" | "isDirection" | "isAdmin" | "isFeedbackReviewer";
 type Tab = "people" | "areas";
@@ -31,12 +31,12 @@ const ROW_GRID = "grid grid-cols-[minmax(220px,1.6fr)_minmax(120px,1fr)_repeat(6
 const hasAnyRole = (person: MuelleAdminPerson) => ROLES.some((role) => person[role.flag]);
 
 export default function AdminPage() {
-  const { t, i18n } = useTranslation(["muelle", "common"]);
+  const { t } = useTranslation(["muelle", "common"]);
   const tr = dyn(t);
   const [me, setMe] = useState<MuelleMe | null>(null);
   const [people, setPeople] = useState<MuelleAdminPerson[]>([]);
   const [departments, setDepartments] = useState<MuelleDepartment[]>([]);
-  const [drafts, setDrafts] = useState<Record<string, { costCenter: string; budget: string }>>({});
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -48,10 +48,7 @@ export default function AdminPage() {
   // Celdas guardándose ahora ("persona:bandera"): evita doble clic mientras responde la API.
   const [busy, setBusy] = useState<Set<string>>(new Set());
 
-  const toDraft = (department: MuelleDepartment) => ({
-    costCenter: department.costCenter ?? "",
-    budget: department.budget === null ? "" : String(department.budget),
-  });
+  const toDraft = (department: MuelleDepartment) => department.costCenter ?? "";
 
   useEffect(() => {
     Promise.all([muelleApi.me(), muelleApi.adminPeople(), muelleApi.adminDepartments()])
@@ -120,12 +117,9 @@ export default function AdminPage() {
 
   const saveDepartment = async (department: MuelleDepartment) => {
     const draft = drafts[department.id];
-    if (!draft) return;
+    if (draft === undefined) return;
     try {
-      const saved = await muelleApi.updateDepartmentBudget(department.id, {
-        costCenter: draft.costCenter.trim() || null,
-        budget: draft.budget.trim() === "" ? null : Number(draft.budget),
-      });
+      const saved = await muelleApi.updateDepartmentCostCenter(department.id, draft.trim() || null);
       setDepartments((current) => current.map((row) => (row.id === saved.id ? saved : row)));
       setDrafts((current) => ({ ...current, [saved.id]: toDraft(saved) }));
       setToast(t("admin.saved"));
@@ -193,7 +187,7 @@ export default function AdminPage() {
             {(
               [
                 { id: "people", icon: <FaUsers size={12} />, label: t("admin.people") },
-                { id: "areas", icon: <FaWallet size={12} />, label: t("admin.departments") },
+                { id: "areas", icon: <FaBuilding size={12} />, label: t("admin.departments") },
               ] as const
             ).map((option) => (
               <button
@@ -321,58 +315,40 @@ export default function AdminPage() {
 
           {tab === "areas" && (
             <div className="overflow-x-auto">
-              <div className="min-w-[860px]">
-                <div className="grid grid-cols-[minmax(160px,1fr)_minmax(180px,1.4fr)_180px_200px_110px] items-center gap-3 border-b border-slate-100! bg-slate-50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <div className="min-w-[680px]">
+                <div className="grid grid-cols-[minmax(160px,1fr)_minmax(180px,1.4fr)_180px_110px] items-center gap-3 border-b border-slate-100! bg-slate-50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                   <span>{t("admin.columns.department")}</span>
                   <span>{t("admin.headsOfArea")}</span>
                   <span>{t("admin.costCenter")}</span>
-                  <span>{t("admin.budget")}</span>
                   <span />
                 </div>
                 {departments.map((department) => {
                   const draft = drafts[department.id] ?? toDraft(department);
-                  const saved = toDraft(department);
-                  const budgetOf = (value: string) => (value.trim() === "" ? null : Number(value));
-                  const dirty =
-                    draft.costCenter.trim() !== saved.costCenter || budgetOf(draft.budget) !== budgetOf(saved.budget);
+                  const dirty = draft.trim() !== toDraft(department);
                   const members = peopleByArea(department.id);
                   const heads = members.filter((person) => person.isHead || person.isManager);
                   return (
                     <div
                       key={department.id}
-                      className="grid grid-cols-[minmax(160px,1fr)_minmax(180px,1.4fr)_180px_200px_110px] items-center gap-3 border-b border-slate-100! px-4 py-3 last:border-b-0"
+                      className="grid grid-cols-[minmax(160px,1fr)_minmax(180px,1.4fr)_180px_110px] items-center gap-3 border-b border-slate-100! px-4 py-3 last:border-b-0"
                     >
                       <div className="min-w-0">
                         <p className="truncate text-[13px] font-bold text-slate-800">{department.name}</p>
                         <p className="text-[11px] text-slate-500">
                           {t("admin.membersCount", { count: members.length })}
-                          {department.budget !== null ? ` · ${money(department.budget, i18n.language)}` : ""}
                         </p>
                       </div>
                       <p className={`truncate text-[12px] ${heads.length ? "text-slate-700" : "font-semibold text-amber-700"}`}>
                         {heads.length ? heads.map((person) => person.name).join(", ") : t("admin.noHead")}
                       </p>
                       <input
-                        value={draft.costCenter}
+                        value={draft}
                         aria-label={`${t("admin.costCenter")} · ${department.name}`}
                         placeholder="CC-000"
                         onChange={(event) =>
-                          setDrafts((current) => ({ ...current, [department.id]: { ...draft, costCenter: event.target.value } }))
+                          setDrafts((current) => ({ ...current, [department.id]: event.target.value }))
                         }
                         className="w-full rounded-xl border border-slate-200! bg-white! px-3 py-2 text-[13px] text-slate-800 outline-none focus:border-[#1f5a73]!"
-                      />
-                      <ITInputNumber
-                        name={`budget-${department.id}`}
-                        decimals={2}
-                        prefix="$"
-                        min={0}
-                        value={draft.budget === "" ? null : Number(draft.budget)}
-                        onChange={(value) =>
-                          setDrafts((current) => ({
-                            ...current,
-                            [department.id]: { ...draft, budget: value === null || value === undefined ? "" : String(value) },
-                          }))
-                        }
                       />
                       <button
                         type="button"

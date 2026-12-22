@@ -33,9 +33,6 @@ import {
   MuelleOrderDetailPage,
   MuelleOrderPrintPage,
   MuelleOrdersPage,
-  MuelleQuotationsPage,
-  MuelleQuotationNewPage,
-  MuelleQuotationDetailPage,
   MuelleSuppliersPage,
   MuelleCalendarPage,
   MuelleSurveysPage,
@@ -72,7 +69,6 @@ import HrEmploymentLetterPage from "@pages/hr/HrEmploymentLetterPage";
 import HrWarningLetterPage from "@pages/hr/HrWarningLetterPage";
 import HrDaycareLetterPage from "@pages/hr/HrDaycareLetterPage";
 import HrPurchaseRequestPage from "@pages/hr/HrPurchaseRequestPage";
-import HrQuotationRequestPage from "@pages/hr/HrQuotationRequestPage";
 import EmployeeDetailPage from "@pages/employees/EmployeeDetailPage";
 import EmployeeProfileEditPage from "@pages/employees/EmployeeProfileEditPage";
 import HrReportsPage from "@pages/employees/HrReportsPage";
@@ -184,9 +180,8 @@ export default function App() {
         <Route path="/muelle/purchase-orders/new" element={<MuelleNewOrderPage />} />
         <Route path="/muelle/purchase-orders/:id" element={<MuelleOrderDetailPage />} />
         <Route path="/muelle/purchase-orders/:id/print" element={<MuelleOrderPrintPage />} />
-        <Route path="/muelle/quotations" element={<MuelleQuotationsPage />} />
-        <Route path="/muelle/quotations/new" element={<MuelleQuotationNewPage />} />
-        <Route path="/muelle/quotations/:id" element={<MuelleQuotationDetailPage />} />
+        {/* Cotizaciones se retiró: los enlaces viejos llevan a Requisiciones. */}
+        <Route path="/muelle/quotations/*" element={<Navigate to="/muelle/purchase-orders" replace />} />
         <Route path="/muelle/manuals" element={<MuelleManualsPage />} />
         <Route path="/muelle/admin" element={<MuelleAdminPage />} />
         <Route path="/muelle/suppliers" element={<MuelleSuppliersPage />} />
@@ -521,11 +516,7 @@ export default function App() {
         />
         <Route
           path="/hr/formats/quotation-request"
-          element={
-            <RequiresPermission permission="hr.records">
-              <HrQuotationRequestPage />
-            </RequiresPermission>
-          }
+          element={<Navigate to="/hr/formats" replace />}
         />
         <Route
           path="/hr/time-clock"

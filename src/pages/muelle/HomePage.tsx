@@ -5,7 +5,6 @@ import {
   FaBook,
   FaBullhorn,
   FaCog,
-  FaInbox,
   FaPen,
   FaRegCheckSquare,
   FaSearch,
@@ -34,7 +33,6 @@ import { isChristmasSeason, useSeason } from "@shared/lib/season";
 import SeasonLayer from "@shared/ui/season-layer/SeasonLayer";
 import { API_CONSTANTS } from "@shared/api/constants/API_CONSTANTS";
 import {
-  MuelleQuotationStatusBadge,
   MuelleStatusBadge,
   errorMessage,
   formatDate,
@@ -285,7 +283,7 @@ const TICKET_TONE: Record<Ticket["status"], string> = {
 /**
  * Portal de Muelle: la página principal de la intranet. Sin sesión muestra los
  * avisos y manuales para todo el hotel; con sesión agrega lo de la persona
- * (compras de su área, cotizaciones, tickets y accesos según sus roles).
+ * (compras de su área, tickets y accesos según sus roles).
  */
 export default function MuelleHomePage() {
   const { t, i18n } = useTranslation(["muelle", "common", "tickets"]);
@@ -431,16 +429,6 @@ export default function MuelleHomePage() {
       onOpen: () => navigate("/muelle/purchase-orders/new"),
     });
   }
-  if (perms?.canAttendQuotation) {
-    tiles.push({
-      id: "toAttend",
-      label: t("home.tiles.toAttend"),
-      hint: t("home.tiles.toAttendHint"),
-      icon: <FaInbox size={16} />,
-      onOpen: () => navigate("/muelle/quotations?view=to_attend"),
-      badge: summary?.counts.toAttendQuotations ?? 0,
-    });
-  }
   if (perms?.canPublishArea) {
     tiles.push({
       id: "publish",
@@ -464,7 +452,6 @@ export default function MuelleHomePage() {
     ? [
         { value: area.toSign, label: t("home.toSign"), alert: area.toSign > 0, path: "/muelle/purchase-orders?view=to_sign" },
         { value: area.inProcess, label: t("home.inProcess"), alert: false, path: "/muelle/purchase-orders?view=all" },
-        { value: area.quotations, label: t("home.quotations"), alert: false, path: "/muelle/quotations?view=all" },
       ]
     : [];
 
@@ -721,7 +708,7 @@ export default function MuelleHomePage() {
                     {t("home.headsAndManagers")}
                   </span>
                 </div>
-                <div className="mb-3 grid grid-cols-3 gap-2">
+                <div className="mb-3 grid grid-cols-2 gap-2">
                   {kpis.map((kpi) => (
                     <button
                       key={kpi.label}
@@ -813,6 +800,7 @@ export default function MuelleHomePage() {
                   isManager: me.roles.isManager,
                   isAdmin: me.roles.isAdmin,
                   isFeedbackReviewer: me.roles.isFeedbackReviewer,
+                  isHr: me.roles.isHr,
                 }}
               />
             )}
@@ -842,35 +830,6 @@ export default function MuelleHomePage() {
                     <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${TICKET_TONE[ticket.status]}`}>
                       {t(`tickets:statusLabels.${ticket.status}`)}
                     </span>
-                  </button>
-                ))}
-              </SideCard>
-            )}
-
-            {perms?.canRequestQuotation && (
-              <SideCard
-                title={t("home.myQuotations")}
-                action={null}
-              >
-                {(summary?.myQuotations.length ?? 0) === 0 && (
-                  <span className="text-[13px] text-slate-400">{t("home.noQuotations")}</span>
-                )}
-                {summary?.myQuotations.map((quotation) => (
-                  <button
-                    key={quotation.id}
-                    type="button"
-                    onClick={() => navigate(`/muelle/quotations/${quotation.id}`)}
-                    className="flex w-full cursor-pointer items-center justify-between gap-2 border-t border-slate-100! py-2.5 text-left first:border-t-0"
-                  >
-                    <span className="min-w-0">
-                      <span className="block truncate text-[13px] font-bold text-slate-800">{quotation.product}
-                        {quotation.itemsCount > 1 ? ` +${quotation.itemsCount - 1}` : ""}
-                      </span>
-                      <span className="block text-[11px] text-slate-500">
-                        {quotation.folio} · {t("quotations.optionsCount", { count: quotation.options.length })}
-                      </span>
-                    </span>
-                    <MuelleQuotationStatusBadge status={quotation.status} />
                   </button>
                 ))}
               </SideCard>

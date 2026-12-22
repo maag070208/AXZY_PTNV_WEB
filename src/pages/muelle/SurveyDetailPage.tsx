@@ -33,7 +33,7 @@ export default function SurveyDetailPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  const canAnswer = survey !== null && survey.status === "open" && !survey.answered && !done;
+  const canAnswer = survey !== null && survey.canAnswer && !done;
 
   const submit = async () => {
     if (!survey) return;
@@ -87,6 +87,7 @@ export default function SurveyDetailPage() {
         {survey && canAnswer && (
           <PanelCard>
             {survey.anonymous && <ITText className="mb-3 text-[12px] text-slate-500">{t("v3.surveys.anonymousNote")}</ITText>}
+            {survey.publicResults && <ITText className="mb-3 text-[12px] text-slate-500">{t("v3.surveys.publicNote")}</ITText>}
             <div className="space-y-4">
               {survey.questions.map((question) => (
                 <div key={question.id}>
@@ -159,19 +160,11 @@ export default function SurveyDetailPage() {
                     <div className="text-[13px] text-slate-700">
                       <span className="text-[22px] font-bold">{question.average ?? "—"}</span>
                       <span className="ml-1 text-slate-500">{t("v3.surveys.outOf5")}</span>
-                      <div className="mt-2 flex gap-2 text-[12px] text-slate-600">
-                        {Object.entries(question.counts).map(([score, count]) => (
-                          <span key={score} className="rounded bg-slate-100 px-2 py-1">{score}: {count}</span>
-                        ))}
-                      </div>
+                      <ResultBars counts={question.counts} total={results.responses} />
                     </div>
                   )}
                   {question.type === "option" && (
-                    <ul className="space-y-1 text-[13px] text-slate-700">
-                      {Object.entries(question.counts).map(([option, count]) => (
-                        <li key={option}>{option}: <strong>{count}</strong></li>
-                      ))}
-                    </ul>
+                    <ResultBars counts={question.counts} total={results.responses} />
                   )}
                   {question.type === "text" && (
                     <ul className="space-y-1 text-[13px] italic text-slate-700">
@@ -193,5 +186,27 @@ export default function SurveyDetailPage() {
         )}
       </ITFlex>
     </AppPage>
+  );
+}
+
+/** Porcentaje y conteo de cada respuesta. */
+function ResultBars({ counts, total }: { counts: Record<string, number>; total: number }) {
+  return (
+    <ul className="mt-2 space-y-2 text-[13px] text-slate-700">
+      {Object.entries(counts).map(([answer, count]) => {
+        const percent = total > 0 ? Math.round((count / total) * 100) : 0;
+        return (
+          <li key={answer}>
+            <div className="flex justify-between gap-2">
+              <span>{answer}</span>
+              <span className="font-semibold">{percent}% ({count})</span>
+            </div>
+            <div className="mt-1 h-2 rounded-full bg-slate-100" aria-hidden>
+              <div className="h-2 rounded-full bg-[#1f5a73]" style={{ width: `${percent}%` }} />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

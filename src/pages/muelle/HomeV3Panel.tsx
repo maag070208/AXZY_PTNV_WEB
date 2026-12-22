@@ -7,7 +7,7 @@ import { PanelCard } from "@shared/ui/panel-card";
 import { errorMessage, formatDateTime } from "./shared";
 
 interface Props {
-  roles: { isPurchasing: boolean; isDirection: boolean; isHead: boolean; isManager: boolean; isAdmin: boolean; isFeedbackReviewer: boolean };
+  roles: { isPurchasing: boolean; isDirection: boolean; isHead: boolean; isManager: boolean; isAdmin: boolean; isFeedbackReviewer: boolean; isHr: boolean };
 }
 
 /** Portal v3: accesos a los módulos nuevos, próximos eventos, cumpleaños, encuestas y compras por recibir. */
@@ -30,7 +30,7 @@ export function HomeV3Panel({ roles }: Props) {
     { label: t("v3.calendar.title"), path: "/muelle/calendar", show: true },
     { label: t("v3.surveys.title"), path: "/muelle/surveys", show: true, badge: extras?.surveysPending.length ?? 0 },
     { label: t("v3.feedback.title"), path: "/muelle/feedback", show: true },
-    { label: t("v3.inbox.title"), path: "/muelle/feedback/inbox", show: roles.isDirection || roles.isFeedbackReviewer },
+    { label: t("v3.inbox.title"), path: "/muelle/feedback/inbox", show: roles.isDirection || roles.isFeedbackReviewer || roles.isHr },
     { label: t("v3.directory.title"), path: "/muelle/directory", show: true },
     { label: t("v3.suppliers.title"), path: "/muelle/suppliers", show: roles.isPurchasing || roles.isAdmin || roles.isDirection || roles.isHead || roles.isManager },
   ].filter((link) => link.show);

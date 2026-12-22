@@ -29,7 +29,6 @@ export type NavLabelKey =
   | "nav.muelleAnnouncements"
   | "nav.muelleOrders"
   | "nav.muelleManuals"
-  | "nav.muelleQuotations"
   | "nav.tasks"
   | "nav.tickets"
   | "nav.adminTasks"
@@ -186,7 +185,6 @@ const ALL_SCREENS: readonly AppScreen[] = [
       { id: "muelleHome", labelKey: "nav.muelleHome", path: "/", match: "exact" },
       { id: "muelleAnnouncements", labelKey: "nav.muelleAnnouncements", path: "/muelle/announcements" },
       { id: "muelleOrders", labelKey: "nav.muelleOrders", path: "/muelle/purchase-orders" },
-      { id: "muelleQuotations", labelKey: "nav.muelleQuotations", path: "/muelle/quotations" },
       { id: "muelleManuals", labelKey: "nav.muelleManuals", path: "/muelle/manuals" },
     ],
   },

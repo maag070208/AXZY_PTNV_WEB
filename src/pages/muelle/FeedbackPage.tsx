@@ -37,6 +37,16 @@ export default function FeedbackPage() {
     void load();
   }, [load]);
 
+  const toggleSupport = async (item: MuelleFeedback) => {
+    setError(null);
+    try {
+      const updated = await muelleV3Api.supportFeedback(item.id, !item.supportedByMe);
+      setRows((current) => current?.map((row) => (row.id === updated.id ? updated : row)) ?? null);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  };
+
   const send = async () => {
     setBusy(true);
     setError(null);
@@ -124,7 +134,17 @@ export default function FeedbackPage() {
                   <span className="text-slate-500">{!item.isPublic && `${t("v3.inbox.private")} · `}{t(`v3.feedback.statuses.${item.status}`)} · {formatDate(item.createdAt, i18n.language)}</span>
                 </div>
                 <div className="mt-1 whitespace-pre-wrap break-words text-[16px] text-slate-700">{item.message}</div>
-                {item.reply && <div className="mt-2 rounded bg-slate-50 p-2 text-slate-700"><strong>{t("v3.feedback.reply")}:</strong> {item.reply}</div>}
+                {item.reply && <div className="mt-2 rounded bg-slate-50 p-2 text-slate-700"><strong>{t("v3.feedback.reply")}{item.reviewedByName ? ` (${item.reviewedByName})` : ""}:</strong> {item.reply}</div>}
+                {item.isPublic && (
+                  <button
+                    type="button"
+                    aria-pressed={item.supportedByMe}
+                    onClick={() => void toggleSupport(item)}
+                    className={`mt-2 min-h-11 cursor-pointer rounded-full border px-4 text-[13px] font-semibold ${item.supportedByMe ? "border-slate-800 bg-slate-800 text-white" : "border-slate-300 text-slate-700"}`}
+                  >
+                    {t("v3.feedback.support", { count: item.supports })}
+                  </button>
+                )}
               </li>
             ))}
           </ul>

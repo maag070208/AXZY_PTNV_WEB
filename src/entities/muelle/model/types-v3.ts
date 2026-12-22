@@ -59,6 +59,8 @@ export interface MuelleSurveyRow {
   closesAt: string;
   status: "open" | "closed";
   answered: boolean;
+  canAnswer: boolean;
+  publicResults: boolean;
   canViewResults: boolean;
   canClose: boolean;
 }
@@ -111,6 +113,8 @@ export interface MuelleFeedback {
   reply: string | null;
   reviewedByName: string | null;
   createdAt: string;
+  supports: number;
+  supportedByMe: boolean;
 }
 
 export interface MuelleBirthday {
@@ -124,8 +128,27 @@ export interface MuelleDirectoryRow {
   id: string;
   name: string;
   jobTitle: string | null;
+  departmentId: string | null;
   departmentName: string | null;
   birthMonthDay: string | null;
+  phoneExtension: string | null;
+  /** Celular del hotel; el personal no llega a la web desde aquí. */
+  workPhone: string | null;
+  workEmail: string | null;
+  contactUpdatedAt: string | null;
+  canEdit: boolean;
+}
+
+export interface MuelleContactInput {
+  birthMonthDay?: string | null;
+  phoneExtension: string;
+  workPhone: string;
+  workEmail: string;
+}
+
+export interface MuelleArea {
+  id: string;
+  name: string;
 }
 
 export interface MuelleHomeExtras {

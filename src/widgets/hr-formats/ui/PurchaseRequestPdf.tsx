@@ -8,12 +8,12 @@ const EXPENSE_TYPES: { value: Exclude<PurchaseExpenseType, "">; label: string }[
   { value: "mantenimiento", label: "Mantenimiento" },
 ];
 
-/** Solicitud de compra: reproduce el formato en papel del hotel (mínimo 15 renglones). */
+/** Requisición de compra: reproduce el formato en papel del hotel (mínimo 15 renglones). */
 export default function PurchaseRequestPdf({ data }: { data: PurchaseRequestData }) {
   return (
-    <Document title="Solicitud de compra" author="Puerto Nuevo Hotel y Villas">
+    <Document title="Requisición de compra" author="Puerto Nuevo Hotel y Villas">
       <Page size="LETTER" style={formStyles.page}>
-        <FormHeader title="SOLICITUD DE COMPRA" />
+        <FormHeader title="REQUISICIÓN DE COMPRA" />
 
         <View style={formStyles.row}>
           <LineField label="Fecha de solicitud:" value={shortDate(data.requestDate)} />
@@ -25,7 +25,6 @@ export default function PurchaseRequestPdf({ data }: { data: PurchaseRequestData
         </View>
         <View style={formStyles.row}>
           <LineField label="Centro de costos:" value={data.costCenter} />
-          <LineField label="Presupuesto disponible:" value={data.availableBudget} />
         </View>
 
         <View style={[formStyles.row, { alignItems: "center", marginBottom: 4 }]}>

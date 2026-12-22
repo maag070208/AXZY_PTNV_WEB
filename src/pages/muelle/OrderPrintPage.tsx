@@ -7,9 +7,7 @@ import { useTranslation } from "react-i18next";
 import { muelleApi, type MuelleOrderDetail } from "@entities/muelle";
 import { useGoBack } from "@shared/lib/useGoBack";
 import { dyn } from "@shared/i18n/dyn";
-import { errorMessage, formatDate, formatDateTime, money } from "./shared";
-
-const STEPS = ["solicitante", "head", "purchasing"] as const;
+import { ORDER_STEPS, errorMessage, formatDate, formatDateTime, latestSignature, money } from "./shared";
 
 export default function OrderPrintPage() {
   const { t, i18n } = useTranslation(["muelle", "common"]);
@@ -26,9 +24,6 @@ export default function OrderPrintPage() {
       .then(setOrder)
       .catch((err) => setError(errorMessage(err)));
   }, [id]);
-
-  const latestOf = (step: string) =>
-    order ? [...order.signatures].reverse().find((signature) => signature.step === step) ?? null : null;
 
   const page = (
     <div className="muelle-print-root px-4 py-6">
@@ -93,8 +88,11 @@ export default function OrderPrintPage() {
             </div>
             <div className="text-right">
               <ITText className="text-[15px] font-bold text-slate-900">
-                {t("orders.print.document")}
+                {order.purchaseOrderNumber ? t("orders.print.purchaseOrder") : t("orders.print.document")}
               </ITText>
+              {order.purchaseOrderNumber && (
+                <ITText className="text-[12px] font-semibold text-slate-800">{order.purchaseOrderNumber}</ITText>
+              )}
               <ITText className="text-[12px] text-slate-600">
                 {t("orders.print.folio")} {order.folio}
               </ITText>
@@ -113,8 +111,7 @@ export default function OrderPrintPage() {
               label={t("orders.detail.requiredDate")}
               value={formatDate(order.requiredDate, i18n.language)}
             />
-            <PrintField label={t("orders.detail.budget")} value={money(order.budget, i18n.language)} />
-            <PrintField label={t("orders.detail.supplier")} value={order.supplier ?? "—"} />
+            <PrintField label={order.purchaseOrderNumber ? t("orders.detail.supplierFinal") : t("orders.detail.supplier")} value={order.supplier ?? "—"} />
             <PrintField label={t("orders.detail.ticketRef")} value={order.ticketRef ?? "—"} />
           </section>
 
@@ -181,16 +178,16 @@ export default function OrderPrintPage() {
               )}
             </div>
             <div>
-              <PrintLabel>{t("orders.detail.supplier")}</PrintLabel>
+              <PrintLabel>{order.purchaseOrderNumber ? t("orders.detail.supplierFinal") : t("orders.detail.supplier")}</PrintLabel>
               <p className="m-0 text-[11px] text-slate-700">{order.supplier ?? "—"}</p>
             </div>
           </section>
 
           <section className="mt-6">
             <PrintLabel>{t("orders.detail.signatures")}</PrintLabel>
-            <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">
-              {STEPS.map((step) => {
-                const signature = latestOf(step);
+            <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-5">
+              {ORDER_STEPS.map((step) => {
+                const signature = latestSignature(order.signatures, step);
                 return (
                   <div key={step} className="rounded border border-slate-300 px-3 py-2">
                     <p className="m-0 text-[9px] font-bold uppercase text-slate-500">
@@ -202,7 +199,7 @@ export default function OrderPrintPage() {
                     <p className="m-0 text-[9px] text-slate-500">
                       {signature
                         ? `${tr(`action.${signature.action}`)} · ${formatDateTime(signature.createdAt, i18n.language)}`
-                        : tr("status.pending_head")}
+                        : "—"}
                     </p>
                   </div>
                 );

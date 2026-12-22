@@ -17,6 +17,7 @@ import {
   MuelleSearchBox,
   MuelleSignatureTimeline,
   MuelleStatusBadge,
+  MuelleTurn,
   errorMessage,
   formatDate,
   money,
@@ -26,7 +27,7 @@ type View = "mine" | "to_sign" | "all";
 const VIEWS: View[] = ["mine", "to_sign", "all"];
 
 /** Encabezado de la tabla y su fila: mismas columnas. */
-const ROW_GRID = "grid grid-cols-[90px_minmax(0,2fr)_minmax(0,1fr)_110px_120px] items-center gap-3";
+const ROW_GRID = "grid grid-cols-[90px_minmax(0,2fr)_minmax(0,1fr)_110px_200px] items-center gap-3";
 
 export default function OrdersPage() {
   const { t, i18n } = useTranslation(["muelle", "common"]);
@@ -75,7 +76,7 @@ export default function OrdersPage() {
         if (!alive) return;
         setRows(list);
         if (view === "to_sign") setToSignCount(list.length);
-        // La primera orden queda abierta en el panel, como en el diseño.
+        // La primera requisición queda abierta en el panel, como en el diseño.
         setSelectedId((current) => (current && list.some((row) => row.id === current) ? current : list[0]?.id ?? null));
       })
       .catch((err) => alive && setError(errorMessage(err)))
@@ -161,15 +162,6 @@ export default function OrdersPage() {
               placeholder={t("orders.search")}
               onChange={setQuery}
             />
-            {me?.permissions.canRequestQuotation && (
-              <button
-                type="button"
-                onClick={() => navigate("/muelle/quotations/new")}
-                className="cursor-pointer rounded-xl border border-[#152b4a]! bg-white! px-4 py-2.5 text-[13px] font-bold text-[#152b4a]! hover:bg-slate-50!"
-              >
-                {t("quotations.new")}
-              </button>
-            )}
             {me?.permissions.canCreateOrder && (
               <button
                 type="button"
@@ -183,9 +175,9 @@ export default function OrdersPage() {
         </div>
 
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-          {/* Tabla de órdenes: un clic abre el resumen a la derecha. */}
+          {/* Tabla de requisiciones: un clic abre el resumen a la derecha. */}
           <div className="overflow-x-auto rounded-2xl border border-slate-200! bg-white">
-            <div className="min-w-[640px]">
+            <div className="min-w-[720px]">
               <div className={`${ROW_GRID} border-b border-slate-100! px-4 py-3 text-[11px] font-semibold text-slate-500`}>
                 <span>{t("orders.columns.folio")}</span>
                 <span>{t("orders.columns.description")}</span>
@@ -225,8 +217,9 @@ export default function OrdersPage() {
                       </span>
                       <span className="truncate text-slate-600">{row.departmentName}</span>
                       <span className="text-right font-semibold text-slate-800">{money(row.total, i18n.language)}</span>
-                      <span>
+                      <span className="flex min-w-0 flex-col items-start gap-1">
                         <MuelleStatusBadge status={row.status} />
+                        <MuelleTurn order={row} />
                       </span>
                     </button>
                   );
@@ -234,7 +227,7 @@ export default function OrdersPage() {
             </div>
           </div>
 
-          {/* Resumen de la orden elegida: ruta de firmas y PDF. */}
+          {/* Resumen de la requisición elegida: seguimiento y PDF. */}
           <aside className="rounded-2xl border border-slate-200! bg-white p-5 lg:sticky lg:top-4">
             {!selected && (
               <p className="text-[13px] text-slate-400">
@@ -257,6 +250,15 @@ export default function OrdersPage() {
                 </div>
                 <MuelleSignatureTimeline order={selected} />
                 <div className="mt-5 flex flex-col gap-2 border-t border-slate-100! pt-4">
+                  {selected.canFulfill && (
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/muelle/purchase-orders/${selected.id}`)}
+                      className="cursor-pointer rounded-xl bg-[#152b4a]! py-2.5 text-[13px] font-bold text-white! hover:opacity-90"
+                    >
+                      {t("orders.detail.fulfill")}
+                    </button>
+                  )}
                   {selected.canSign && (
                     <button
                       type="button"

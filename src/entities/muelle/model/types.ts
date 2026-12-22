@@ -15,8 +15,6 @@ export type MuelleStatus =
 export interface MuellePermissions {
   canRequest: boolean;
   canCreateOrder: boolean;
-  canRequestQuotation: boolean;
-  canAttendQuotation: boolean;
   canPublishArea: boolean;
   canPublishAll: boolean;
   canSignHead: boolean;
@@ -33,7 +31,7 @@ export interface MuellePerson {
 }
 
 export interface MuelleMe {
-  person: MuellePerson & { costCenter: string | null; budget: number | null };
+  person: MuellePerson & { costCenter: string | null };
   roles: {
     isHead: boolean;
     isManager: boolean;
@@ -41,6 +39,8 @@ export interface MuelleMe {
     isDirection: boolean;
     isAdmin: boolean;
     isFeedbackReviewer: boolean;
+    /** Recursos Humanos: responde el buzón y edita contactos del directorio. */
+    isHr: boolean;
   };
   permissions: MuellePermissions;
 }
@@ -153,6 +153,8 @@ export interface MuelleAttachment {
   createdAt: string;
 }
 
+export type MuellePendingStep = "head" | "purchasing" | "order" | "receipt";
+
 export interface MuelleOrderRow {
   id: string;
   folio: string;
@@ -170,13 +172,16 @@ export interface MuelleOrderRow {
   firstProduct: string;
   itemsCount: number;
   createdAt: string;
+  /** Seguimiento: paso que falta, a quién le toca y desde cuándo. */
+  pendingStep: MuellePendingStep | null;
+  pendingWith: string[];
+  stepSince: string;
 }
 
 export interface MuelleOrderDetail extends MuelleOrderRow {
   justification: string;
   urgencyReason: string | null;
   costCenter: string | null;
-  budget: number | null;
   items: MuelleOrderItem[];
   signatures: MuelleSignature[];
   attachments: MuelleAttachment[];
@@ -184,26 +189,11 @@ export interface MuelleOrderDetail extends MuelleOrderRow {
   canFulfill: boolean;
   canCancel: boolean;
   myStep: string | null;
-  /** Cotización de la que nació la orden, si aplica. */
-  quotation: { id: string; folio: string } | null;
-  /** v3: cotizaciones que Compras captura dentro de la requisición. */
-  purchaseQuotes: MuellePurchaseQuote[];
   /** v3: Nº de OC que captura Compras al comprar. */
   purchaseOrderNumber: string | null;
   receivedAt: string | null;
-  canQuote: boolean;
   canConfirmReceipt: boolean;
-}
-
-export interface MuellePurchaseQuote {
-  id: string;
-  supplierName: string;
-  totalPrice: number;
-  deliveryDays: number | null;
-  notes: string | null;
-  chosen: boolean;
-  fileName: string | null;
-  createdAt: string;
+  canRequestProgress: boolean;
 }
 
 export interface MuelleCatalogItem {
@@ -220,7 +210,6 @@ export interface MuelleDepartment {
   name: string;
   active: boolean;
   costCenter: string | null;
-  budget: number | null;
 }
 
 /** Portal sin sesión: avisos del hotel y manuales para todos. */
@@ -237,8 +226,6 @@ export interface MuelleSummary {
     announcementsThisWeek: number;
     myOrders: number;
     toSign: number;
-    myQuotations: number;
-    toAttendQuotations: number;
   };
   myOrders: MuelleOrderRow[];
   toSign: { count: number; items: MuelleOrderRow[] };
@@ -246,92 +233,10 @@ export interface MuelleSummary {
   area: {
     toSign: number;
     inProcess: number;
-    quotations: number;
     items: (MuelleOrderRow & { myTurn: boolean })[];
   } | null;
   manuals: { public: MuelleManual[]; area: MuelleManual[] };
-  myQuotations: MuelleQuotation[];
   permissions: MuellePermissions;
-}
-
-export type MuelleQuotationStatus = "requested" | "in_review" | "ready" | "ordered" | "cancelled";
-export type MuelleQuotationView = "mine" | "to_attend" | "all";
-
-/** Precio unitario de una opción para un renglón de la cotización. */
-export interface MuelleQuotationOptionLine {
-  quotationItemId: string;
-  unitPrice: number | null;
-  notes: string | null;
-}
-
-export interface MuelleQuotationOption {
-  id: string;
-  /** Desglose por renglón; vacío en opciones antiguas con solo total. */
-  items: MuelleQuotationOptionLine[];
-  supplier: string;
-  totalPrice: number | null;
-  deliveryDays: number | null;
-  notes: string | null;
-  hasFile: boolean;
-  fileName: string | null;
-  createdAt: string;
-}
-
-export interface MuelleQuotationItem {
-  id: string;
-  position: number;
-  product: string;
-  quantity: number | null;
-  unit: string;
-  notes: string | null;
-}
-
-export interface MuelleQuotationItemInput {
-  product: string;
-  quantity: number;
-  unit: string;
-  notes: string | null;
-}
-
-export interface MuelleQuotation {
-  id: string;
-  folio: string;
-  requesterId: string;
-  requesterName: string;
-  departmentId: string;
-  departmentName: string;
-  product: string;
-  quantity: number | null;
-  unit: string;
-  /** Renglones pedidos; `product` es solo el primero (resumen para listas). */
-  items: MuelleQuotationItem[];
-  itemsCount: number;
-  neededBy: string | null;
-  details: string | null;
-  suggestedSupplier: string | null;
-  status: MuelleQuotationStatus;
-  purchaseOrderId: string | null;
-  chosenOptionId: string | null;
-  createdAt: string;
-  updatedAt: string;
-  options: MuelleQuotationOption[];
-}
-
-export interface MuelleQuotationInput {
-  items: MuelleQuotationItemInput[];
-  neededBy: string | null;
-  details: string | null;
-  suggestedSupplier: string | null;
-}
-
-export interface MuelleQuotationOptionInput {
-  supplier: string;
-  /** Con `items` el servidor calcula el total. */
-  totalPrice?: number;
-  items?: { quotationItemId: string; unitPrice: number; notes?: string | null }[];
-  deliveryDays: number | null;
-  notes: string | null;
-  file: MuelleFilePayload | null;
 }
 
 export interface MuelleFilePayload {
@@ -348,7 +253,6 @@ export interface MuelleOrderInput {
   justification: string;
   urgencyReason: string | null;
   ticketRef: string | null;
-  quotationId?: string | null;
   items: {
     product: string;
     sku: string | null;

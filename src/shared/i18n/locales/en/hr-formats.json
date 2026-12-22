@@ -69,10 +69,6 @@
     "title": "Purchase request",
     "description": "Blank or filled-in form to request products or services, with authorization signatures."
   },
-  "quotationRequest": {
-    "title": "Quotation request",
-    "description": "Form to request a quote from a supplier, with price columns for the supplier to fill in."
-  },
   "request": {
     "sectionGeneral": "General information",
     "optionalHint": "Everything is optional: you can print the form blank.",
@@ -82,19 +78,11 @@
     "requestingArea": "Requesting area",
     "requiredDate": "Required date",
     "costCenter": "Cost center",
-    "availableBudget": "Available budget",
     "expenseType": "Expense type",
     "expenseOperating": "Operating",
     "expenseCapex": "Capex",
     "expenseMaintenance": "Maintenance",
     "requesterName": "Requester (name)",
-    "folio": "Folio",
-    "supplierName": "Supplier: name",
-    "supplierContact": "Supplier: contact",
-    "supplierPhone": "Supplier: phone",
-    "supplierEmail": "Supplier: email",
-    "responseDeadline": "Response deadline",
-    "deliveryTerms": "Delivery place and terms",
     "sectionItems": "Products and services",
     "itemsHint": "The PDF always shows empty rows to complete by hand.",
     "item": "Row {{n}}",
@@ -107,7 +95,6 @@
     "sectionNotes": "Reasons and notes",
     "urgencyReason": "Urgency reason",
     "justification": "Purchase justification",
-    "suggestedSupplier": "Suggested supplier",
-    "notes": "Notes"
+    "suggestedSupplier": "Suggested supplier"
   }
 }

@@ -6,12 +6,14 @@ import {
   ITFlex,
   ITGrid,
   ITInput,
+  ITInputNumber,
   ITText,
   ITTextarea,
   ITToast,
 } from "@axzydev/axzy_ui_system";
 import {
   FaArrowLeft,
+  FaBell,
   FaCheck,
   FaFileAlt,
   FaPaperclip,
@@ -21,14 +23,13 @@ import {
 } from "react-icons/fa";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { muelleApi, type MuelleOrderDetail } from "@entities/muelle";
+import { muelleApi, muelleV3Api, type MuelleOrderDetail } from "@entities/muelle";
 import { AppPage } from "@shared/ui/app-page";
 import { ConfirmDialog } from "@shared/ui/confirm-dialog";
 import { PanelCard } from "@shared/ui/panel-card";
 import { StickyActions } from "@shared/ui/sticky-actions";
 import { useGoBack } from "@shared/lib/useGoBack";
 import { dyn } from "@shared/i18n/dyn";
-import { PurchaseQuotesPanel } from "./PurchaseQuotesPanel";
 import {
   MUELLE_PAGE_CLASS,
   MuellePriorityBadge,
@@ -36,16 +37,29 @@ import {
   errorMessage,
   formatBytes,
   formatDate,
-  formatDateTime,
   money,
-  ORDER_STEPS as STEPS,
-  CURRENT_STEP,
-  latestSignature,
+  MuelleSignatureTimeline,
+  MuelleTurn,
 } from "./shared";
 import { MuelleFileViewer, type ViewerFile } from "./FileViewer";
 
-type DialogKind = "approve" | "reject" | null;
-type ConfirmKind = "fulfill" | "cancel" | null;
+type DialogKind = "approve" | "reject" | "generate" | null;
+
+const DIALOG_TITLE = {
+  approve: "orders.detail.signTitle",
+  reject: "orders.detail.rejectTitle",
+  generate: "orders.detail.fulfill",
+} as const;
+const DIALOG_HINT = {
+  approve: "orders.detail.signHint",
+  reject: "orders.detail.rejectReason",
+  generate: "orders.detail.generateHint",
+} as const;
+const DIALOG_ACTION = {
+  approve: "orders.detail.approve",
+  reject: "orders.detail.reject",
+  generate: "orders.detail.fulfill",
+} as const;
 
 const FIELD_GRID = "grid grid-cols-2 gap-x-4 gap-y-2 md:!grid-cols-4";
 const LINE_GRID =
@@ -62,10 +76,11 @@ export default function OrderDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [dialog, setDialog] = useState<DialogKind>(null);
-  const [confirm, setConfirm] = useState<ConfirmKind>(null);
+  const [cancelling, setCancelling] = useState(false);
   const [comment, setComment] = useState("");
-  /** v3: Nº de OC que captura Compras al comprar. */
-  const [purchaseOrderNumber, setPurchaseOrderNumber] = useState("");
+  /** Datos de la orden de compra que genera Gerencia de Compras. */
+  const [purchase, setPurchase] = useState({ number: "", supplier: "", total: null as number | null });
+  const [supplierNames, setSupplierNames] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [viewing, setViewing] = useState<ViewerFile | null>(null);
 
@@ -79,7 +94,7 @@ export default function OrderDetailPage() {
 
   useEffect(() => {
     load();
-    // El id manda; recargar al cambiar de orden.
+    // El id manda; recargar al cambiar de requisición.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
@@ -90,7 +105,7 @@ export default function OrderDetailPage() {
       const updated = await action();
       setOrder(updated);
       setDialog(null);
-      setConfirm(null);
+      setCancelling(false);
       setComment("");
       setToast(message);
     } catch (err) {
@@ -102,8 +117,29 @@ export default function OrderDetailPage() {
 
   const approve = () => run(() => muelleApi.approveOrder(id, comment.trim() || undefined), t("orders.detail.signed"));
   const reject = () => run(() => muelleApi.rejectOrder(id, comment.trim()), t("orders.detail.rejected"));
-  const fulfill = () =>
-    run(() => muelleApi.fulfillOrder(id, purchaseOrderNumber.trim(), comment.trim() || undefined), t("orders.detail.fulfilled"));
+  const openGenerate = (current: MuelleOrderDetail) => {
+    setError(null);
+    setComment("");
+    setPurchase({ number: "", supplier: current.supplier ?? "", total: current.total > 0 ? current.total : null });
+    setDialog("generate");
+    // Solo sugerencias: si fallan, el proveedor se escribe a mano.
+    muelleV3Api
+      .suppliers()
+      .then((rows) => setSupplierNames(rows.filter((row) => row.active).map((row) => row.name)))
+      .catch(() => undefined);
+  };
+  const canGenerate = Boolean(purchase.number.trim() && purchase.supplier.trim() && purchase.total && purchase.total > 0);
+  const generate = () =>
+    run(
+      () =>
+        muelleApi.fulfillOrder(id, {
+          purchaseOrderNumber: purchase.number.trim(),
+          supplierName: purchase.supplier.trim(),
+          total: purchase.total ?? 0,
+          comment: comment.trim() || undefined,
+        }),
+      t("orders.detail.fulfilled")
+    );
   const cancel = () => run(() => muelleApi.cancelOrder(id), t("orders.detail.cancelled"));
 
   if (!order) {
@@ -122,9 +158,6 @@ export default function OrderDetailPage() {
       </AppPage>
     );
   }
-
-  const currentStep = CURRENT_STEP[order.status] ?? null;
-  const latestOf = (step: string) => latestSignature(order.signatures, step);
 
   return (
     <AppPage
@@ -182,7 +215,17 @@ export default function OrderDetailPage() {
               color="primary"
               icon={<FaTruck size={11} />}
               label={t("orders.detail.fulfill")}
-              onClick={() => setConfirm("fulfill")}
+              onClick={() => openGenerate(order)}
+              disabled={busy}
+            />
+          )}
+          {order.canRequestProgress && (
+            <ITButton
+              variant="outlined"
+              color="primary"
+              icon={<FaBell size={11} />}
+              label={t("orders.detail.requestProgress")}
+              onClick={() => void run(() => muelleApi.requestProgress(id), t("orders.detail.progressRequested"))}
               disabled={busy}
             />
           )}
@@ -202,7 +245,7 @@ export default function OrderDetailPage() {
               color="danger"
               icon={<FaTimes size={11} />}
               label={t("orders.detail.cancel")}
-              onClick={() => setConfirm("cancel")}
+              onClick={() => setCancelling(true)}
               disabled={busy}
             />
           )}
@@ -214,8 +257,6 @@ export default function OrderDetailPage() {
           </ITAlert>
         )}
 
-        <PurchaseQuotesPanel order={order} onChange={setOrder} />
-
         <PanelCard>
           <ITFlex justify="between" align="start" gap={3} wrap="wrap" className="mb-3">
             <ITFlex gap={2} wrap="wrap">
@@ -224,6 +265,7 @@ export default function OrderDetailPage() {
               <ITText className="text-[11px] text-slate-500">
                 {tr(`expenseType.${order.expenseType}`)}
               </ITText>
+              <MuelleTurn order={order} withNames />
             </ITFlex>
             <ITText className="text-[18px] font-bold text-slate-800">
               {money(order.total, i18n.language)}
@@ -240,25 +282,13 @@ export default function OrderDetailPage() {
             />
             <Field label={t("orders.detail.costCenter")} value={order.costCenter ?? "—"} />
             <Field
-              label={t("orders.detail.budget")}
-              value={money(order.budget, i18n.language)}
+              label={order.purchaseOrderNumber ? t("orders.detail.supplierFinal") : t("orders.detail.supplier")}
+              value={order.supplier ?? "—"}
             />
-            <Field label={t("orders.detail.supplier")} value={order.supplier ?? "—"} />
-            <Field label={t("orders.detail.ticketRef")} value={order.ticketRef ?? "—"} />
-            {order.quotation && (
-              <Field
-                label={t("orders.detail.quotation")}
-                value={
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/muelle/quotations/${order.quotation!.id}`)}
-                    className="cursor-pointer font-semibold text-[color:var(--color-primary)]! hover:underline"
-                  >
-                    {order.quotation.folio}
-                  </button>
-                }
-              />
+            {order.purchaseOrderNumber && (
+              <Field label={t("orders.detail.purchaseOrderNumber")} value={order.purchaseOrderNumber} />
             )}
+            <Field label={t("orders.detail.ticketRef")} value={order.ticketRef ?? "—"} />
           </div>
         </PanelCard>
 
@@ -342,68 +372,7 @@ export default function OrderDetailPage() {
 
           <ITGrid item xs={12} lg={5}>
             <PanelCard title={t("orders.detail.signatures")}>
-              <ITFlex direction="column" gap={3}>
-                {STEPS.map((step) => {
-                  const signature = latestOf(step);
-                  const pending = !signature && currentStep === step;
-                  const label = signature
-                    ? `${signature.personName} · ${formatDateTime(signature.createdAt, i18n.language)}`
-                    : pending
-                      ? t("orders.detail.pendingHere")
-                      : "—";
-                  return (
-                    <ITFlex key={step} direction="column" gap={1} className="rounded-xl bg-slate-50/70 p-3">
-                      <ITFlex justify="between" align="center" gap={2} wrap="wrap">
-                        <ITText className="text-[12px] font-bold text-slate-700">
-                          {tr(`step.${step}`)}
-                        </ITText>
-                        {signature && (
-                          <ITText
-                            className={`text-[10px] font-semibold uppercase ${
-                              signature.action === "rejected"
-                                ? "text-rose-600"
-                                : signature.action === "cancelled"
-                                  ? "text-slate-500"
-                                  : "text-emerald-600"
-                            }`}
-                          >
-                            {tr(`action.${signature.action}`)}
-                          </ITText>
-                        )}
-                        {pending && (
-                          <ITText className="text-[10px] font-semibold uppercase text-amber-600">
-                            {t("orders.detail.pendingHere")}
-                          </ITText>
-                        )}
-                      </ITFlex>
-                      <ITText className="text-[11px] text-slate-500">{label}</ITText>
-                      {signature?.comment && (
-                        <ITText className="text-[11px] italic text-slate-600">
-                          “{signature.comment}”
-                        </ITText>
-                      )}
-                    </ITFlex>
-                  );
-                })}
-
-                {order.signatures
-                  .filter((signature) => signature.step === "fulfilled")
-                  .map((signature) => (
-                    <ITFlex key={signature.id} direction="column" gap={1} className="rounded-xl bg-emerald-50 p-3">
-                      <ITText className="text-[12px] font-bold text-emerald-700">
-                        {t("orders.detail.fulfilled")}
-                      </ITText>
-                      <ITText className="text-[11px] text-emerald-700">
-                        {signature.personName} · {formatDateTime(signature.createdAt, i18n.language)}
-                      </ITText>
-                      {signature.comment && (
-                        <ITText className="text-[11px] italic text-emerald-700">
-                          “{signature.comment}”
-                        </ITText>
-                      )}
-                    </ITFlex>
-                  ))}
-              </ITFlex>
+              <MuelleSignatureTimeline order={order} />
             </PanelCard>
           </ITGrid>
         </ITGrid>
@@ -412,13 +381,50 @@ export default function OrderDetailPage() {
       <ITDialog
         isOpen={dialog !== null}
         onClose={() => !busy && setDialog(null)}
-        title={dialog === "reject" ? t("orders.detail.rejectTitle") : t("orders.detail.signTitle")}
+        title={t(DIALOG_TITLE[dialog ?? "approve"])}
         className="max-w-lg"
       >
         <ITFlex direction="column" gap={3}>
           <ITText className="text-[12px] text-slate-500">
-            {dialog === "reject" ? t("orders.detail.rejectReason") : t("orders.detail.signHint")}
+            {t(DIALOG_HINT[dialog ?? "approve"])}
           </ITText>
+          {dialog === "generate" && (
+            <>
+              {error && <ITAlert variant="error">{error}</ITAlert>}
+              <ITInput
+                name="purchaseOrderNumber"
+                label={t("orders.detail.purchaseOrderNumber")}
+                value={purchase.number}
+                maxLength={60}
+                onChange={(event) => setPurchase((current) => ({ ...current, number: event.target.value }))}
+              />
+              <label className="flex flex-col gap-1 text-[12px] font-semibold text-slate-600">
+                {t("orders.detail.supplierFinal")}
+                <input
+                  name="purchaseSupplier"
+                  list="muelle-suppliers"
+                  value={purchase.supplier}
+                  maxLength={120}
+                  onChange={(event) => setPurchase((current) => ({ ...current, supplier: event.target.value }))}
+                  className="min-h-11 rounded-lg border border-slate-300! bg-white! px-3 text-[14px] font-normal text-slate-800"
+                />
+                <datalist id="muelle-suppliers">
+                  {supplierNames.map((name) => (
+                    <option key={name} value={name} />
+                  ))}
+                </datalist>
+              </label>
+              <ITInputNumber
+                name="purchaseTotal"
+                label={t("orders.detail.totalFinal")}
+                decimals={2}
+                prefix="$"
+                min={0}
+                value={purchase.total}
+                onChange={(value) => setPurchase((current) => ({ ...current, total: value ?? null }))}
+              />
+            </>
+          )}
           <ITTextarea
             name="muelleOrderComment"
             label={t("orders.detail.comment")}
@@ -435,42 +441,25 @@ export default function OrderDetailPage() {
               disabled={busy}
             />
             <ITButton
-              variant={dialog === "reject" ? "filled" : "filled"}
+              variant="filled"
               color={dialog === "reject" ? "danger" : "primary"}
-              label={dialog === "reject" ? t("orders.detail.reject") : t("orders.detail.approve")}
-              disabled={busy || (dialog === "reject" && !comment.trim())}
-              onClick={() => void (dialog === "reject" ? reject() : approve())}
+              label={t(DIALOG_ACTION[dialog ?? "approve"])}
+              disabled={busy || (dialog === "reject" && !comment.trim()) || (dialog === "generate" && !canGenerate)}
+              onClick={() => void (dialog === "reject" ? reject() : dialog === "generate" ? generate() : approve())}
             />
           </ITFlex>
         </ITFlex>
       </ITDialog>
 
       <ConfirmDialog
-        isOpen={confirm !== null}
-        onClose={() => setConfirm(null)}
-        onConfirm={() => void (confirm === "fulfill" ? fulfill() : cancel())}
-        title={confirm === "fulfill" ? t("orders.detail.fulfill") : t("orders.detail.cancelTitle")}
-        message={
-          confirm === "fulfill" ? (
-            <ITFlex direction="column" gap={2}>
-              <span>{t("orders.detail.confirmFulfill", { folio: order.folio })}</span>
-              <ITInput
-                name="purchaseOrderNumber"
-                label="Nº de orden de compra"
-                value={purchaseOrderNumber}
-                onChange={(event) => setPurchaseOrderNumber(event.target.value)}
-                placeholder="OC-2026-0007"
-              />
-            </ITFlex>
-          ) : (
-            t("orders.detail.cancelHint")
-          )
-        }
-        confirmLabel={
-          confirm === "fulfill" ? t("orders.detail.fulfill") : t("orders.detail.cancel")
-        }
+        isOpen={cancelling}
+        onClose={() => setCancelling(false)}
+        onConfirm={() => void cancel()}
+        title={t("orders.detail.cancelTitle")}
+        message={t("orders.detail.cancelHint")}
+        confirmLabel={t("orders.detail.cancel")}
         cancelLabel={t("common:actions.cancel")}
-        variant={confirm === "cancel" ? "danger" : "primary"}
+        variant="danger"
       />
 
       {toast && <ITToast message={toast} type="success" onClose={() => setToast(null)} />}
