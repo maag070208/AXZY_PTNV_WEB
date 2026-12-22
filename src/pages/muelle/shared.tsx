@@ -32,6 +32,19 @@ export const money = (value: number | null | undefined, language: string): strin
         maximumFractionDigits: 2,
       }).format(value);
 
+/** Campo nativo (fecha, hora, lista) con el mismo tamaño que los demás. */
+export const FIELD_LABEL = "flex min-w-0 flex-col gap-1 text-[14px] text-slate-700";
+export const FIELD_INPUT = "min-h-11 min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-[16px] text-slate-800";
+
+const two = (value: number) => String(value).padStart(2, "0");
+
+/** Día local `AAAA-MM-DD`: `toISOString` lo daría en UTC y por la tarde caería en mañana. */
+export const localDay = (date: Date): string =>
+  `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
+
+/** Hora local `HH:mm`. */
+export const localTime = (date: Date): string => `${two(date.getHours())}:${two(date.getMinutes())}`;
+
 export const formatDate = (value: string | Date | null, language: string): string => {
   if (!value) return "—";
   const date = value instanceof Date ? value : new Date(value);

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ITAlert, ITButton, ITFlex, ITText } from "@axzydev/axzy_ui_system";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { muelleV3Api, type MuelleHomeExtras } from "@entities/muelle";
+import { canViewSuppliers, muelleV3Api, type MuelleHomeExtras } from "@entities/muelle";
 import { PanelCard } from "@shared/ui/panel-card";
 import { errorMessage, formatDateTime } from "./shared";
 
@@ -32,7 +32,7 @@ export function HomeV3Panel({ roles }: Props) {
     { label: t("v3.feedback.title"), path: "/muelle/feedback", show: true },
     { label: t("v3.inbox.title"), path: "/muelle/feedback/inbox", show: roles.isDirection || roles.isFeedbackReviewer || roles.isHr },
     { label: t("v3.directory.title"), path: "/muelle/directory", show: true },
-    { label: t("v3.suppliers.title"), path: "/muelle/suppliers", show: roles.isPurchasing || roles.isAdmin || roles.isDirection || roles.isHead || roles.isManager },
+    { label: t("v3.suppliers.title"), path: "/muelle/suppliers", show: canViewSuppliers(roles) },
   ].filter((link) => link.show);
 
   return (

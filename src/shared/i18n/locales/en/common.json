@@ -130,7 +130,12 @@
     "muelleAnnouncements": "Announcements",
     "muelleOrders": "Purchase requests",
     "muelleHome": "Home",
-    "muelleManuals": "Manuals"
+    "muelleManuals": "Manuals",
+    "muelleDirectory": "Directory",
+    "muelleSurveys": "Surveys",
+    "muelleFeedback": "Complaints",
+    "muelleCalendar": "Calendar",
+    "muelleSuppliers": "Suppliers"
   },
   "files": {
     "access": "access",

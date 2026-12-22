@@ -1,11 +1,14 @@
-import type { ComponentType } from "react";
-import ActChatAgent from "../ui/agents/ActChatAgent";
-import ScheduleChatAgent from "../ui/agents/ScheduleChatAgent";
-import ScheduleEditAgent from "../ui/agents/ScheduleEditAgent";
-import EmployeeFinderAgent from "../ui/agents/EmployeeFinderAgent";
-import EmployeeFormAgent from "../ui/agents/EmployeeFormAgent";
-import TaskChatAgent from "../ui/agents/TaskChatAgent";
-import TicketFormAgent from "../ui/agents/TicketFormAgent";
+import type { ComponentType, LazyExoticComponent } from "react";
+import { lazyPage } from "@shared/lib/lazyPage";
+
+// Los formularios se descargan al abrirlos: el botón de ayuda está en todas las pantallas.
+const ActChatAgent = lazyPage(() => import("../ui/agents/ActChatAgent"));
+const ScheduleChatAgent = lazyPage(() => import("../ui/agents/ScheduleChatAgent"));
+const ScheduleEditAgent = lazyPage(() => import("../ui/agents/ScheduleEditAgent"));
+const EmployeeFinderAgent = lazyPage(() => import("../ui/agents/EmployeeFinderAgent"));
+const EmployeeFormAgent = lazyPage(() => import("../ui/agents/EmployeeFormAgent"));
+const TaskChatAgent = lazyPage(() => import("../ui/agents/TaskChatAgent"));
+const TicketFormAgent = lazyPage(() => import("../ui/agents/TicketFormAgent"));
 
 /** Claves de i18n de los formularios del panel (tipadas para `t()`). */
 export type AssistantAgentLabelKey =
@@ -45,7 +48,7 @@ export interface AssistantAgent {
   screens?: string[];
   /** Color del chip. */
   tone?: "primary" | "success" | "warning" | "secondary";
-  Component: ComponentType<AssistantAgentProps>;
+  Component: LazyExoticComponent<ComponentType<AssistantAgentProps>>;
 }
 
 export const ASSISTANT_AGENTS: AssistantAgent[] = [

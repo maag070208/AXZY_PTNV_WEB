@@ -6,11 +6,19 @@ import { isChristmasSeason, useSeason } from "@shared/lib/season";
 import { HollyIcon } from "@shared/ui/christmas/ChristmasDecor";
 import { fallbackLabel, useNavigationTrail, useRegisterTrailLabel } from "@shared/lib/navigation-trail";
 
+interface AppPageProps extends ITPageProps {
+  /**
+   * La pantalla tiene un lugar fijo: usa sus propios `breadcrumbs` y su
+   * `backAction`, sin importar por dónde se llegó.
+   */
+  fixedPath?: boolean;
+}
+
 /**
  * `ITPage` con memoria: los breadcrumbs reflejan el camino realmente recorrido
  * y la flecha de regreso vuelve a la pantalla previa del rastro.
  */
-export default function AppPage({ breadcrumbs, backAction, title, icon, ...rest }: ITPageProps) {
+export default function AppPage({ fixedPath = false, breadcrumbs, backAction, title, icon, ...rest }: AppPageProps) {
   const christmas = isChristmasSeason(useSeason());
   const { t } = useTranslation("common");
   const navigate = useNavigate();
@@ -28,7 +36,7 @@ export default function AppPage({ breadcrumbs, backAction, title, icon, ...rest 
   const labelOf = (entry: { key: string; label: string }) =>
     entry.key === "/" || entry.key.startsWith("/?") ? homeLabel : entry.label || fallbackLabel(entry.key);
 
-  const hasTrail = trail.length >= 2 && trail[trail.length - 1].key === key;
+  const hasTrail = !fixedPath && trail.length >= 2 && trail[trail.length - 1].key === key;
   const prev = hasTrail ? trail[trail.length - 2] : undefined;
 
   const trailCrumbs = useMemo<ITBreadcrumbItem[] | undefined>(() => {
@@ -45,6 +53,10 @@ export default function AppPage({ breadcrumbs, backAction, title, icon, ...rest 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasTrail, trail, homeLabel, ownLabel, navigate]);
 
+  const fixedCrumbs = fixedPath
+    ? [{ label: homeLabel, onClick: () => navigate("/", { state: { navRoot: true } }) }, ...(breadcrumbs ?? [])]
+    : undefined;
+
   const handleBack = backAction ? (prev ? () => navigate(prev.key) : backAction) : undefined;
 
   // En temporada, un acebo discreto junto al título (decorativo).
@@ -57,5 +69,5 @@ export default function AppPage({ breadcrumbs, backAction, title, icon, ...rest 
     icon
   );
 
-  return <ITPage {...rest} title={title} icon={pageIcon} breadcrumbs={trailCrumbs ?? breadcrumbs} backAction={handleBack} />;
+  return <ITPage {...rest} title={title} icon={pageIcon} breadcrumbs={trailCrumbs ?? fixedCrumbs ?? breadcrumbs} backAction={handleBack} />;
 }

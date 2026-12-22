@@ -1,5 +1,5 @@
 import { ITLayout, ITSidebarProps, ITToast, type ITNavigationItem } from "@axzydev/axzy_ui_system";
-import { useEffect, useRef, useState, useCallback, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, useCallback, type ReactNode } from "react";
 import {
   FaBoxes,
   FaDoorOpen,
@@ -26,6 +26,8 @@ import { ChristmasGarland, SnowCap } from "@shared/ui/christmas/ChristmasDecor";
 import { desktop } from "@shared/lib/desktop";
 import { useAblyNotifications, type LiveNotification } from "./useAblyNotifications";
 import ForcePasswordChange from "./ForcePasswordChange";
+import { canViewSuppliers, muelleApi } from "@entities/muelle";
+import { PageLoader } from "@shared/ui/page-loader";
 import { LangostinAssistant } from "@widgets/assistant";
 import { NavigationTrailTracker, useNavigationTrail } from "@shared/lib/navigation-trail";
 import logoUrl from "@shared/assets/puerto-nuevo-logo.svg";
@@ -115,6 +117,21 @@ export default function PrivateRoutes() {
     return () => window.removeEventListener("focus", loadRoles);
   }, [token]);
 
+  // Proveedores se muestra según el rol en Muelle (jefe, gerente, Compras…).
+  const [showSuppliers, setShowSuppliers] = useState(false);
+  const userId = user?.id;
+  useEffect(() => {
+    if (!token || !userId) return undefined;
+    let active = true;
+    muelleApi
+      .me()
+      .then((me) => active && setShowSuppliers(canViewSuppliers(me.roles)))
+      .catch(() => active && setShowSuppliers(false));
+    return () => {
+      active = false;
+    };
+  }, [token, userId]);
+
   // La interfaz sigue el idioma del sistema que trae la sesión.
   useEffect(() => {
     if (user?.language && user.language !== i18n.language) {
@@ -178,8 +195,9 @@ export default function PrivateRoutes() {
     return screen.children?.some((child) => isScreenActive(child)) ?? false;
   };
 
+  // Proveedores depende del rol en Muelle, que no viene en los permisos del sistema.
   const canView = (screen: AppScreen): boolean =>
-    isScreenVisible(permissions, screen, user?.role);
+    screen.muelleRole ? showSuppliers : isScreenVisible(permissions, screen, user?.role);
 
   const toSubItem = (screen: AppScreen) => ({
     id: screen.id,
@@ -303,7 +321,11 @@ export default function PrivateRoutes() {
           </div>
         )}
         <NavigationTrailTracker />
-        <Outlet />
+        <Suspense fallback={<PageLoader />}>
+          <Outlet />
+        </Suspense>
+        {/* Espacio al final para que el botón de Langostín no tape PDF, CSV ni la paginación. */}
+        <div aria-hidden className="h-20 print:hidden" />
       </ITLayout>
       {/* Langostín de ayuda en todas las pantallas (se oculta donde ya hay chat). */}
       <LangostinAssistant />

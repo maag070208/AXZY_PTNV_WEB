@@ -268,6 +268,9 @@ function SideCard({ title, action, children }: { title: string; action?: ReactNo
   );
 }
 
+/** Abiertos primero, cerrados al final. */
+const TICKET_ORDER: Record<Ticket["status"], number> = { OPEN: 0, IN_PROGRESS: 1, CLOSED: 2 };
+
 const TICKET_TONE: Record<Ticket["status"], string> = {
   OPEN: "bg-amber-100 text-amber-800",
   IN_PROGRESS: "bg-[#e3edf2] text-[#1f5a73]",
@@ -363,8 +366,17 @@ export default function MuelleHomePage() {
   const publicManuals = (signedIn ? summary?.manuals.public : guest?.manuals) ?? [];
   const areaManuals = summary?.manuals.area ?? [];
   const mine = tickets.filter((ticket) => ticket.createdById === user?.id);
-  const myTickets = mine.slice(0, 3);
-  const openTickets = mine.filter((ticket) => ticket.status !== "CLOSED").length;
+  // Primero lo que sigue vivo; dentro de cada estado se conserva el orden por fecha.
+  const myTickets = [...mine].sort((a, b) => TICKET_ORDER[a.status] - TICKET_ORDER[b.status]).slice(0, 3);
+  const countTickets = (status: Ticket["status"]) => mine.filter((ticket) => ticket.status === status).length;
+  const ticketCounts = [
+    { count: countTickets("OPEN"), label: t("home.tiles.ticketsOpen", { count: countTickets("OPEN") }) },
+    { count: countTickets("IN_PROGRESS"), label: t("home.tiles.ticketsInProgress", { count: countTickets("IN_PROGRESS") }) },
+    { count: countTickets("CLOSED"), label: t("home.tiles.ticketsClosed", { count: countTickets("CLOSED") }) },
+  ]
+    .filter((row) => row.count > 0)
+    .map((row) => row.label)
+    .join(" · ");
   const myOrders = (summary?.myOrders ?? []).slice(0, 3);
 
   // Contraseña provisional: el cambio obligatorio vive en la zona privada.
@@ -403,9 +415,7 @@ export default function MuelleHomePage() {
       label: t("home.tiles.tickets"),
       hint: !signedIn
         ? t("home.signInToSee")
-        : openTickets > 0
-          ? t("home.tiles.ticketsOpen", { count: openTickets })
-          : t("home.tiles.ticketsHint"),
+        : ticketCounts || t("home.tiles.ticketsHint"),
       icon: <FaRegCheckSquare size={16} />,
       onOpen: requireLogin("/tickets"),
     },

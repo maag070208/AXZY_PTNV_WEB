@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { ITChip, ITFlex, ITText } from "@axzydev/axzy_ui_system";
 import { LuArrowRight, LuMapPin, LuMusic, LuRotateCcw, LuX } from "react-icons/lu";
 import { useTranslation } from "react-i18next";
@@ -7,6 +7,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import type { RootState } from "@app/store";
 import { useCan } from "@entities/user";
+import { PageLoader } from "@shared/ui/page-loader";
 import { ProfileAvatar } from "@shared/ui/profile-avatar";
 import { LangostinAvatar } from "@shared/ui/langostin";
 import { usePrefersReducedMotion } from "@shared/lib/usePrefersReducedMotion";
@@ -18,6 +19,9 @@ import { isChristmasSeason, useSeason } from "@shared/lib/season";
 import { useChristmasMusic } from "../lib/useChristmasMusic";
 import MusicPlayer from "./MusicPlayer";
 import { emitAppEvent, onAppEvent } from "@shared/lib/appEvents";
+
+/** Lo que dura un globo abierto: después se quita solo para no tapar la pantalla. */
+const BUBBLE_MS = 8_000;
 
 type Message = { id: number; from: "agent" | "user"; text: string };
 
@@ -40,7 +44,8 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
   const [messages, setMessages] = useState<Message[]>([]);
   const [hintSeen, setHintSeen] = useState(true);
   // El globo de "puedo darte de alta el ticket" se descarta al usarlo o al decir "después".
-  const [offerDismissed, setOfferDismissed] = useState(false);
+  // Se ofrece una vez por pantalla en la sesión: al volver no estorba otra vez.
+  const [dismissedOffers, setDismissedOffers] = useState<readonly string[]>([]);
   const seq = useRef(0);
   const screen = helpScreenFor(pathname);
   const hidden = isHelpHidden(pathname);
@@ -69,7 +74,6 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
     if (lastScreenRef.current === screen.screenId) return;
     lastScreenRef.current = screen.screenId;
     setAgentId(null);
-    setOfferDismissed(false);
   }, [screen.screenId]);
 
   // Auto-scroll del chat de ayuda: cada pregunta que se toca deja la respuesta
@@ -189,6 +193,32 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
           ? { agentId: "act", labelKey: "help.agentAct" as const, bubbleKey: "help.actOfferBubble" as const }
           : null;
 
+  const offerId = offerAgent?.agentId ?? null;
+  const showOffer = !open && offerAgent !== null && !dismissedOffers.includes(offerAgent.agentId);
+  const showHint = !open && !offerAgent && !hintSeen;
+  const dismissOffer = (id: string) => setDismissedOffers((prev) => (prev.includes(id) ? prev : [...prev, id]));
+
+  // Los globos se cierran solos a los segundos; al cambiar de pantalla el de la
+  // oferta desaparece porque pertenece a la pantalla, y el de saludo se descarta.
+  useEffect(() => {
+    if (!showOffer || !offerId) return;
+    const timer = window.setTimeout(() => dismissOffer(offerId), BUBBLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [showOffer, offerId]);
+
+  useEffect(() => {
+    if (!showHint) return;
+    const timer = window.setTimeout(dismissHint, BUBBLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [showHint]);
+
+  const lastPathRef = useRef(pathname);
+  useEffect(() => {
+    if (lastPathRef.current === pathname) return;
+    lastPathRef.current = pathname;
+    dismissHint();
+  }, [pathname]);
+
   // Las rutas del registro pueden traer `:id` (la ficha de una persona, por
   // ejemplo): se rellena con el id de la pantalla actual.
   const currentId = pathname.split("/").filter(Boolean)[1] ?? "";
@@ -256,6 +286,7 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
                 <ITText className="!text-[14px] font-bold">{t(activeAgent.labelKey)}</ITText>
               </ITFlex>
               <div className="relative z-[1] min-h-0 flex-1 overflow-hidden">
+                <Suspense fallback={<PageLoader />}>
                 <activeAgent.Component
                   targetId={targetId}
                   onDone={() => {
@@ -264,6 +295,7 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
                     setOpen(false);
                   }}
                 />
+                </Suspense>
               </div>
             </>
           ) : (
@@ -409,7 +441,7 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
       )}
 
       {/* Oferta proactiva en Tickets: Langostín da de alta el ticket */}
-      {!open && offerAgent && !offerDismissed && (
+      {showOffer && offerAgent && (
         <div className="fixed bottom-24 right-6 z-50 flex w-[268px] flex-col gap-2 rounded-2xl rounded-br-sm bg-[var(--it-card-bg)] px-3.5 py-3 shadow-[0_18px_40px_-18px_rgba(13,47,64,0.5)] ring-1 ring-black/5">
           <ITText className="!text-[14px] leading-snug">
             {t(offerAgent.bubbleKey)}
@@ -420,7 +452,7 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
               color="primary"
               size="sm"
               onClick={() => {
-                setOfferDismissed(true);
+                dismissOffer(offerAgent.agentId);
                 setOpen(true);
                 setAgentId(offerAgent.agentId);
               }}
@@ -430,7 +462,7 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
                 <ITText className="!text-[14px] font-bold">{t(offerAgent.labelKey)}</ITText>
               </ITFlex>
             </ITButton>
-            <ITButton variant="text" color="secondary" size="sm" onClick={() => setOfferDismissed(true)}>
+            <ITButton variant="text" color="secondary" size="sm" onClick={() => dismissOffer(offerAgent.agentId)}>
               <ITText className="!text-[14px] font-semibold">{t("help.later")}</ITText>
             </ITButton>
           </ITFlex>
@@ -438,7 +470,7 @@ export default function LangostinAssistant({ guest = false }: { guest?: boolean 
       )}
 
       {/* Globo de la primera vez */}
-      {!open && !offerAgent && hintSeen === false && (
+      {showHint && (
         <div className="fixed bottom-24 right-6 z-50 max-w-[240px] rounded-2xl rounded-br-sm bg-[var(--it-card-bg)] px-3 py-2 shadow-lg ring-1 ring-black/5">
           <ITText className="!text-[14px] font-semibold">{t("help.hint", { screen: screen.title })}</ITText>
         </div>

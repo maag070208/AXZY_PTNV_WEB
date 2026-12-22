@@ -32,7 +32,6 @@ import { i18n } from "@shared/i18n";
 import { FormSection } from "@shared/ui/form-section";
 import { LiveSummary, LiveSummaryRow } from "@shared/ui/live-summary";
 import { StickyActions } from "@shared/ui/sticky-actions";
-import { useGoBack } from "@shared/lib/useGoBack";
 
 /** "YYYY-MM-DD" <-> Date local (sin pasar por UTC, para no correr el día). */
 const dateStrToLocal = (value?: string | null): Date | undefined => {
@@ -107,7 +106,8 @@ function Cell({ children, min = 200 }: { children: React.ReactNode; min?: number
 export default function EmployeeProfileEditPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const goBack = useGoBack();
+  /** Editar siempre regresa a la lista de personal, se haya llegado por donde sea. */
+  const backToList = () => navigate("/employees");
   const { t: tt } = useTranslation(["employees", "common"]);
 
   const detail = useEmployeeDetail(id);
@@ -236,7 +236,7 @@ export default function EmployeeProfileEditPage() {
       ])
     ) as FormState;
     const ok = await detail.saveProfile(normalized, detail.profile?.discounts ?? []);
-    if (ok) goBack(`/employees/${id}`);
+    if (ok) backToList();
   };
 
   if (detail.loading || !detail.profile) {
@@ -244,12 +244,11 @@ export default function EmployeeProfileEditPage() {
       <AppPage className="m-0! p-0! px-8! min-w-full! pb-12!"
         noPadding
         title={tt("detail.editInfo")}
-        backAction={() => goBack(`/employees/${id}`)}
+        fixedPath
+        backAction={() => backToList()}
         icon={<LuUserRound size={20} />}
         breadcrumbs={[
           { label: tt("breadcrumb"), onClick: () => navigate("/employees") },
-          // Sin destino propio: vuelve a la pantalla anterior (la ficha).
-          { label: tt("detail.title"), onClick: () => navigate(-1) },
           { label: tt("detail.editInfo") },
         ]}
       >
@@ -539,12 +538,11 @@ export default function EmployeeProfileEditPage() {
       noPadding
       title={tt("detail.editInfo")}
       description={profile.name}
-      backAction={() => goBack(`/employees/${id}`)}
+      fixedPath
+      backAction={() => backToList()}
       icon={<LuUserRound size={20} />}
       breadcrumbs={[
         { label: tt("breadcrumb"), onClick: () => navigate("/employees") },
-        // Sin destino propio: vuelve a la pantalla anterior (la ficha).
-        { label: tt("detail.title"), onClick: () => navigate(-1) },
         { label: tt("detail.editInfo") },
       ]}
     >
@@ -562,7 +560,7 @@ export default function EmployeeProfileEditPage() {
                 : tt("detail.autosaveError")}
           </ITText>
         )}
-        <ITButton variant="outlined" color="gray" className="!rounded-full" onClick={() => goBack(`/employees/${id}`)} disabled={detail.saving}>
+        <ITButton variant="outlined" color="gray" className="!rounded-full" onClick={() => backToList()} disabled={detail.saving}>
           {tt("common:actions.cancel")}
         </ITButton>
         <ITButton variant="rounded" color="primary" onClick={() => void handleFinish()} disabled={detail.saving}>

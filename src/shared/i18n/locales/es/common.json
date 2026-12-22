@@ -130,7 +130,12 @@
     "muelleAnnouncements": "Avisos",
     "muelleOrders": "Requisiciones",
     "muelleHome": "Inicio",
-    "muelleManuals": "Manuales"
+    "muelleManuals": "Manuales",
+    "muelleDirectory": "Directorio",
+    "muelleSurveys": "Encuestas",
+    "muelleFeedback": "Quejas",
+    "muelleCalendar": "Calendario",
+    "muelleSuppliers": "Proveedores"
   },
   "files": {
     "access": "accesos",

@@ -72,6 +72,75 @@ export const HELP_HIDDEN_ROUTES = ["/login", "/employees/sync", "/linen/tablet"]
 
 export const HELP_SCREENS: HelpScreen[] = [
   {
+    screenId: "muelle.directory",
+    title: "Directorio",
+    route: "/muelle/directory",
+    explain: "Encuentra a alguien del hotel por nombre, puesto o área y llámale.",
+    match: (p) => p === "/muelle/directory" || p.startsWith("/muelle/directory/"),
+    actions: [
+      { label: "¿Cómo corrijo mis datos?", answer: "Toca «Actualizar mis datos». El puesto y el área los cambia Recursos Humanos." },
+      { label: "¿Por qué no veo celulares personales?", answer: "Son privados: solo se muestran la extensión, el celular del hotel y el correo del hotel." },
+      { label: "Ir al inicio", to: "/" },
+    ],
+  },
+  {
+    screenId: "muelle.surveys",
+    title: "Encuestas",
+    route: "/muelle/surveys",
+    explain: "Contesta las encuestas abiertas y mira los resultados, siempre sin nombres.",
+    match: (p) => p === "/muelle/surveys" || p.startsWith("/muelle/surveys/"),
+    actions: [
+      { label: "¿Se sabe quién contestó?", answer: "Los resultados no muestran nombres. En las anónimas tampoco se guarda quién contestó." },
+      { label: "Ir al inicio", to: "/" },
+    ],
+  },
+  {
+    screenId: "muelle.feedback",
+    title: "Quejas",
+    route: "/muelle/feedback",
+    explain: "Escribe una queja o sugerencia para todo el personal o solo para Recursos Humanos.",
+    match: (p) => p === "/muelle/feedback" || p.startsWith("/muelle/feedback/"),
+    actions: [
+      { label: "¿Quién lee mi mensaje?", answer: "Tú eliges: todo el personal, o solo Recursos Humanos." },
+      { label: "¿Puedo ocultar mi nombre?", answer: "Sí. Si además es solo para Recursos Humanos, no podrás ver la respuesta, porque no se guarda quién lo envió." },
+      { label: "Ir al inicio", to: "/" },
+    ],
+  },
+  {
+    screenId: "muelle.calendar",
+    title: "Calendario",
+    route: "/muelle/calendar",
+    explain: "Grupos, juntas, capacitaciones y mantenimientos del hotel, mes por mes.",
+    match: (p) => p === "/muelle/calendar" || p.startsWith("/muelle/calendar/"),
+    actions: [
+      { label: "¿Cómo veo un día?", answer: "Toca el día en el calendario y abajo salen sus eventos." },
+      { label: "¿Quién agrega eventos?", answer: "Jefes, gerentes, Compras y Dirección." },
+      { label: "Ir al inicio", to: "/" },
+    ],
+  },
+  {
+    screenId: "muelle.suppliers",
+    title: "Proveedores",
+    route: "/muelle/suppliers",
+    explain: "Catálogo de proveedores que administra Compras.",
+    match: (p) => p === "/muelle/suppliers" || p.startsWith("/muelle/suppliers/"),
+    actions: [
+      { label: "¿Quién puede cambiarlo?", answer: "Solo Compras. Jefes, gerentes y Dirección lo consultan." },
+      { label: "Ir al inicio", to: "/" },
+    ],
+  },
+  {
+    screenId: "muelle.admin",
+    title: "Configuración",
+    route: "/muelle/admin",
+    explain: "Personas, roles y áreas de Muelle.",
+    match: (p) => p === "/muelle/admin" || p.startsWith("/muelle/admin/"),
+    actions: [
+      { label: "¿Para qué sirve cada rol?", answer: "Jefe firma las requisiciones de su área, Compras las autoriza y genera la orden, y Buzón responde los mensajes públicos." },
+      { label: "Ir al inicio", to: "/" },
+    ],
+  },
+  {
     screenId: "home",
     title: "Inicio",
     route: "/",
@@ -634,13 +703,8 @@ export const helpScreenFor = (pathname: string): HelpScreen => {
   const fromRoute = pathname === "/" ? null : screenFromRoute(pathname);
   if (fromRoute) return fromRoute;
   if (pathname === "/") return HELP_SCREENS.find((screen) => screen.screenId === "default") as HelpScreen;
-  // Fuera del inicio, nunca se dice "Puerto Nuevo": se arma con la ruta.
-  const title = pathname
-    .split("/")
-    .filter(Boolean)
-    .pop()
-    ?.replace(/-/g, " ")
-    .replace(/^./, (c) => c.toUpperCase()) ?? "esta pantalla";
+  // La ruta está en inglés: si la pantalla no está registrada, no se usa como nombre.
+  const title = "esta pantalla";
   return {
     screenId: `route:${pathname}`,
     title,

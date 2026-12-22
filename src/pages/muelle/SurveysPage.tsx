@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { muelleApi, muelleV3Api, type MuelleArea, type MuelleMe, type MuelleSurveyCreateInput, type MuelleSurveyRow } from "@entities/muelle";
 import { AppPage } from "@shared/ui/app-page";
 import { PanelCard } from "@shared/ui/panel-card";
-import { MUELLE_PAGE_CLASS, errorMessage, formatDate } from "./shared";
+import { FIELD_INPUT, FIELD_LABEL, MUELLE_PAGE_CLASS, errorMessage, formatDate, localDay } from "./shared";
 
 type DraftQuestion = { text: string; type: "scale" | "option" | "text"; options: string };
 
@@ -119,7 +119,17 @@ export default function SurveysPage() {
             <ITText className="mb-3 text-[14px] font-bold text-slate-800">{t("v3.surveys.new")}</ITText>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <ITInput name="surveyTitle" label={t("v3.surveys.fieldTitle")} value={title} onChange={(e) => setTitle(e.target.value)} />
-              <ITInput name="surveyCloses" label={t("v3.surveys.closes")} placeholder="2026-12-20" value={closesAt} onChange={(e) => setClosesAt(e.target.value)} />
+              <label className={FIELD_LABEL}>
+                {t("v3.surveys.closes")}
+                <input
+                  type="date"
+                  name="surveyCloses"
+                  className={FIELD_INPUT}
+                  min={localDay(new Date())}
+                  value={closesAt}
+                  onChange={(e) => setClosesAt(e.target.value)}
+                />
+              </label>
               <div className="md:col-span-2">
                 <ITInput name="surveyDescription" label={t("v3.surveys.fieldDescription")} value={description} onChange={(e) => setDescription(e.target.value)} />
               </div>
@@ -169,7 +179,7 @@ export default function SurveysPage() {
                   ) : (
                     <span />
                   )}
-                  <ITButton variant="outlined" color="danger" icon={<FaTrash size={10} />} label="" disabled={questions.length === 1} onClick={() => setQuestions((prev) => prev.filter((_, i) => i !== index))} />
+                  <ITButton variant="outlined" color="danger" icon={<FaTrash size={10} />} label={t("v3.surveys.removeQuestion")} disabled={questions.length === 1} onClick={() => setQuestions((prev) => prev.filter((_, i) => i !== index))} />
                 </div>
               ))}
             </div>

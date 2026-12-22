@@ -1,156 +1,162 @@
+import { Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useSelector } from "react-redux";
 import type { RootState } from "@app/store";
+import { lazyPage } from "@shared/lib/lazyPage";
+import { PageLoader } from "@shared/ui/page-loader";
 import { LangostinAssistant } from "@widgets/assistant";
-import LoginPage from "@pages/auth/LoginPage";
 import PrivateRoutes from "./guards/PrivateRoutes";
 import RequiresPermission from "./guards/RequirePermission";
-import AccessPage from "@pages/access/AccessPage";
-import AccessReportPage from "@pages/access/AccessReportPage";
-import TimeClockPage from "@pages/access/TimeClockPage";
-import TimeClockReportPage from "@pages/access/TimeClockReportPage";
-import TimeClockEmployeesPage from "@pages/access/TimeClockEmployeesPage";
-import TimeClockRosterPage from "@pages/access/TimeClockRosterPage";
-import TimeClockInspectPage from "@pages/access/TimeClockInspectPage";
-import TimeClockPeoplePage from "@pages/access/TimeClockPeoplePage";
-import TimeClockDashboardPage from "@pages/access/TimeClockDashboardPage";
-import TimeClockDifferencesPage from "@pages/access/TimeClockDifferencesPage";
-import TimeClocksPage from "@pages/access/TimeClocksPage";
-import SchedulesPage from "@pages/schedules/SchedulesPage";
-import ScheduleFormPage from "@pages/schedules/ScheduleFormPage";
-import AssignSchedulesPage from "@pages/schedules/AssignSchedulesPage";
-import ShiftRosterPage from "@pages/schedules/ShiftRosterPage";
-import OvertimeApprovalPage from "@pages/overtime/OvertimeApprovalPage";
-import PayrollPage from "@pages/schedules/PayrollPage";
-import PayrollHistoryPage from "@pages/schedules/PayrollHistoryPage";
-import HomePage from "@pages/home/HomePage";
-import {
-  MuelleAdminPage,
-  MuelleAnnouncementsPage,
-  MuelleHomePage,
-  MuelleManualsPage,
-  MuelleNewOrderPage,
-  MuelleOrderDetailPage,
-  MuelleOrderPrintPage,
-  MuelleOrdersPage,
-  MuelleSuppliersPage,
-  MuelleCalendarPage,
-  MuelleSurveysPage,
-  MuelleSurveyDetailPage,
-  MuelleFeedbackPage,
-  MuelleFeedbackInboxPage,
-  MuelleDirectoryPage,
-} from "@pages/muelle";
-import DashboardPage from "@pages/inventory/DashboardPage";
-import InventoryMismatchesPage from "@pages/inventory/InventoryMismatchesPage";
-import DevicesPage from "@pages/inventory/DevicesPage";
-import DeviceFormPage from "@pages/inventory/DeviceFormPage";
-import EditDevicePage from "@pages/inventory/EditDevicePage";
-import DeviceDetailPage from "@pages/inventory/DeviceDetailPage";
-import DeviceTypesPage from "@pages/inventory/DeviceTypesPage";
-import DeviceImportPage from "@pages/inventory/DeviceImportPage";
-import MovementsPage from "@pages/inventory/MovementsPage";
-import NewMovementPage from "@pages/inventory/NewMovementPage";
-import LoansPage from "@pages/inventory/LoansPage";
-import NewLoanPage from "@pages/inventory/NewLoanPage";
-import EditLoanPage from "@pages/inventory/EditLoanPage";
-import LoanDetailPage from "@pages/inventory/LoanDetailPage";
-import ReturnsPage from "@pages/inventory/ReturnsPage";
-import NewLoanReturnPage from "@pages/inventory/NewLoanReturnPage";
-import DepartmentsPage from "@pages/departments/DepartmentsPage";
-import DepartmentDetailPage from "@pages/departments/DepartmentDetailPage";
-import SubareasPage from "@pages/subareas/SubareasPage";
-import EmployeesListPage from "@pages/employees/EmployeesListPage";
-import EmployeeSyncPage from "@pages/employees/EmployeeSyncPage";
-import EmployeeRecordsPage from "@pages/employees/EmployeeRecordsPage";
-import HrHomePage from "@pages/hr/HrHomePage";
-import HrFormatsPage from "@pages/hr/HrFormatsPage";
-import HrEmploymentLetterPage from "@pages/hr/HrEmploymentLetterPage";
-import HrWarningLetterPage from "@pages/hr/HrWarningLetterPage";
-import HrDaycareLetterPage from "@pages/hr/HrDaycareLetterPage";
-import HrPurchaseRequestPage from "@pages/hr/HrPurchaseRequestPage";
-import EmployeeDetailPage from "@pages/employees/EmployeeDetailPage";
-import EmployeeProfileEditPage from "@pages/employees/EmployeeProfileEditPage";
-import HrReportsPage from "@pages/employees/HrReportsPage";
-import DisciplinaryReportDetailPage from "@pages/employees/DisciplinaryReportDetailPage";
-import DocumentCatalogPage from "@pages/employees/DocumentCatalogPage";
-import ReportsPage from "@pages/reports/ReportsPage";
-import UsersListPage from "@pages/users/UsersListPage";
-import UserFormPage from "@pages/users/UserFormPage";
-import UserHistoryPage from "@pages/users/UserHistoryPage";
-import UserImportPage from "@pages/users/UserImportPage";
-import TicketsListPage from "@pages/tickets/TicketsListPage";
-import NewTicketPage from "@pages/tickets/NewTicketPage";
-import TicketDetailPage from "@pages/tickets/TicketDetailPage";
-import EditTicketPage from "@pages/tickets/EditTicketPage";
-import KanbanPage from "@pages/tickets/KanbanPage";
-import MyTasksPage from "@pages/tickets/MyTasksPage";
-import AdminTasksPage from "@pages/tickets/AdminTasksPage";
-import NotificationsPage from "@pages/notifications/NotificationsPage";
-import CatalogPage from "@pages/catalog/CatalogPage";
-import RolesPage from "@pages/roles/RolesPage";
-import LangostinPage from "@pages/langostin/LangostinPage";
-import {
-  KitchenOverviewPage,
-  KitchenItemsPage,
-  KitchenItemDetailPage,
-  KitchenItemImportPage,
-  KitchenLotsPage,
-  KitchenStockInPage,
-  KitchenStockOutPage,
-  KitchenLedgerPage,
-  KitchenCountPage,
-  KitchenRestockPage,
-  KitchenCatalogPage,
-  KitchenPurchaseOrdersPage,
-  KitchenPurchaseOrderFormPage,
-  KitchenPurchaseOrderDetailPage,
-  KitchenCostCenterSpendingPage,
-  KitchenInvoicesPage,
-  KitchenInvoiceFormPage,
-  KitchenInvoiceDetailPage,
-  KitchenSupplierDetailPage,
-  KitchenSupplierFormPage,
-  KitchenSuppliersPage,
-} from "@pages/kitchen";
-import {
-  LinenAreasPage,
-  LinenRoomParPage,
-  LinenRoomReviewsPage,
-  LinenRoomReviewNewPage,
-  LinenRoomReviewDetailPage,
-  LinenSignoffsPage,
-  LinenSignoffDetailPage,
-  LinenAmenityDeliveriesPage,
-  LinenAmenityDeliveryNewPage,
-  LinenAmenityDeliveryDetailPage,
-  LinenRoomsPage,
-  LinenDirtyDetailPage,
-  LinenDirtyNewPage,
-  LinenDirtyPage,
-  LinenLaundryPage,
-  LinenReconciliationPage,
-  LinenRequestDetailPage,
-  LinenRequestNewPage,
-  LinenRequestsPage,
-  LinenCatalogPage,
-  LinenStockPage,
-  LinenTransferDetailPage,
-  LinenTransferNewPage,
-  LinenTransfersPage,
-  LinenCountDetailPage,
-  LinenCountsPage,
-  LinenGuestLossNewPage,
-  LinenWriteoffDetailPage,
-  LinenWriteoffNewPage,
-  LinenWriteoffsPage,
-} from "@pages/hotel-linen";
-import { LinenAmenitiesPage, LinenAmenityControlPage } from "@pages/hotel-linen/AmenityPages";
-import { LinenEquipmentPage, LinenExtrasPage, LinenLoansPage } from "@pages/hotel-linen/ReceptionPages";
-import { LinenAdjustmentsReportPage, LinenGuestLossesReportPage, LinenHomePage, LinenReportsPage } from "@pages/hotel-linen/ReportPages";
-import { LinenFlowPage, LinenRestockPage } from "@pages/hotel-linen/RestockPages";
-import { LinenPurchasesPage } from "@pages/hotel-linen/PurchasePages";
-import { LinenTabletPage } from "@pages/hotel-linen/TabletPages";
+
+// Cada pantalla se descarga al abrirla: quien entra a Muelle no baja RH, Cocina ni Blancos.
+const LoginPage = lazyPage(() => import("@pages/auth/LoginPage"));
+const AccessPage = lazyPage(() => import("@pages/access/AccessPage"));
+const AccessReportPage = lazyPage(() => import("@pages/access/AccessReportPage"));
+const TimeClockPage = lazyPage(() => import("@pages/access/TimeClockPage"));
+const TimeClockReportPage = lazyPage(() => import("@pages/access/TimeClockReportPage"));
+const TimeClockEmployeesPage = lazyPage(() => import("@pages/access/TimeClockEmployeesPage"));
+const TimeClockRosterPage = lazyPage(() => import("@pages/access/TimeClockRosterPage"));
+const TimeClockInspectPage = lazyPage(() => import("@pages/access/TimeClockInspectPage"));
+const TimeClockPeoplePage = lazyPage(() => import("@pages/access/TimeClockPeoplePage"));
+const TimeClockDashboardPage = lazyPage(() => import("@pages/access/TimeClockDashboardPage"));
+const TimeClockDifferencesPage = lazyPage(() => import("@pages/access/TimeClockDifferencesPage"));
+const TimeClocksPage = lazyPage(() => import("@pages/access/TimeClocksPage"));
+const SchedulesPage = lazyPage(() => import("@pages/schedules/SchedulesPage"));
+const ScheduleFormPage = lazyPage(() => import("@pages/schedules/ScheduleFormPage"));
+const AssignSchedulesPage = lazyPage(() => import("@pages/schedules/AssignSchedulesPage"));
+const ShiftRosterPage = lazyPage(() => import("@pages/schedules/ShiftRosterPage"));
+const OvertimeApprovalPage = lazyPage(() => import("@pages/overtime/OvertimeApprovalPage"));
+const PayrollPage = lazyPage(() => import("@pages/schedules/PayrollPage"));
+const PayrollHistoryPage = lazyPage(() => import("@pages/schedules/PayrollHistoryPage"));
+const HomePage = lazyPage(() => import("@pages/home/HomePage"));
+const DashboardPage = lazyPage(() => import("@pages/inventory/DashboardPage"));
+const InventoryMismatchesPage = lazyPage(() => import("@pages/inventory/InventoryMismatchesPage"));
+const DevicesPage = lazyPage(() => import("@pages/inventory/DevicesPage"));
+const DeviceFormPage = lazyPage(() => import("@pages/inventory/DeviceFormPage"));
+const EditDevicePage = lazyPage(() => import("@pages/inventory/EditDevicePage"));
+const DeviceDetailPage = lazyPage(() => import("@pages/inventory/DeviceDetailPage"));
+const DeviceTypesPage = lazyPage(() => import("@pages/inventory/DeviceTypesPage"));
+const DeviceImportPage = lazyPage(() => import("@pages/inventory/DeviceImportPage"));
+const MovementsPage = lazyPage(() => import("@pages/inventory/MovementsPage"));
+const NewMovementPage = lazyPage(() => import("@pages/inventory/NewMovementPage"));
+const LoansPage = lazyPage(() => import("@pages/inventory/LoansPage"));
+const NewLoanPage = lazyPage(() => import("@pages/inventory/NewLoanPage"));
+const EditLoanPage = lazyPage(() => import("@pages/inventory/EditLoanPage"));
+const LoanDetailPage = lazyPage(() => import("@pages/inventory/LoanDetailPage"));
+const ReturnsPage = lazyPage(() => import("@pages/inventory/ReturnsPage"));
+const NewLoanReturnPage = lazyPage(() => import("@pages/inventory/NewLoanReturnPage"));
+const DepartmentsPage = lazyPage(() => import("@pages/departments/DepartmentsPage"));
+const DepartmentDetailPage = lazyPage(() => import("@pages/departments/DepartmentDetailPage"));
+const SubareasPage = lazyPage(() => import("@pages/subareas/SubareasPage"));
+const EmployeesListPage = lazyPage(() => import("@pages/employees/EmployeesListPage"));
+const EmployeeSyncPage = lazyPage(() => import("@pages/employees/EmployeeSyncPage"));
+const EmployeeRecordsPage = lazyPage(() => import("@pages/employees/EmployeeRecordsPage"));
+const HrHomePage = lazyPage(() => import("@pages/hr/HrHomePage"));
+const HrFormatsPage = lazyPage(() => import("@pages/hr/HrFormatsPage"));
+const HrEmploymentLetterPage = lazyPage(() => import("@pages/hr/HrEmploymentLetterPage"));
+const HrWarningLetterPage = lazyPage(() => import("@pages/hr/HrWarningLetterPage"));
+const HrDaycareLetterPage = lazyPage(() => import("@pages/hr/HrDaycareLetterPage"));
+const HrPurchaseRequestPage = lazyPage(() => import("@pages/hr/HrPurchaseRequestPage"));
+const EmployeeDetailPage = lazyPage(() => import("@pages/employees/EmployeeDetailPage"));
+const EmployeeProfileEditPage = lazyPage(() => import("@pages/employees/EmployeeProfileEditPage"));
+const HrReportsPage = lazyPage(() => import("@pages/employees/HrReportsPage"));
+const DisciplinaryReportDetailPage = lazyPage(() => import("@pages/employees/DisciplinaryReportDetailPage"));
+const DocumentCatalogPage = lazyPage(() => import("@pages/employees/DocumentCatalogPage"));
+const ReportsPage = lazyPage(() => import("@pages/reports/ReportsPage"));
+const UsersListPage = lazyPage(() => import("@pages/users/UsersListPage"));
+const UserFormPage = lazyPage(() => import("@pages/users/UserFormPage"));
+const UserHistoryPage = lazyPage(() => import("@pages/users/UserHistoryPage"));
+const UserImportPage = lazyPage(() => import("@pages/users/UserImportPage"));
+const TicketsListPage = lazyPage(() => import("@pages/tickets/TicketsListPage"));
+const NewTicketPage = lazyPage(() => import("@pages/tickets/NewTicketPage"));
+const TicketDetailPage = lazyPage(() => import("@pages/tickets/TicketDetailPage"));
+const EditTicketPage = lazyPage(() => import("@pages/tickets/EditTicketPage"));
+const KanbanPage = lazyPage(() => import("@pages/tickets/KanbanPage"));
+const MyTasksPage = lazyPage(() => import("@pages/tickets/MyTasksPage"));
+const AdminTasksPage = lazyPage(() => import("@pages/tickets/AdminTasksPage"));
+const NotificationsPage = lazyPage(() => import("@pages/notifications/NotificationsPage"));
+const CatalogPage = lazyPage(() => import("@pages/catalog/CatalogPage"));
+const RolesPage = lazyPage(() => import("@pages/roles/RolesPage"));
+const LangostinPage = lazyPage(() => import("@pages/langostin/LangostinPage"));
+const MuelleAdminPage = lazyPage(() => import("@pages/muelle/AdminPage"));
+const MuelleAnnouncementsPage = lazyPage(() => import("@pages/muelle/AnnouncementsPage"));
+const MuelleHomePage = lazyPage(() => import("@pages/muelle/HomePage"));
+const MuelleManualsPage = lazyPage(() => import("@pages/muelle/ManualsPage"));
+const MuelleNewOrderPage = lazyPage(() => import("@pages/muelle/NewOrderPage"));
+const MuelleOrderDetailPage = lazyPage(() => import("@pages/muelle/OrderDetailPage"));
+const MuelleOrderPrintPage = lazyPage(() => import("@pages/muelle/OrderPrintPage"));
+const MuelleOrdersPage = lazyPage(() => import("@pages/muelle/OrdersPage"));
+const MuelleSuppliersPage = lazyPage(() => import("@pages/muelle/SuppliersPage"));
+const MuelleCalendarPage = lazyPage(() => import("@pages/muelle/CalendarPage"));
+const MuelleSurveysPage = lazyPage(() => import("@pages/muelle/SurveysPage"));
+const MuelleSurveyDetailPage = lazyPage(() => import("@pages/muelle/SurveyDetailPage"));
+const MuelleFeedbackPage = lazyPage(() => import("@pages/muelle/FeedbackPage"));
+const MuelleFeedbackInboxPage = lazyPage(() => import("@pages/muelle/FeedbackInboxPage"));
+const MuelleDirectoryPage = lazyPage(() => import("@pages/muelle/DirectoryPage"));
+const KitchenOverviewPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenOverviewPage })));
+const KitchenItemsPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenItemsPage })));
+const KitchenItemDetailPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenItemDetailPage })));
+const KitchenItemImportPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenItemImportPage })));
+const KitchenLotsPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenLotsPage })));
+const KitchenStockInPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenStockInPage })));
+const KitchenStockOutPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenStockOutPage })));
+const KitchenLedgerPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenLedgerPage })));
+const KitchenCountPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenCountPage })));
+const KitchenRestockPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenRestockPage })));
+const KitchenCatalogPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenCatalogPage })));
+const KitchenPurchaseOrdersPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenPurchaseOrdersPage })));
+const KitchenPurchaseOrderFormPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenPurchaseOrderFormPage })));
+const KitchenPurchaseOrderDetailPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenPurchaseOrderDetailPage })));
+const KitchenCostCenterSpendingPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenCostCenterSpendingPage })));
+const KitchenInvoicesPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenInvoicesPage })));
+const KitchenInvoiceFormPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenInvoiceFormPage })));
+const KitchenInvoiceDetailPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenInvoiceDetailPage })));
+const KitchenSupplierDetailPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenSupplierDetailPage })));
+const KitchenSupplierFormPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenSupplierFormPage })));
+const KitchenSuppliersPage = lazyPage(() => import("@pages/kitchen").then((m) => ({ default: m.KitchenSuppliersPage })));
+const LinenAreasPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenAreasPage })));
+const LinenRoomParPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenRoomParPage })));
+const LinenRoomReviewsPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenRoomReviewsPage })));
+const LinenRoomReviewNewPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenRoomReviewNewPage })));
+const LinenRoomReviewDetailPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenRoomReviewDetailPage })));
+const LinenSignoffsPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenSignoffsPage })));
+const LinenSignoffDetailPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenSignoffDetailPage })));
+const LinenAmenityDeliveriesPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenAmenityDeliveriesPage })));
+const LinenAmenityDeliveryNewPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenAmenityDeliveryNewPage })));
+const LinenAmenityDeliveryDetailPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenAmenityDeliveryDetailPage })));
+const LinenRoomsPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenRoomsPage })));
+const LinenDirtyDetailPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenDirtyDetailPage })));
+const LinenDirtyNewPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenDirtyNewPage })));
+const LinenDirtyPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenDirtyPage })));
+const LinenLaundryPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenLaundryPage })));
+const LinenReconciliationPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenReconciliationPage })));
+const LinenRequestDetailPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenRequestDetailPage })));
+const LinenRequestNewPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenRequestNewPage })));
+const LinenRequestsPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenRequestsPage })));
+const LinenCatalogPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenCatalogPage })));
+const LinenStockPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenStockPage })));
+const LinenTransferDetailPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenTransferDetailPage })));
+const LinenTransferNewPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenTransferNewPage })));
+const LinenTransfersPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenTransfersPage })));
+const LinenCountDetailPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenCountDetailPage })));
+const LinenCountsPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenCountsPage })));
+const LinenGuestLossNewPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenGuestLossNewPage })));
+const LinenWriteoffDetailPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenWriteoffDetailPage })));
+const LinenWriteoffNewPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenWriteoffNewPage })));
+const LinenWriteoffsPage = lazyPage(() => import("@pages/hotel-linen").then((m) => ({ default: m.LinenWriteoffsPage })));
+const LinenAmenitiesPage = lazyPage(() => import("@pages/hotel-linen/AmenityPages").then((m) => ({ default: m.LinenAmenitiesPage })));
+const LinenAmenityControlPage = lazyPage(() => import("@pages/hotel-linen/AmenityPages").then((m) => ({ default: m.LinenAmenityControlPage })));
+const LinenEquipmentPage = lazyPage(() => import("@pages/hotel-linen/ReceptionPages").then((m) => ({ default: m.LinenEquipmentPage })));
+const LinenExtrasPage = lazyPage(() => import("@pages/hotel-linen/ReceptionPages").then((m) => ({ default: m.LinenExtrasPage })));
+const LinenLoansPage = lazyPage(() => import("@pages/hotel-linen/ReceptionPages").then((m) => ({ default: m.LinenLoansPage })));
+const LinenAdjustmentsReportPage = lazyPage(() => import("@pages/hotel-linen/ReportPages").then((m) => ({ default: m.LinenAdjustmentsReportPage })));
+const LinenGuestLossesReportPage = lazyPage(() => import("@pages/hotel-linen/ReportPages").then((m) => ({ default: m.LinenGuestLossesReportPage })));
+const LinenHomePage = lazyPage(() => import("@pages/hotel-linen/ReportPages").then((m) => ({ default: m.LinenHomePage })));
+const LinenReportsPage = lazyPage(() => import("@pages/hotel-linen/ReportPages").then((m) => ({ default: m.LinenReportsPage })));
+const LinenFlowPage = lazyPage(() => import("@pages/hotel-linen/RestockPages").then((m) => ({ default: m.LinenFlowPage })));
+const LinenRestockPage = lazyPage(() => import("@pages/hotel-linen/RestockPages").then((m) => ({ default: m.LinenRestockPage })));
+const LinenPurchasesPage = lazyPage(() => import("@pages/hotel-linen/PurchasePages").then((m) => ({ default: m.LinenPurchasesPage })));
+const LinenTabletPage = lazyPage(() => import("@pages/hotel-linen/TabletPages").then((m) => ({ default: m.LinenTabletPage })));
 
 /**
  * Portada pública con Langostín (modo DJ). Sin sesión el asistente va en modo
@@ -168,6 +174,7 @@ function HomeWithAssistant() {
 
 export default function App() {
   return (
+    <Suspense fallback={<PageLoader />}>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       {/* La intranet es la página principal: abierta sin sesión (avisos y
@@ -1210,5 +1217,6 @@ export default function App() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   );
 }

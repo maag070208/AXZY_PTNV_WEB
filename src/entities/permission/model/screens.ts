@@ -29,6 +29,11 @@ export type NavLabelKey =
   | "nav.muelleAnnouncements"
   | "nav.muelleOrders"
   | "nav.muelleManuals"
+  | "nav.muelleDirectory"
+  | "nav.muelleSurveys"
+  | "nav.muelleFeedback"
+  | "nav.muelleCalendar"
+  | "nav.muelleSuppliers"
   | "nav.tasks"
   | "nav.tickets"
   | "nav.adminTasks"
@@ -138,6 +143,12 @@ export interface AppScreen {
   /** Regla fija: solo este rol la ve, sin importar permisos. */
   readonly fixedRole?: UserRole;
   /**
+   * Depende del rol que la persona tiene en Muelle (jefe, gerente, Compras,
+   * Dirección o administrador), no de los permisos del sistema: el menú lo
+   * consulta aparte y aquí solo se da por hecho para ADMIN.
+   */
+  readonly muelleRole?: true;
+  /**
    * Permisos de las acciones de la pantalla (botones). Si se omite, se derivan
    * del catálogo: los demás permisos del mismo recurso que el requisito
    * (`devices.view` → `devices.create/edit/delete`). Se declaran solo cuando la
@@ -186,6 +197,11 @@ const ALL_SCREENS: readonly AppScreen[] = [
       { id: "muelleAnnouncements", labelKey: "nav.muelleAnnouncements", path: "/muelle/announcements" },
       { id: "muelleOrders", labelKey: "nav.muelleOrders", path: "/muelle/purchase-orders" },
       { id: "muelleManuals", labelKey: "nav.muelleManuals", path: "/muelle/manuals" },
+      { id: "muelleDirectory", labelKey: "nav.muelleDirectory", path: "/muelle/directory" },
+      { id: "muelleSurveys", labelKey: "nav.muelleSurveys", path: "/muelle/surveys" },
+      { id: "muelleFeedback", labelKey: "nav.muelleFeedback", path: "/muelle/feedback" },
+      { id: "muelleCalendar", labelKey: "nav.muelleCalendar", path: "/muelle/calendar" },
+      { id: "muelleSuppliers", labelKey: "nav.muelleSuppliers", path: "/muelle/suppliers", muelleRole: true },
     ],
   },
   {
@@ -429,6 +445,7 @@ export const isScreenVisible = (
   role?: string
 ): boolean => {
   if (screen.fixedRole) return role === screen.fixedRole;
+  if (screen.muelleRole) return role === "ADMIN";
   if (screen.requirement) {
     if ("allOf" in screen.requirement) {
       return screen.requirement.allOf.every((key) => screenHasPermission(permissions, key));
