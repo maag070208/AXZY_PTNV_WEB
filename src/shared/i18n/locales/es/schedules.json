@@ -90,7 +90,7 @@
     "department": "Departamento",
     "allDepartments": "Todos los departamentos",
     "searchLabel": "Buscar",
-    "available": "Por asignar",
+    "available": "Para asignar",
     "assignedTo": "En",
     "noAssigned": "Nadie tiene este horario todavía.",
     "picked": "{{count}} seleccionada(s)",
@@ -103,7 +103,10 @@
     "departmentCaption": "filtro activo",
     "noPeopleFiltered": "Nadie de ese departamento está libre: prueba con «Todos los departamentos».",
     "sinceCaption": "Se aplica a partir del {{date}}.",
-    "immediate": "Se aplica al instante."
+    "immediate": "Se aplica al instante.",
+    "withoutSchedule": "Sin horario",
+    "withOther": "Con otro horario",
+    "currentSchedule": "Horario actual: {{name}}"
   },
   "overtime": {
     "title": "Horas extra",

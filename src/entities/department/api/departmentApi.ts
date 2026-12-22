@@ -10,6 +10,8 @@ export const departmentsApi = {
     tableRequest<Department>(`/departments/query`, params),
   list: (includeInactive = false) =>
     api.get<Department[]>(`/departments${includeInactive ? "?includeInactive=true" : ""}`),
+  /** Plantilla activa y cuántos no tienen departamento. */
+  headcount: () => api.get<{ total: number; withoutDepartment: number }>(`/departments/headcount`),
   get: (id: string) => api.get<Department>(`/departments/${id}`),
   create: (data: { name: string }) =>
     api.post<Department>(`/departments`, data),

@@ -7,10 +7,10 @@
     "states": {
       "notConfigured": "Not configured",
       "withoutClocks": "No clocks",
-      "paused": "Paused",
+      "paused": "Password rejected",
       "running": "Syncing",
       "error": "Offline",
-      "ok": "Up to date",
+      "ok": "Online",
       "pending": "Not synced"
     },
     "messages": {
@@ -20,7 +20,7 @@
       "running": "Syncing: {{readCount}} of {{total}} events reviewed · {{newCount}} new punches · {{remaining}} left",
       "runningNoTotal": "Syncing: {{newCount}} new punches",
       "error": "A clock failed on its last sync; see which one below.",
-      "pending": "The first sync has not finished yet."
+      "pending": "A clock has not copied its punches for a while; see which one below."
     },
     "device": "Clock",
     "punches": "Stored punches",
@@ -42,7 +42,7 @@
       "running": "{{readCount}} of {{total}} events reviewed · {{newCount}} new punches",
       "runningNoTotal": "{{newCount}} new punches",
       "paused": "Rejected the password: sync paused.",
-      "pending": "Its first sync has not finished yet."
+      "pending": "It has not copied its punches for a while."
     },
     "manage": "Manage clocks",
     "onlyAccess": "Does not count for entries/exits"
@@ -659,10 +659,10 @@
     "todayByHour": "Today's check-ins by hour",
     "connection": {
       "ONLINE": "Online",
-      "NO_RESPONSE": "No response",
-      "PAUSED_CREDENTIALS": "Credentials rejected",
-      "NOT_READ": "Not read",
-      "STALE": "Not syncing"
+      "NO_RESPONSE": "Offline",
+      "PAUSED_CREDENTIALS": "Password rejected",
+      "NOT_READ": "Not synced",
+      "STALE": "Not synced"
     },
     "alerts": {
       "linkNow": "View and link",

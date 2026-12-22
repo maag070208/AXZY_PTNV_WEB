@@ -3,6 +3,7 @@ import { tableQuery, tableRequest, type ITDataTableFetchParamsPost } from "@shar
 import type {
   AssignmentRow,
   AssignedPerson,
+  CurrentScheduleRow,
   OvertimeResponse,
   PayrollClosureRow,
   PayrollReviewState,
@@ -40,6 +41,9 @@ export const scheduleApi = {
   /** Personas con asignación vigente de un horario. */
   scheduleAssignees: (id: string) =>
     api.get<AssignedPerson[]>(`/schedules/${id}/assignees`),
+
+  /** Toda la plantilla activa con el horario que tiene hoy. */
+  currentAssignments: () => api.get<CurrentScheduleRow[]>(`/schedules/assignments/current`),
 
   /** Quita (cierra la vigencia) la asignación de varias personas. */
   removeAssignments: (data: { scheduleId: string; userIds: string[] }) =>

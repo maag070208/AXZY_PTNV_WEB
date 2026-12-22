@@ -15,16 +15,15 @@ import {
 } from "@axzydev/axzy_ui_system";
 import { FaArrowLeft, FaArrowRight, FaMinus, FaPlus } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
-import { usersApi, type User } from "@entities/user";
 import { useDepartmentOptions } from "@entities/department";
-import { scheduleApi, type AssignedPerson, type Schedule } from "@entities/schedule";
+import { scheduleApi, type AssignedPerson, type CurrentScheduleRow, type Schedule } from "@entities/schedule";
 import { ProfileAvatar } from "@shared/ui/profile-avatar";
 
 const toDateInput = (d: Date): string =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** "#número · puesto · departamento": lo justo para reconocer a la persona. */
-function personMeta(employeeNumber?: string | null, jobTitle?: string, department?: string) {
+function personMeta(employeeNumber?: string | null, jobTitle?: string | null, department?: string | null) {
   return [employeeNumber ? `#${employeeNumber}` : null, jobTitle, department].filter(Boolean).join(" · ");
 }
 
@@ -36,7 +35,7 @@ function personMeta(employeeNumber?: string | null, jobTitle?: string, departmen
 export default function AssignSchedules() {
   const { t } = useTranslation("schedules");
   const [schedules, setSchedules] = useState<Schedule[]>([]);
-  const [employees, setEmployees] = useState<User[]>([]);
+  const [employees, setEmployees] = useState<CurrentScheduleRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -52,7 +51,7 @@ export default function AssignSchedules() {
   const departments = useDepartmentOptions();
 
   useEffect(() => {
-    Promise.all([scheduleApi.list(), usersApi.employees()])
+    Promise.all([scheduleApi.list(), scheduleApi.currentAssignments()])
       .then(([h, u]) => {
         setSchedules(h);
         setEmployees(u);
@@ -70,13 +69,19 @@ export default function AssignSchedules() {
       .catch(() => setAssigned([]));
   }, []);
 
+  /** Tras asignar o quitar cambian las dos listas. */
+  const reload = () => {
+    loadAssigned(scheduleId);
+    scheduleApi.currentAssignments().then(setEmployees).catch((e: Error) => setError(e.message));
+  };
+
   useEffect(() => {
     loadAssigned(scheduleId);
     setToAssign(new Set());
     setToRemove(new Set());
   }, [scheduleId, loadAssigned]);
 
-  const employeeById = useMemo(() => new Map(employees.map((e) => [e.id, e])), [employees]);
+  const employeeById = useMemo(() => new Map(employees.map((e) => [e.userId, e])), [employees]);
   const assignedIds = useMemo(() => new Set(assigned.map((a) => a.userId)), [assigned]);
   const currentSchedule = schedules.find((h) => h.id === scheduleId);
 
@@ -93,11 +98,20 @@ export default function AssignSchedules() {
   const available = useMemo(
     () =>
       employees.filter((e) => {
-        if (assignedIds.has(e.id)) return false;
+        if (assignedIds.has(e.userId)) return false;
         if (departmentId && e.departmentId !== departmentId) return false;
         return matches(e.name, e.employeeNumber);
       }),
     [employees, assignedIds, departmentId, matches],
+  );
+
+  // Quien no tiene ninguno es lo pendiente; quien tiene otro solo se cambia a propósito.
+  const groups = useMemo(
+    () => [
+      { id: "without", title: t("assign.withoutSchedule"), people: available.filter((e) => !e.scheduleId) },
+      { id: "other", title: t("assign.withOther"), people: available.filter((e) => e.scheduleId) },
+    ],
+    [available, t],
   );
 
   // Personas que ya lo tienen: el nombre viene del horario y los datos del catálogo.
@@ -111,7 +125,7 @@ export default function AssignSchedules() {
             name: person?.name ?? a.employeeName,
             employeeNumber: person?.employeeNumber ?? a.employeeNumber,
             jobTitle: person?.jobTitle,
-            department: person?.department?.name,
+            department: person?.departmentName,
             departmentId: person?.departmentId ?? null,
           };
         })
@@ -122,7 +136,7 @@ export default function AssignSchedules() {
     [assigned, employeeById, departmentId, matches],
   );
 
-  const allPending = available.length > 0 && available.every((e) => toAssign.has(e.id));
+  const allPending = available.length > 0 && available.every((e) => toAssign.has(e.userId));
   const somePending = toAssign.size > 0 && !allPending;
   const allAssigned = assignedRows.length > 0 && assignedRows.every((p) => toRemove.has(p.id));
   const someAssigned = toRemove.size > 0 && !allAssigned;
@@ -142,7 +156,7 @@ export default function AssignSchedules() {
       const res = await scheduleApi.assign({ scheduleId, userIds: ids, from: toDateInput(new Date()) });
       setToast(t("assign.success", { count: res.assigned }));
       setToAssign(new Set());
-      loadAssigned(scheduleId);
+      reload();
     } catch (e) {
       setError((e as Error).message ?? t("assign.error"));
     } finally {
@@ -158,7 +172,7 @@ export default function AssignSchedules() {
       const res = await scheduleApi.removeAssignments({ scheduleId, userIds: ids });
       setToast(t("assign.removed", { count: res.removed }));
       setToRemove(new Set());
-      loadAssigned(scheduleId);
+      reload();
     } catch (e) {
       setError((e as Error).message ?? t("assign.removeError"));
     } finally {
@@ -204,10 +218,17 @@ export default function AssignSchedules() {
           },
           {
             id: "pending",
-            label: t("assign.pending"),
-            value: available.length,
+            label: t("assign.withoutSchedule"),
+            value: groups[0].people.length,
             caption: t("assign.pendingCaption"),
             tone: "sun",
+          },
+          {
+            id: "other",
+            label: t("assign.withOther"),
+            value: groups[1].people.length,
+            caption: t("assign.pendingCaption"),
+            tone: "plain",
           },
           {
             id: "people",
@@ -268,7 +289,7 @@ export default function AssignSchedules() {
                   checked={allPending}
                   indeterminate={somePending}
                   disabled={available.length === 0}
-                  onChange={(value) => setToAssign(value ? new Set(available.map((e) => e.id)) : new Set())}
+                  onChange={(value) => setToAssign(value ? new Set(available.map((e) => e.userId)) : new Set())}
                 />
                 <ITText className="!text-[12.5px] font-bold">{t("assign.available")}</ITText>
                 <ITText as="span" className="rounded-full bg-[color-mix(in_srgb,var(--color-warning)_16%,transparent)] px-2 py-0.5 !text-[11px] font-bold text-[color:var(--color-warning)]">
@@ -286,14 +307,21 @@ export default function AssignSchedules() {
                   {departmentId ? t("assign.noPeopleFiltered") : t("assign.noPeople")}
                 </ITText>
               ) : (
-                available.map((e) => {
-                  const picked = toAssign.has(e.id);
+                groups
+                  .filter((group) => group.people.length > 0)
+                  .map((group) => (
+                    <ITFlex key={group.id} direction="column" gap={0}>
+                      <ITText className="px-2 pb-1 pt-3 !text-[13px] font-bold text-slate-600">
+                        {group.title} ({group.people.length})
+                      </ITText>
+                      {group.people.map((e) => {
+                  const picked = toAssign.has(e.userId);
                   return (
                     <ITFlex
-                      key={e.id}
+                      key={e.userId}
                       align="center"
                       gap={2}
-                      onClick={() => toggle(toAssign, setToAssign, e.id)}
+                      onClick={() => toggle(toAssign, setToAssign, e.userId)}
                       className={`cursor-pointer rounded-xl px-2 py-1.5 transition-colors ${
                         picked
                           ? "bg-[color-mix(in_srgb,var(--color-success)_10%,transparent)]"
@@ -301,21 +329,28 @@ export default function AssignSchedules() {
                       }`}
                     >
                       <ITText as="span" onClick={(ev) => ev.stopPropagation()}>
-                        <ITCheckbox name={`assign-${e.id}`} checked={picked} onChange={() => toggle(toAssign, setToAssign, e.id)} />
+                        <ITCheckbox name={`assign-${e.userId}`} checked={picked} onChange={() => toggle(toAssign, setToAssign, e.userId)} />
                       </ITText>
                       <ProfileAvatar name={e.name} size="sm" />
                       <ITFlex direction="column" gap={0} className="min-w-0 flex-1">
                         <ITText className="truncate !text-[12.5px] font-semibold">{e.name}</ITText>
                         <ITText muted className="truncate !text-[11px]">
-                          {personMeta(e.employeeNumber, e.jobTitle, e.department?.name)}
+                          {personMeta(e.employeeNumber, e.jobTitle, e.departmentName)}
                         </ITText>
+                        {e.scheduleName && (
+                          <ITText className="truncate !text-[13px] font-semibold text-slate-600">
+                            {t("assign.currentSchedule", { name: e.scheduleName })}
+                          </ITText>
+                        )}
                       </ITFlex>
                       <ITText as="span" aria-hidden className="shrink-0" style={{ color: "var(--color-success)" }}>
                         <FaArrowRight size={12} />
                       </ITText>
                     </ITFlex>
                   );
-                })
+                })}
+                    </ITFlex>
+                  ))
               )}
             </ITFlex>
 

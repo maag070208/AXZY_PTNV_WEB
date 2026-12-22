@@ -7,10 +7,10 @@
     "states": {
       "notConfigured": "Sin configurar",
       "withoutClocks": "Sin relojes",
-      "paused": "En pausa",
+      "paused": "Contraseña rechazada",
       "running": "Sincronizando",
       "error": "Sin conexión",
-      "ok": "Al día",
+      "ok": "En línea",
       "pending": "Sin sincronizar"
     },
     "messages": {
@@ -20,7 +20,7 @@
       "running": "Sincronizando: {{readCount}} de {{total}} eventos revisados · {{newCount}} checadas nuevas · faltan {{remaining}}",
       "runningNoTotal": "Sincronizando: {{newCount}} checadas nuevas",
       "error": "Hubo un error en la última sincronización de un reloj; revisa cuál abajo.",
-      "pending": "La primera sincronización aún no termina."
+      "pending": "Un reloj lleva tiempo sin copiar sus checadas; revisa cuál abajo."
     },
     "device": "Reloj",
     "punches": "Checadas guardadas",
@@ -42,7 +42,7 @@
       "running": "{{readCount}} de {{total}} eventos revisados · {{newCount}} checadas nuevas",
       "runningNoTotal": "{{newCount}} checadas nuevas",
       "paused": "Rechazó la contraseña: sincronización en pausa.",
-      "pending": "Su primera sincronización aún no termina."
+      "pending": "Lleva tiempo sin copiar sus checadas."
     },
     "manage": "Administrar relojes",
     "onlyAccess": "No cuenta para entradas/salidas"
@@ -659,9 +659,9 @@
     "todayByHour": "Checadas de hoy por hora",
     "connection": {
       "ONLINE": "En línea",
-      "NO_RESPONSE": "Sin respuesta",
-      "PAUSED_CREDENTIALS": "Credenciales rechazadas",
-      "NOT_READ": "Sin lectura",
+      "NO_RESPONSE": "Sin conexión",
+      "PAUSED_CREDENTIALS": "Contraseña rechazada",
+      "NOT_READ": "Sin sincronizar",
       "STALE": "Sin sincronizar"
     },
     "alerts": {

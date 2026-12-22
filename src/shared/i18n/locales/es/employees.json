@@ -31,7 +31,15 @@
     "completenessHint": "Aquí solo aparece lo que no está en el encabezado. Completa lo que falta desde Editar información.",
     "noData": "Sin dato",
     "noSchedule": "Sin horario asignado",
-    "weekdaysShort": ["L", "M", "M", "J", "V", "S", "D"],
+    "weekdaysShort": [
+      "L",
+      "M",
+      "M",
+      "J",
+      "V",
+      "S",
+      "D"
+    ],
     "restDay": "Descanso",
     "uploadAction": "Subir archivo",
     "addAnother": "Agregar otro",
@@ -377,7 +385,8 @@
   "summary": {
     "all": "Todo el personal",
     "active": "Activos",
-    "inactive": "Inactivos"
+    "inactive": "Inactivos",
+    "external": "Externos"
   },
   "empty": {
     "title": "Aún no hay personal",

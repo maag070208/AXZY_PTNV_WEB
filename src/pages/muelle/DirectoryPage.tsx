@@ -54,6 +54,8 @@ export default function DirectoryPage() {
     () => (rows ?? []).filter((row) => (!area || row.departmentId === area) && matches(row, query)),
     [rows, area, query]
   );
+  /** Externos y cuentas de sistema: se pueden localizar, pero no son plantilla. */
+  const others = visible.filter((row) => !row.isStaff).length;
   const mine = rows?.find((row) => row.id === me?.person.id) ?? null;
 
   const birthday = (value: string) => {
@@ -96,7 +98,12 @@ export default function DirectoryPage() {
               <option key={id} value={id}>{name}</option>
             ))}
           </select>
-          {rows && <span className="text-[14px] text-slate-500">{t("v3.directory.count", { count: visible.length })}</span>}
+          {rows && <span className="text-[14px] text-slate-500">{[
+                t("v3.directory.count", { count: visible.length - others }),
+                others > 0 ? t("v3.directory.others", { count: others }) : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}</span>}
           {mine && (
             <ITButton
               className="sm:ml-auto"

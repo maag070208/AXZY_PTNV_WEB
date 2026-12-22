@@ -6,7 +6,7 @@ import {
   type Department,
 } from "@entities/department";
 
-export type EmployeeStatusFilter = "all" | "active" | "inactive";
+export type EmployeeStatusFilter = "all" | "active" | "inactive" | "external";
 
 export const useEmployeesList = () => {
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -26,7 +26,9 @@ export const useEmployeesList = () => {
   // El mosaico elegido se manda como filtro externo de la tabla (columna `active`).
   const externalFilters = useMemo(() => {
     const filters: Record<string, string> = {};
-    if (statusFilter !== "all") filters.active = statusFilter === "active" ? "true" : "false";
+    if (statusFilter !== "all") filters.active = statusFilter === "inactive" ? "false" : "true";
+    // Los externos se cuentan aparte: «Activos» es la plantilla, igual que en Directorio y Asistencias.
+    if (statusFilter === "active" || statusFilter === "external") filters.external = statusFilter === "external" ? "true" : "false";
     return filters;
   }, [statusFilter]);
 

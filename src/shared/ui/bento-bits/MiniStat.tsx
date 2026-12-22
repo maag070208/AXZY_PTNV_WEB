@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
-import { useITBentoCountUp, ITText } from "@axzydev/axzy_ui_system";
+import { ITText } from "@axzydev/axzy_ui_system";
 
-/** Número que sube de 0 al valor al montar (mismo comportamiento del inicio). */
+/** Número con separador de miles. Sin animación: una cifra que sube desde cero se lee mal mientras sube. */
 export function Num({ value, decimals = 0 }: { value: number; decimals?: number }) {
-  const shown = useITBentoCountUp(value, 1200, decimals);
-  return <>{decimals > 0 ? shown.toFixed(decimals) : Math.round(shown).toLocaleString("es-MX")}</>;
+  return <>{decimals > 0 ? value.toFixed(decimals) : Math.round(value).toLocaleString("es-MX")}</>;
 }
 
 interface Props {

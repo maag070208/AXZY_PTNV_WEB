@@ -1,3 +1,4 @@
+import type { ClockConnection } from "@entities/time-clock";
 export type DashboardActivityScope = "devices" | "tickets" | "custodyLetters" | "materialOutputs" | "inventory";
 
 export interface DashboardActivity {
@@ -62,7 +63,7 @@ export interface RecordGapsRow {
 }
 
 export interface HrRecordsWidget {
-  summary: { employees: number; complete: number; missingRequired: number; missingDocuments: number; missingFields: number };
+  summary: { employees: number; complete: number; missingRequired: number; missingOther: number; missingDocuments: number; missingFields: number };
   rows: RecordGapsRow[];
 }
 
@@ -111,6 +112,8 @@ export interface OvertimeWeekWidget {
   approvedExtraMin: number;
   pendingExtraMin: number;
   rejectedExtraMin: number;
+  /** Solicitudes por aprobar (un día de una persona), igual que en Tiempo extra. */
+  pendingDays: number;
   /** Total de personas con horas extra por aprobar (no solo las de `topPending`). */
   pendingPeople: number;
   topPending: Array<{ userId: string; name: string; departmentName: string | null; pendingExtraMin: number }>;
@@ -170,7 +173,7 @@ export interface AccessTodayWidget {
 
 export interface SystemHealthWidget {
   inventoryAudit: { title: string; detail: string | null; at: string } | null;
-  clocks: Array<{ serialNumber: string; name: string | null; syncedAt: string | null; countsAttendance: boolean }>;
+  clocks: Array<{ serialNumber: string; name: string | null; syncedAt: string | null; countsAttendance: boolean; connection: ClockConnection }>;
   failedEmailsLast7Days: number;
   pendingEmails: number;
 }

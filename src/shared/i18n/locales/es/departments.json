@@ -43,7 +43,8 @@
     "addCardHint": "Basta el nombre; lo demás se edita después",
     "createSubtitle": "El nombre se guarda en mayúsculas",
     "editSubtitle": "Cambia el nombre del departamento",
-    "nameLabel": "Nombre"
+    "nameLabel": "Nombre",
+    "summaryTotalWithout": "{{total}} personas · {{without}} sin departamento"
   },
   "detail": {
     "title": "Detalle del departamento",

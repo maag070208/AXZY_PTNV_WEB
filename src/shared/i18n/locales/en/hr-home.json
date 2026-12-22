@@ -17,9 +17,12 @@
     "lates": "Late today",
     "latesAction": "Review late",
     "overtime": "Overtime awaiting approval",
-    "overtimeAction": "{{people}} people · Review",
-    "records": "Incomplete records",
-    "recordsAction": "Notify pending"
+    "overtimeAction": "Review",
+    "records": "Records to complete",
+    "recordsAction": "Notify pending",
+    "overtimePeople_one": "requests from {{count}} person",
+    "overtimePeople_other": "requests from {{count}} people",
+    "recordsDetail": "{{required}} missing a required document and {{other}} missing something else"
   },
   "quick": {
     "title": "Quick actions",
@@ -124,5 +127,19 @@
     "message": "Payroll for week {{week}} will be closed. You can reopen it later if something needs fixing.",
     "confirm": "Close week",
     "cancel": "Cancel"
+  },
+  "refresh": {
+    "now": "Refresh now",
+    "justNow": "Data from a moment ago",
+    "minutesAgo_one": "Data from {{count}} minute ago",
+    "minutesAgo_other": "Data from {{count}} minutes ago"
+  },
+  "clocks": {
+    "title": "Time clocks",
+    "open": "View punches",
+    "error": "Could not read the clocks status.",
+    "empty": "No clocks registered yet.",
+    "lastCopy": "Last copy {{ago}}",
+    "neverCopied": "No punches copied yet"
   }
 }

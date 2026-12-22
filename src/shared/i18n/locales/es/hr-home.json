@@ -17,9 +17,12 @@
     "lates": "Retardos hoy",
     "latesAction": "Ver retardos",
     "overtime": "Tiempo extra por aprobar",
-    "overtimeAction": "{{people}} personas · Revisar",
-    "records": "Expedientes incompletos",
-    "recordsAction": "Avisar a pendientes"
+    "overtimeAction": "Revisar",
+    "records": "Expedientes por completar",
+    "recordsAction": "Avisar a pendientes",
+    "overtimePeople_one": "solicitudes de {{count}} persona",
+    "overtimePeople_other": "solicitudes de {{count}} personas",
+    "recordsDetail": "{{required}} sin documento obligatorio y {{other}} con otros faltantes"
   },
   "quick": {
     "title": "Acciones rápidas",
@@ -124,5 +127,19 @@
     "message": "Se va a cerrar la pre-nómina de la semana {{week}}. Después podrás reabrirla si hace falta corregir algo.",
     "confirm": "Cerrar semana",
     "cancel": "Cancelar"
+  },
+  "refresh": {
+    "now": "Actualizar ahora",
+    "justNow": "Datos de hace un momento",
+    "minutesAgo_one": "Datos de hace {{count}} minuto",
+    "minutesAgo_other": "Datos de hace {{count}} minutos"
+  },
+  "clocks": {
+    "title": "Relojes checadores",
+    "open": "Ver checadas",
+    "error": "No se pudo leer el estado de los relojes.",
+    "empty": "Todavía no hay relojes dados de alta.",
+    "lastCopy": "Última copia {{ago}}",
+    "neverCopied": "Todavía no copia checadas"
   }
 }

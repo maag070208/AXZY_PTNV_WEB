@@ -36,9 +36,9 @@ const CONNECTION_TONE: Record<SummaryClock["connection"], string> = {
   ONLINE: "bg-emerald-50 text-emerald-700 border-emerald-200",
   NO_RESPONSE: "bg-red-50 text-red-700 border-red-200",
   PAUSED_CREDENTIALS: "bg-red-50 text-red-700 border-red-200",
-  NOT_READ: "bg-slate-100 text-slate-600 border-slate-200",
-  // Contesta, pero lleva un día sin sincronizar: sus checadas no llegan.
-  STALE: "bg-red-50 text-red-700 border-red-200",
+  NOT_READ: "bg-amber-50 text-amber-800 border-amber-200",
+  // Lleva más de dos horas sin copiarse: sus checadas no llegan.
+  STALE: "bg-amber-50 text-amber-800 border-amber-200",
 };
 
 const SEVERITY_TONE: Record<ClockAlert["severity"], string> = {

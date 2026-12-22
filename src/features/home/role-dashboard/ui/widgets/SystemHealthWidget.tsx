@@ -9,9 +9,6 @@ import { useWidgetData } from "../../model/useWidgetData";
 import { alarmTone } from "../../model/alarmTone";
 import WidgetCard, { EmptyText, ListRow, Metric, MetricGrid, RowList, SectionLabel } from "../WidgetCard";
 
-/** Una sincronización de reloj con más de este tiempo se marca como atrasada. */
-const STALE_SYNC_MS = 2 * 60 * 60 * 1000;
-
 /** Salud del sistema (admin): auditor de inventario, sincronización de relojes y cola de correos. */
 export default function SystemHealthWidget() {
   const { t: tt } = useTranslation("dashboard");
@@ -42,15 +39,16 @@ export default function SystemHealthWidget() {
           <SectionLabel>{t("system.clocks")}</SectionLabel>
           <RowList>
             {data.clocks.map((c) => {
-              const stale = !c.syncedAt || Date.now() - Date.parse(c.syncedAt) > STALE_SYNC_MS;
+              const stale = c.connection !== "ONLINE";
+              const lastSync = c.syncedAt ? t("system.lastSync", { when: formatDateTime(c.syncedAt) }) : t("system.neverSynced");
               return (
                 <ListRow
                   key={c.serialNumber}
                   title={c.name ?? c.serialNumber}
-                  subtitle={c.countsAttendance ? undefined : t("system.noAttendance")}
+                  subtitle={[lastSync, c.countsAttendance ? null : t("system.noAttendance")].filter(Boolean).join(" · ")}
                   right={
                     <ITBadget color={stale ? "warning" : "success"} size="sm">
-                      {c.syncedAt ? t("system.lastSync", { when: formatDateTime(c.syncedAt) }) : t("system.neverSynced")}
+                      {t(`system.connection.${c.connection}`)}
                     </ITBadget>
                   }
                 />

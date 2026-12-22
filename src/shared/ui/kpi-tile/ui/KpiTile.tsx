@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ITCard, ITText } from "@axzydev/axzy_ui_system";
-import { parseAnimatedNumber, useCountUp } from "@shared/lib/useCountUp";
+import { useTranslation } from "react-i18next";
 import { KPI_TONES, type KpiTone } from "../model/tones";
 
 export interface KpiTileProps {
@@ -20,6 +20,8 @@ export interface KpiTileProps {
   backdrop?: ReactNode;
   /** `sm` = compacto, para contadores pequeños dentro de otra tarjeta. */
   size?: "md" | "sm";
+  /** Todavía no llega el dato: se lee «Cargando» en vez de una cifra a medias. */
+  loading?: boolean;
   onClick?: () => void;
 }
 
@@ -41,18 +43,14 @@ export default function KpiTile({
   backdrop,
   size = "md",
   onClick,
+  loading = false,
 }: KpiTileProps) {
+  const { t } = useTranslation("common");
   const { kit, accent } = KPI_TONES[tone];
   const sm = size === "sm";
-  const valueClass = `font-extrabold leading-none tabular-nums ${backdrop ? "text-slate-900" : "text-slate-800"} ${sm ? "!text-[22px]" : "!text-[28px]"}`;
+  const valueClass = `font-extrabold leading-none tabular-nums ${backdrop ? "text-slate-900" : "text-slate-800"} ${loading ? "!text-[16px]" : sm ? "!text-[22px]" : "!text-[28px]"}`;
 
-  // El número sube de 0 al valor real al montar; si el valor no es numérico
-  // (texto, "—", un rango) se pinta tal cual.
-  const numbers = parseAnimatedNumber(value);
-  const animated = useCountUp(numbers?.value ?? 0);
-  const shown = numbers
-    ? `${numbers.prefix}${animated.toFixed(numbers.decimals)}${numbers.suffix}`
-    : value;
+  const shown = loading ? t("actions.loading") : value;
   // Sobre la ola de fondo el `hint` necesita más contraste que sobre la tarjeta lisa.
   const hintClass = backdrop ? "text-slate-700" : "text-slate-500";
   return (

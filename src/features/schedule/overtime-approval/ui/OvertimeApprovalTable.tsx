@@ -279,7 +279,7 @@ export default function OvertimeApprovalTable({ fx }: { fx: UseOvertimeApproval 
           {
             id: "PENDING",
             label: t("tiles.pending"),
-            value: workedTime(summary?.pendingMinutes ?? 0),
+            value: summary ? workedTime(summary.pendingMinutes) : t("tiles.loading"),
             caption: `${t("tiles.requests", { count: pendingDays })} · ${t("tiles.people", { count: summary?.peopleWithPending ?? 0 })}`,
             tone: "sun",
             color: "var(--color-warning)",
@@ -287,7 +287,7 @@ export default function OvertimeApprovalTable({ fx }: { fx: UseOvertimeApproval 
           {
             id: "APPROVED",
             label: t("tiles.approved"),
-            value: workedTime(summary?.approvedMinutes ?? 0),
+            value: summary ? workedTime(summary.approvedMinutes) : t("tiles.loading"),
             caption: t("tiles.requests", { count: approvedDays }),
             tone: "mint",
             color: "var(--color-success)",
@@ -297,7 +297,7 @@ export default function OvertimeApprovalTable({ fx }: { fx: UseOvertimeApproval 
                 {
                   id: "REJECTED",
                   label: t("tiles.rejected"),
-                  value: workedTime(summary?.rejectedMinutes ?? 0),
+                  value: summary ? workedTime(summary.rejectedMinutes) : t("tiles.loading"),
                   caption: t("tiles.requests", { count: rejectedDays }),
                   tone: "rose" as const,
                   color: "var(--color-danger)",

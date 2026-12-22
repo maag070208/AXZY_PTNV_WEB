@@ -1,3 +1,5 @@
+import type { ClockConnection } from "./summary";
+
 /** Cómo se identificó el empleado en el reloj (derivado del `minor` ISAPI). */
 export type PunchMethod = "FACE" | "FINGERPRINT" | "CARD" | "OTHER";
 
@@ -87,6 +89,8 @@ export interface TimeClockDevice {
   model: string | null;
   lastSerialNo: number;
   syncedAt: string | null;
+  /** Estado del reloj calculado por la API: el mismo en Checadas, Dashboard del reloj y Sistema. */
+  connection: ClockConnection;
   punches: number;
   lastPunch: string | null;
   /** Corrida en curso de este reloj (p. ej. la carga inicial de su historial). */
@@ -224,4 +228,3 @@ export interface TimeClockSyncHistory {
     lastError: string | null;
   };
 }
-

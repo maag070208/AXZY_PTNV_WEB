@@ -8,8 +8,7 @@ import {
   ITBentoSegments,
   ITBentoTile,
   ITBentoWaves,
-  ITBentoWeekBars,
-  useITBentoCountUp, ITText, ITFlex } from "@axzydev/axzy_ui_system";
+  ITBentoWeekBars, ITText, ITFlex } from "@axzydev/axzy_ui_system";
 import {
   LuBox,
   LuChartPie,
@@ -35,9 +34,9 @@ const SCOPE_ICON: Record<DashboardActivity["scope"], React.ReactNode> = {
   inventory: <LuFileText size={13} />,
 };
 
-/** Número grande de una tarjeta: sube de 0 al valor al montar. */
+/** Número grande de una tarjeta, con separador de miles. */
 function Big({ value, decimals = 0, suffix }: { value: number; decimals?: number; suffix?: string }) {
-  const shown = useITBentoCountUp(value, 1400, decimals);
+  const shown = value;
   return (
     <>
       {decimals > 0 ? shown.toFixed(decimals) : Math.round(shown).toLocaleString("es-MX")}

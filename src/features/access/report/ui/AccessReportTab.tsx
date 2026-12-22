@@ -331,6 +331,8 @@ export default function AccessReportTab({ fx }: { fx: UseAccessReport }) {
     workedMinutes % 60
   ).padStart(2, "0")}`;
 
+  const loadingText = <span className="text-[16px]">{t("loadingValue")}</span>;
+
   const incidentParts: string[] = [];
   const lateDays = summary?.lateDays ?? 0;
   const absences = summary?.absences ?? 0;
@@ -356,35 +358,35 @@ export default function AccessReportTab({ fx }: { fx: UseAccessReport }) {
           {
             id: "onSite",
             label: t("tiles.onSite"),
-            value: <Num value={summary?.onSite ?? 0} />,
+            value: summary ? <Num value={summary.onSite} /> : loadingText,
             caption: t("tiles.onSiteHint"),
             tone: "sea",
           },
           {
             id: "withRecords",
             label: t("tiles.withRecords"),
-            value: <Num value={withRecords} />,
+            value: summary ? <Num value={withRecords} /> : loadingText,
             caption: t("tiles.ofTotal", { total: people }),
             tone: "lavender",
           },
           {
             id: "withoutRecords",
             label: t("tiles.withoutRecords"),
-            value: <Num value={withoutRecords} />,
+            value: summary ? <Num value={withoutRecords} /> : loadingText,
             caption: withoutRecords > 0 ? t("tiles.viewWho") : t("tiles.allRecorded"),
             tone: "plain",
           },
           {
             id: "hours",
             label: t("tiles.hours"),
-            value: hoursValue,
+            value: summary ? hoursValue : loadingText,
             caption: t("tiles.hoursHint"),
             tone: "mint",
           },
           {
             id: "incidents",
             label: t("tiles.incidents"),
-            value: <Num value={incidentsTotal} />,
+            value: summary ? <Num value={incidentsTotal} /> : loadingText,
             caption: incidentsTotal > 0 ? incidentParts.join(" · ") : t("tiles.allClear"),
             tone: incidentsTotal > 0 ? "sun" : "plain",
           },
@@ -400,6 +402,9 @@ export default function AccessReportTab({ fx }: { fx: UseAccessReport }) {
       {/* Una sola tarjeta: filtros del periodo arriba y la tabla debajo. */}
       <PanelCard
         title={t("table.title", { count: fx.total })}
+        description={
+          summary && summary.others > 0 ? t("table.staffAndOthers", { staff: people, others: summary.others }) : undefined
+        }
         actions={
           <FilterPills
             items={VIEWS.map((value) => ({ id: value, label: tt(`views.${value}`) }))}

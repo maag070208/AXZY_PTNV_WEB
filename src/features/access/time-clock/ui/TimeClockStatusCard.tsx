@@ -33,6 +33,7 @@ const PRIORITY: TimeClockState[] = ["running", "paused", "error", "pending", "ok
 const statusOf = (s: TimeClockStatus): OverallState => {
   if (!s.configured) return "notConfigured";
   if (s.devices.length === 0) return "withoutClocks";
+  if (s.devices.some((d) => d.inProgress)) return "running";
   const statuses = new Set(s.devices.map(clockStatus));
   return PRIORITY.find((e) => statuses.has(e)) ?? "ok";
 };

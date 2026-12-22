@@ -6,7 +6,6 @@ import {
   ITBentoTile,
   ITFlex,
   ITText,
-  useITBentoCountUp,
 } from "@axzydev/axzy_ui_system";
 import { LuArrowLeftRight, LuClipboardCheck, LuHandCoins, LuLayers, LuListTodo, LuMapPin, LuShirt, LuTrendingDown } from "react-icons/lu";
 import { useTranslation } from "react-i18next";
@@ -32,9 +31,9 @@ interface Props {
   onNavigate: (path: string) => void;
 }
 
-/** Número grande que sube de 0 al valor al montar. */
+/** Número grande con separador de miles. */
 function Big({ value }: { value: number }) {
-  const shown = useITBentoCountUp(value, 1200, 0);
+  const shown = Math.round(value);
   return <>{Math.round(shown).toLocaleString("es-MX")}</>;
 }
 

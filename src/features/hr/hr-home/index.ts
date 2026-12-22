@@ -6,3 +6,4 @@ export { default as HrWeeklyClose } from "./ui/HrWeeklyClose";
 export { default as HrReviewDialog } from "./ui/HrReviewDialog";
 export { default as HrReports } from "./ui/HrReports";
 export { useHrHome, type UseHrHome } from "./model/useHrHome";
+export { default as HrClocks } from "./ui/HrClocks";

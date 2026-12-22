@@ -14,6 +14,7 @@ import {
   type HrRecordsWidget,
   type OvertimeWeekWidget,
 } from "@entities/dashboard";
+import { timeClockApi, type TimeClockDevice } from "@entities/time-clock";
 import { useWeekStartDay } from "@entities/sys-config";
 import { useCan } from "@entities/user";
 import { dateLocale } from "@shared/i18n";
@@ -86,9 +87,14 @@ export const useHrHome = () => {
   const [reviewsError, setReviewsError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const [attendance, setAttendance] = useState<AttendanceTodayWidget | null>(null);
-  const [overtime, setOvertime] = useState<OvertimeWeekWidget | null>(null);
-  const [records, setRecords] = useState<HrRecordsWidget | null>(null);
+  const [attendance, setAttendance] = useState<AttendanceTodayWidget | null | undefined>(undefined);
+  const [overtime, setOvertime] = useState<OvertimeWeekWidget | null | undefined>(undefined);
+  const [clocks, setClocks] = useState<TimeClockDevice[] | null | undefined>(undefined);
+  /** Cambia al pedir «Actualizar ahora»: vuelve a leer todo. */
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [loadedAt, setLoadedAt] = useState(() => Date.now());
+  // `undefined` = todavía cargando · `null` = no se pudo leer.
+  const [records, setRecords] = useState<HrRecordsWidget | null | undefined>(undefined);
 
   const canPayroll = useCan("payroll.view");
   const canReview = useCan("payroll.review");
@@ -96,6 +102,7 @@ export const useHrHome = () => {
   const canAttendance = useCan("attendance.view");
   const canOvertime = useCan("overtime.view");
   const canRecords = useCan("hr.records");
+  const canClocks = useCan("time_clock.view");
 
   const rangeValue = useMemo<[Date, Date]>(() => {
     const offset = (weekDate.getDay() - weekStartDay + 7) % 7;
@@ -145,11 +152,18 @@ export const useHrHome = () => {
         .then((data) => active && setRecords(data))
         .catch(() => active && setRecords(null));
     }
+    if (canClocks) {
+      timeClockApi
+        .status()
+        .then((data) => active && setClocks(data.devices))
+        .catch(() => active && setClocks(null));
+    }
+    setLoadedAt(Date.now());
     return () => {
       active = false;
       request.abort();
     };
-  }, [canAttendance, canOvertime, canRecords]);
+  }, [canAttendance, canOvertime, canRecords, canClocks, refreshKey]);
 
   // ── Reporte de la semana y su estado de revisión/cierre ──────────────────
   useEffect(() => {
@@ -175,7 +189,16 @@ export const useHrHome = () => {
       active = false;
       request.abort();
     };
-  }, [canPayroll, weekStart, t]);
+  }, [canPayroll, weekStart, t, refreshKey]);
+
+  /** «Actualizar ahora». */
+  const refresh = useCallback(() => {
+    setAttendance(undefined);
+    setOvertime(undefined);
+    setRecords(undefined);
+    setClocks(undefined);
+    setRefreshKey((key) => key + 1);
+  }, []);
 
   const run = useCallback(
     (action: () => Promise<PayrollReviewState>) => {
@@ -248,12 +271,16 @@ export const useHrHome = () => {
     attendance,
     overtime,
     records,
+    clocks,
+    loadedAt,
+    refresh,
     canPayroll,
     canReview,
     canClose,
     canAttendance,
     canOvertime,
     canRecords,
+    canClocks,
     toggleReview,
     reviewAll,
     closeWeek,

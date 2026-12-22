@@ -629,7 +629,9 @@
       "saved": "Details updated",
       "empty": "Nobody matches your search.",
       "count_one": "{{count}} person",
-      "count_other": "{{count}} people"
+      "count_other": "{{count}} people",
+      "others_one": "{{count}} external or system account",
+      "others_other": "{{count}} external or system accounts"
     }
   }
 }

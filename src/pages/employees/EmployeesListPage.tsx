@@ -40,6 +40,9 @@ export default function EmployeesListPage() {
         { id: "all", label: tt("summary.all"), value: stats.total, tone: "sea" as const, color: "var(--color-primary-600)" },
         { id: "active", label: tt("summary.active"), value: stats.active, tone: "mint" as const, color: "var(--color-success)" },
         { id: "inactive", label: tt("summary.inactive"), value: stats.inactive, tone: "sun" as const, color: "var(--color-warning)" },
+        ...(stats.external > 0
+          ? [{ id: "external", label: tt("summary.external"), value: stats.external, tone: "lavender" as const, color: "var(--color-primary-400)" }]
+          : []),
       ]
     : [];
 

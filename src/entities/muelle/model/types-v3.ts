@@ -129,6 +129,8 @@ export interface MuelleBirthday {
 
 export interface MuelleDirectoryRow {
   id: string;
+  /** De la plantilla activa; `false` = externo o cuenta de sistema. */
+  isStaff: boolean;
   name: string;
   jobTitle: string | null;
   departmentId: string | null;

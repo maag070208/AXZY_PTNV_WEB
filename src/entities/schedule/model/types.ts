@@ -60,6 +60,18 @@ export interface AssignedPerson {
   employeeNumber: string | null;
 }
 
+/** Persona de la plantilla activa con su horario vigente hoy (`null` = sin horario). */
+export interface CurrentScheduleRow {
+  userId: string;
+  name: string;
+  employeeNumber: string | null;
+  jobTitle: string | null;
+  departmentId: string | null;
+  departmentName: string | null;
+  scheduleId: string | null;
+  scheduleName: string | null;
+}
+
 export interface OvertimeRow {
   userId: string;
   employeeName: string;

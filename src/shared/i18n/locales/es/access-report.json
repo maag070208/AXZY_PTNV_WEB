@@ -104,7 +104,8 @@
     "noRecords": "Sin registros"
   },
   "table": {
-    "title": "Empleados · {{count}}"
+    "title": "Empleados · {{count}}",
+    "staffAndOthers": "{{staff}} de la plantilla activa · {{others}} aparte (bajas, externos o números del reloj sin vincular)"
   },
   "status": {
     "inactive": "Baja"
@@ -158,5 +159,6 @@
     "details": "Ver secuencia",
     "away": "Tiempo fuera",
     "empty": "Sin checadas en el periodo"
-  }
+  },
+  "loadingValue": "Cargando"
 }

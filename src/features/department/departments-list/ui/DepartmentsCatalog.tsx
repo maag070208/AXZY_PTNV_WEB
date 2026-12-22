@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ITBentoGrid,
   ITBentoTile,
@@ -16,7 +16,7 @@ import {
   LuUsers,
 } from "react-icons/lu";
 import { useTranslation } from "react-i18next";
-import type { Department } from "@entities/department";
+import { departmentsApi, type Department } from "@entities/department";
 import { Num } from "@shared/ui/bento-bits";
 import { FilterPills, type FilterPillItem } from "@shared/ui/filter-pills";
 import { LangostinState } from "@shared/ui/langostin";
@@ -76,6 +76,11 @@ export default function DepartmentsCatalog({
   const [status, setStatus] = useState<StatusFilter>("all");
   const [areas, setAreas] = useState<AreasFilter>("any");
   const [query, setQuery] = useState("");
+  const [headcount, setHeadcount] = useState<{ total: number; withoutDepartment: number } | null>(null);
+
+  useEffect(() => {
+    departmentsApi.headcount().then(setHeadcount).catch(() => setHeadcount(null));
+  }, [departments]);
 
   const rows = useMemo(() => departments ?? [], [departments]);
 
@@ -98,7 +103,9 @@ export default function DepartmentsCatalog({
         value: <Num value={totals.total} />,
         tone: "sea",
         icon: <LuBuilding2 size={15} />,
-        caption: t("list.summaryTotalCaption", { count: totals.people }),
+        caption: headcount?.withoutDepartment
+          ? t("list.summaryTotalWithout", { total: headcount.total, without: headcount.withoutDepartment })
+          : t("list.summaryTotalCaption", { count: headcount?.total ?? totals.people }),
       },
       {
         id: "active",
@@ -124,7 +131,7 @@ export default function DepartmentsCatalog({
         caption: t("list.summaryStaffedCaption"),
       },
     ],
-    [t, totals]
+    [t, totals, headcount]
   );
 
   const areaFilters: FilterPillItem<AreasFilter>[] = [

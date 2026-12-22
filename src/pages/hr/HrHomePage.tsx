@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ITAlert, ITButton, ITFlex, ITText } from "@axzydev/axzy_ui_system";
 import { AppPage } from "@shared/ui/app-page";
 import { LuCalendarDays, LuChevronLeft, LuChevronRight, LuUserRound } from "react-icons/lu";
@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useCan } from "@entities/user";
 import {
+  HrClocks,
   HrPendingToday,
   HrQuickActions,
   HrReports,
@@ -17,6 +18,22 @@ import {
 import { downloadHrReportPdf } from "@widgets/reports";
 import { useGoBack } from "@shared/lib/useGoBack";
 import { ConfirmDialog } from "@shared/ui/confirm-dialog";
+
+/** «Datos de hace 2 minutos», al día aunque la pantalla se quede abierta. */
+function DataAge({ loadedAt }: { loadedAt: number }) {
+  const { t } = useTranslation("hr-home");
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+  const minutes = Math.max(0, Math.floor((now - loadedAt) / 60_000));
+  return (
+    <ITText as="span" className="!text-[13px] text-slate-500">
+      {minutes === 0 ? t("refresh.justNow") : t("refresh.minutesAgo", { count: minutes })}
+    </ITText>
+  );
+}
 
 /**
  * Inicio de RH: lo pendiente de hoy, las acciones rápidas, el cierre de la
@@ -58,7 +75,7 @@ export default function HrHomePage() {
     actions.push({
       id: "approveOvertime",
       label: t("quick.approveOvertime"),
-      caption: t("quick.approveOvertimeCaption", { count: fx.overtime?.topPending.length ?? 0 }),
+      caption: t("quick.approveOvertimeCaption", { count: fx.overtime?.pendingDays ?? 0 }),
       onClick: () => navigate("/schedules/overtime/approval"),
     });
   }
@@ -101,6 +118,16 @@ export default function HrHomePage() {
     </ITFlex>
   );
 
+  const freshness = (
+    <ITFlex align="center" gap={2} wrap="wrap">
+      <DataAge loadedAt={fx.loadedAt} />
+      <ITButton variant="outlined" color="secondary" size="sm" onClick={fx.refresh}>
+        {t("refresh.now")}
+      </ITButton>
+      {weekPill}
+    </ITFlex>
+  );
+
   return (
     <AppPage
       className="m-0! p-0! px-8! min-w-full! pb-12!"
@@ -110,7 +137,7 @@ export default function HrHomePage() {
       icon={<LuUserRound size={20} />}
       backAction={() => goBack("/")}
       maxWidth="7xl"
-      actions={weekPill}
+      actions={freshness}
       breadcrumbs={[
         { label: t("common:breadcrumbs.home"), onClick: () => navigate("/") },
         { label: t("common:nav.hr"), onClick: () => navigate("/employees") },
@@ -146,6 +173,8 @@ export default function HrHomePage() {
             />
           )}
         </div>
+
+        {fx.canClocks && <HrClocks clocks={fx.clocks} onOpen={() => navigate("/hr/time-clock")} />}
 
         {fx.canPayroll && <HrReports fx={fx} downloadPdf={downloadHrReportPdf} />}
       </ITFlex>

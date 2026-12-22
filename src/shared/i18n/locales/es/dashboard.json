@@ -236,17 +236,22 @@
     "shortcutRoles": "Roles y permisos",
     "shortcutCatalog": "Catálogos",
     "shortcutAudit": "Auditoría de inventario",
-    "staleOne": "atrasado",
-    "okOne": "al día",
-    "syncedOf": "{{fresh}} de {{total}} relojes sincronizados",
-    "chipSynced": "Sincronizados",
-    "chipStale": "Atrasados",
+    "syncedOf": "{{fresh}} de {{total}} relojes en línea",
+    "chipSynced": "En línea",
+    "chipStale": "Con problema",
     "allGood": "Todo bien",
     "needsAttention": "Requiere atención",
     "auditOk": "Cuadrado",
     "auditMismatch": "Descuadre",
     "viewAudit": "Ver auditoría",
-    "viewClocks": "Ver relojes"
+    "viewClocks": "Ver relojes",
+    "connection": {
+      "ONLINE": "En línea",
+      "NO_RESPONSE": "Sin conexión",
+      "PAUSED_CREDENTIALS": "Contraseña rechazada",
+      "NOT_READ": "Sin sincronizar",
+      "STALE": "Sin sincronizar"
+    }
   },
   "operations": {
     "title": "Operación"

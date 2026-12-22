@@ -629,7 +629,9 @@
       "saved": "Datos actualizados",
       "empty": "Nadie coincide con tu búsqueda.",
       "count_one": "{{count}} persona",
-      "count_other": "{{count}} personas"
+      "count_other": "{{count}} personas",
+      "others_one": "{{count}} externo o cuenta de sistema",
+      "others_other": "{{count}} externos o cuentas de sistema"
     }
   }
 }

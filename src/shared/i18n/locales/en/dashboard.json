@@ -236,17 +236,22 @@
     "shortcutRoles": "Roles and permissions",
     "shortcutCatalog": "Catalogs",
     "shortcutAudit": "Inventory audit",
-    "staleOne": "stale",
-    "okOne": "up to date",
-    "syncedOf": "{{fresh}} of {{total}} clocks synced",
-    "chipSynced": "Synced",
-    "chipStale": "Stale",
+    "syncedOf": "{{fresh}} of {{total}} clocks online",
+    "chipSynced": "Online",
+    "chipStale": "With a problem",
     "allGood": "All good",
     "needsAttention": "Needs attention",
     "auditOk": "Balanced",
     "auditMismatch": "Mismatch",
     "viewAudit": "View audit",
-    "viewClocks": "View clocks"
+    "viewClocks": "View clocks",
+    "connection": {
+      "ONLINE": "Online",
+      "NO_RESPONSE": "Offline",
+      "PAUSED_CREDENTIALS": "Password rejected",
+      "NOT_READ": "Not synced",
+      "STALE": "Not synced"
+    }
   },
   "operations": {
     "title": "Operations"

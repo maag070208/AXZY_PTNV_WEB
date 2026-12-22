@@ -31,7 +31,15 @@
     "completenessHint": "Only what is not in the header appears here. Fill in what is missing from Edit information.",
     "noData": "No data",
     "noSchedule": "No schedule assigned",
-    "weekdaysShort": ["M", "T", "W", "T", "F", "S", "S"],
+    "weekdaysShort": [
+      "M",
+      "T",
+      "W",
+      "T",
+      "F",
+      "S",
+      "S"
+    ],
     "restDay": "Off",
     "uploadAction": "Upload file",
     "addAnother": "Add another",
@@ -377,7 +385,8 @@
   "summary": {
     "all": "All staff",
     "active": "Active",
-    "inactive": "Inactive"
+    "inactive": "Inactive",
+    "external": "External"
   },
   "empty": {
     "title": "No staff yet",

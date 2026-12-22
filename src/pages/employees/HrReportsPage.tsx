@@ -4,9 +4,7 @@ import {
   ITButton,
   ITFlex,
   ITInput,
-  ITText,
-  useITBentoCountUp
-} from "@axzydev/axzy_ui_system";
+  ITText} from "@axzydev/axzy_ui_system";
 import { AppPage } from "@shared/ui/app-page";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -34,9 +32,9 @@ import {
 } from "@features/hr/disciplinary-reports";
 import { useGoBack } from "@shared/lib/useGoBack";
 
-/** Número grande de un mosaico: sube de 0 al valor al montar (como el Inicio). */
+/** Número grande de un mosaico, con separador de miles. */
 function Big({ value }: { value: number }) {
-  const shown = useITBentoCountUp(value);
+  const shown = Math.round(value);
   return <>{Math.round(shown).toLocaleString("es-MX")}</>;
 }
 

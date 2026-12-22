@@ -8,8 +8,6 @@ import { formatDateTime } from "@shared/utils/dates";
 import FailedEmailsDialog from "./FailedEmailsDialog";
 import { CardShell, DotRow, StackedBar, StatChip, StatusPill } from "@shared/ui/dashboard-card";
 
-/** Una sincronización con más de este tiempo se marca atrasada (igual que el widget). */
-const STALE_SYNC_MS = 2 * 60 * 60 * 1000;
 
 const GREEN = "var(--color-success)";
 const AMBER = "var(--color-warning)";
@@ -36,8 +34,7 @@ export default function SystemDashboard({ health, onReload }: Props) {
 
   const clocks = health?.clocks ?? [];
   const total = clocks.length;
-  const isStale = (syncedAt: string | null) => !syncedAt || Date.now() - Date.parse(syncedAt) > STALE_SYNC_MS;
-  const stale = clocks.filter((c) => isStale(c.syncedAt)).length;
+  const stale = clocks.filter((c) => c.connection !== "ONLINE").length;
   const fresh = total - stale;
   const failed = health?.failedEmailsLast7Days ?? 0;
   const pending = health?.pendingEmails ?? 0;
@@ -138,7 +135,7 @@ export default function SystemDashboard({ health, onReload }: Props) {
           ) : (
             <div className="max-h-[300px] overflow-auto" style={{ borderTop: "1px solid #eef1f5" }}>
               {clocks.map((c) => {
-                const late = isStale(c.syncedAt);
+                const late = c.connection !== "ONLINE";
                 return (
                   <div key={c.serialNumber} className="flex items-center gap-3 py-2" style={{ borderBottom: "1px solid #f3f5f8" }}>
                     <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: late ? AMBER : GREEN }} />
@@ -146,7 +143,7 @@ export default function SystemDashboard({ health, onReload }: Props) {
                     <span className="shrink-0 text-[12.5px] tabular-nums text-slate-500">
                       {c.syncedAt ? t("system.lastSyncShort", { when: formatDateTime(c.syncedAt) }) : t("system.neverSynced")}
                     </span>
-                    <StatusPill tone={late ? "warning" : "success"}>{late ? t("system.staleOne") : t("system.okOne")}</StatusPill>
+                    <StatusPill tone={late ? "warning" : "success"}>{t(`system.connection.${c.connection}`)}</StatusPill>
                   </div>
                 );
               })}

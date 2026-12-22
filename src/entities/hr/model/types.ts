@@ -13,6 +13,8 @@ export interface PersonalStats {
   total: number;
   active: number;
   inactive: number;
+  /** Activos fuera de nómina: no suman a la plantilla. */
+  external: number;
   roles: Record<PersonalRole, number>;
 }
 

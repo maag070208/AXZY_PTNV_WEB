@@ -43,7 +43,8 @@
     "addCardHint": "Just the name; the rest can be edited later",
     "createSubtitle": "The name is stored in uppercase",
     "editSubtitle": "Change the department name",
-    "nameLabel": "Name"
+    "nameLabel": "Name",
+    "summaryTotalWithout": "{{total}} people · {{without}} without department"
   },
   "detail": {
     "title": "Department detail",

@@ -247,7 +247,10 @@ export type PeopleAttendanceView = "ALL" | "INCIDENTS" | "ON_SITE" | "WITHOUT_RE
 
 /** Totales de todas las personas del filtro (no dependen de la vista ni de la página). */
 export interface PeopleAttendanceSummary {
+  /** Plantilla activa del filtro (mismo número que Personal). */
   people: number;
+  /** Filas fuera de la plantilla: bajas, externos o números del reloj sin vincular. */
+  others: number;
   withRecords: number;
   withoutRecords: number;
   onSite: number;

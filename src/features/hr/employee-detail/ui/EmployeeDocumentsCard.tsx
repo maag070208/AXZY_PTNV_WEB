@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ITBentoGrid, ITBentoSegments, ITBentoTile, ITCard, ITDropfile, FileTypeEnum, useITBentoCountUp, ITText, ITFlex, ITStack } from "@axzydev/axzy_ui_system";
+import { ITBentoGrid, ITBentoSegments, ITBentoTile, ITCard, ITDropfile, FileTypeEnum, ITText, ITFlex, ITStack } from "@axzydev/axzy_ui_system";
 import { LuCircleCheck, LuFileImage, LuFileText, LuFiles, LuHourglass, LuX } from "react-icons/lu";
 import { useTranslation } from "react-i18next";
 import type { EmployeeDocument, DocumentType } from "@entities/hr";
@@ -39,9 +39,9 @@ export default function EmployeeDocumentsCard({
   const pendingCount = Math.max(requiredCount - uploadedCount, 0);
   const percent = requiredCount > 0 ? Math.round((uploadedCount / requiredCount) * 100) : 0;
 
-  const uploadedShown = useITBentoCountUp(uploadedCount);
-  const pendingShown = useITBentoCountUp(pendingCount);
-  const filesShown = useITBentoCountUp(documents.length);
+  const uploadedShown = Math.round(uploadedCount);
+  const pendingShown = Math.round(pendingCount);
+  const filesShown = Math.round(documents.length);
 
   return (
     <ITStack spacing={5}>

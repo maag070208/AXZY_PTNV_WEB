@@ -104,7 +104,8 @@
     "noRecords": "No records"
   },
   "table": {
-    "title": "Employees · {{count}}"
+    "title": "Employees · {{count}}",
+    "staffAndOthers": "{{staff}} active staff · {{others}} separate (inactive, external or unlinked clock numbers)"
   },
   "status": {
     "inactive": "Inactive"
@@ -158,5 +159,6 @@
     "details": "View sequence",
     "away": "Time away",
     "empty": "No punches in the period"
-  }
+  },
+  "loadingValue": "Loading"
 }

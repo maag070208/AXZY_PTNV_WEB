@@ -103,7 +103,10 @@
     "departmentCaption": "active filter",
     "noPeopleFiltered": "Nobody in that department is free — try “All departments”.",
     "sinceCaption": "Applies from {{date}}.",
-    "immediate": "Applies immediately."
+    "immediate": "Applies immediately.",
+    "withoutSchedule": "No schedule",
+    "withOther": "With another schedule",
+    "currentSchedule": "Current schedule: {{name}}"
   },
   "overtime": {
     "title": "Overtime",

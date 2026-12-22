@@ -8,9 +8,7 @@ import {
   ITButton,
   ITChip,
   ITFlex,
-  ITText,
-  useITBentoCountUp
-} from "@axzydev/axzy_ui_system";
+  ITText} from "@axzydev/axzy_ui_system";
 import { AppPage } from "@shared/ui/app-page";
 import { FaBoxOpen, FaEdit, FaPlusCircle } from "react-icons/fa";
 import {
@@ -66,9 +64,9 @@ const dayKey = (iso: string) => {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 };
 
-/** Número grande de un mosaico: sube de 0 al valor al montar. */
+/** Número grande de un mosaico, con separador de miles. */
 function Count({ value }: { value: number }) {
-  const shown = useITBentoCountUp(value, 1200, 0);
+  const shown = Math.round(value);
   return <>{Math.round(shown).toLocaleString("es-MX")}</>;
 }
 

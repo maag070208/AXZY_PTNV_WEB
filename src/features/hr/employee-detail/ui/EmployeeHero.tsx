@@ -8,7 +8,6 @@ import {
   ITCard,
   ITFlex,
   ITText,
-  useITBentoCountUp,
 } from "@axzydev/axzy_ui_system";
 import type { PersonalProfile } from "@entities/hr";
 import { roleLabel } from "@entities/user";
@@ -54,8 +53,8 @@ export default function EmployeeHero({ profile, onPhotoUpload, documents }: Prop
   const months = monthsSince(profile.hireDate);
   const years = months === null ? 0 : Math.floor(months / 12);
   const restMonths = months === null ? 0 : months % 12;
-  const tenureShown = useITBentoCountUp(years);
-  const docsShown = useITBentoCountUp(documents.done);
+  const tenureShown = Math.round(years);
+  const docsShown = Math.round(documents.done);
   const docsLeft = Math.max(0, documents.total - documents.done);
 
   // Solo se muestran los datos que existen: una fila de guiones no aporta nada.
