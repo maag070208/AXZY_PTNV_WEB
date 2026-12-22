@@ -10,7 +10,7 @@ import { MUELLE_PAGE_CLASS, errorMessage, formatDate } from "./shared";
 
 const FILTERS = ["new", "in_review", "resolved", "all"] as const;
 
-/** Responder: RH (lo público), Dirección y quien tenga el rol Buzón; los demás van al tablero. En anónimos se ve el mensaje, nunca quién lo envió. */
+/** Responder: RH (lo público y lo enviado solo a RH), Dirección y quien tenga el rol Buzón; los demás van al tablero. En anónimos se ve el mensaje, nunca quién lo envió. */
 export default function FeedbackInboxPage() {
   const { t, i18n } = useTranslation(["muelle", "common"]);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("new");
@@ -105,7 +105,7 @@ export default function FeedbackInboxPage() {
                   </div>
                   <div className="truncate text-slate-700">{item.message}</div>
                   <div className="text-[11px] text-slate-500">
-                    {item.anonymous ? t("v3.inbox.anonymous") : (item.senderName ?? "—")} · {item.departmentName ?? t("v3.inbox.general")} · {item.isPublic ? t("v3.inbox.public") : t("v3.inbox.private")} · {formatDate(item.createdAt, i18n.language)}
+                    {item.anonymous ? t("v3.inbox.anonymous") : (item.senderName ?? "—")} · {item.departmentName ?? t("v3.inbox.general")} · {t(item.hrOnly ? "v3.inbox.hrOnly" : item.isPublic ? "v3.inbox.public" : "v3.inbox.private")} · {formatDate(item.createdAt, i18n.language)}
                   </div>
                 </button>
               </li>
@@ -119,12 +119,16 @@ export default function FeedbackInboxPage() {
             <ITText className="mb-2 text-[13px] text-slate-700">{selected.message}</ITText>
             {selected.anonymous && <ITText className="mb-3 text-[12px] text-slate-500">{t("v3.inbox.anonymousNote")}</ITText>}
             {selected.reply && <ITText className="mb-3 text-[13px] text-slate-700"><strong>{t("v3.feedback.reply")}:</strong> {selected.reply}</ITText>}
-            <ITTextarea name="reply" label={t("v3.inbox.replyLabel")} value={reply} onChange={(value: string) => setReply(value)} />
-            <ITFlex gap={2} wrap="wrap" className="mt-3">
-              <ITButton variant="outlined" color="primary" label={t("v3.feedback.statuses.in_review")} disabled={busy} onClick={() => void review("in_review")} />
-              <ITButton variant="filled" color="primary" label={t("v3.feedback.statuses.resolved")} disabled={busy} onClick={() => void review("resolved")} />
-              <ITButton variant="outlined" color="primary" label={t("v3.inbox.saveReply")} disabled={busy || !reply.trim()} onClick={() => void review()} />
-            </ITFlex>
+            {selected.canReply && (
+              <>
+                <ITTextarea name="reply" label={t("v3.inbox.replyLabel")} value={reply} onChange={(value: string) => setReply(value)} />
+                <ITFlex gap={2} wrap="wrap" className="mt-3">
+                  <ITButton variant="outlined" color="primary" label={t("v3.feedback.statuses.in_review")} disabled={busy} onClick={() => void review("in_review")} />
+                  <ITButton variant="filled" color="primary" label={t("v3.feedback.statuses.resolved")} disabled={busy} onClick={() => void review("resolved")} />
+                  <ITButton variant="outlined" color="primary" label={t("v3.inbox.saveReply")} disabled={busy || !reply.trim()} onClick={() => void review()} />
+                </ITFlex>
+              </>
+            )}
           </PanelCard>
         )}
       </ITFlex>

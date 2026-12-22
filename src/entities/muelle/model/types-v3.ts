@@ -110,6 +110,9 @@ export interface MuelleFeedback {
   status: MuelleFeedbackStatus;
   /** false = enviado cuando el buzón era privado; solo lo ve quien revisa. */
   isPublic: boolean;
+  /** Solo lo lee Recursos Humanos (y quien lo mandó con su nombre). */
+  hrOnly: boolean;
+  canReply: boolean;
   reply: string | null;
   reviewedByName: string | null;
   createdAt: string;

@@ -38,8 +38,9 @@ export const muelleV3Api = {
   surveyResults: (id: string) => api.get<MuelleSurveyResults>(`/muelle/surveys/${id}/results`),
   closeSurvey: (id: string) => api.post<{ ok: boolean }>(`/muelle/surveys/${id}/close`, {}),
 
-  sendFeedback: (input: { kind: MuelleFeedbackKind; message: string; anonymous: boolean; departmentId?: string | null }) =>
-    api.post<MuelleFeedback>("/muelle/feedback", input),
+  /** `hrOnly` va por su propia ruta: solo lo lee Recursos Humanos. */
+  sendFeedback: (input: { kind: MuelleFeedbackKind; message: string; anonymous: boolean }, hrOnly: boolean) =>
+    api.post<MuelleFeedback>(hrOnly ? "/muelle/feedback/hr" : "/muelle/feedback", input),
   /** Tablero: los públicos para todo el personal; quien revisa recibe además los privados. */
   feedbackInbox: (status = "all") => api.get<MuelleFeedback[]>("/muelle/feedback", { params: { status } }),
   reviewFeedback: (id: string, input: { status?: string; reply?: string | null }) =>

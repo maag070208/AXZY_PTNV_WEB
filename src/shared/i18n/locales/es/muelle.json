@@ -531,7 +531,7 @@
     },
     "feedback": {
       "title": "Buzón de quejas y sugerencias",
-      "description": "Todo el personal ve los mensajes, su estado y la respuesta. Puedes ocultar tu nombre.",
+      "description": "Publica para todo el personal o escribe solo a Recursos Humanos. Puedes ocultar tu nombre.",
       "kinds": {
         "complaint": "Queja",
         "suggestion": "Sugerencia",
@@ -540,7 +540,7 @@
       "message": "Mensaje",
       "anonymous": "Ocultar mi nombre",
       "anonymousNote": "Nadie, ni Sistemas, sabrá quién lo envió. La respuesta se publica aquí.",
-      "send": "Enviar",
+      "send": "Publicar",
       "sent": "Recibido. Tu folio es {{folio}}.",
       "publicNote": "Este mensaje lo verá todo el personal. No escribas nombres de compañeros ni datos privados.",
       "statuses": {
@@ -550,11 +550,18 @@
         "all": "Todos"
       },
       "reply": "Respuesta",
-      "support": "A mí también me pasa · {{count}}"
+      "support": "A mí también me pasa · {{count}}",
+      "audience": "¿Quién lo puede leer?",
+      "audienceStaff": "Todo el personal",
+      "audienceHr": "Solo Recursos Humanos",
+      "hrNote": "Solo Recursos Humanos leerá este mensaje. No sale en el tablero. Úsalo para acoso o asuntos personales.",
+      "anonymousHrNote": "Nadie, ni RH, sabrá quién lo envió, y por eso no podrás ver la respuesta. Si quieres que te contesten, deja tu nombre.",
+      "sendHr": "Enviar solo a RH",
+      "sentHr": "Enviado solo a Recursos Humanos. Tu folio es {{folio}}."
     },
     "inbox": {
       "title": "Buzón: revisión",
-      "description": "Responden Recursos Humanos, Dirección y quien tiene el rol Buzón. Las respuestas a mensajes públicos las ve todo el personal.",
+      "description": "Lo enviado \"Solo RH\" lo lee y responde únicamente Recursos Humanos. En lo público también responden Dirección y el rol Buzón, y la respuesta la ve todo el personal.",
       "empty": "No hay mensajes con este estado.",
       "anonymous": "Anónimo",
       "general": "General",
@@ -562,7 +569,8 @@
       "public": "Público",
       "private": "Privado (anterior)",
       "replyLabel": "Respuesta",
-      "saveReply": "Guardar respuesta"
+      "saveReply": "Guardar respuesta",
+      "hrOnly": "Solo RH"
     },
     "home": {
       "upcoming": "Próximos eventos",

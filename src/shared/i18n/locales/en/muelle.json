@@ -531,7 +531,7 @@
     },
     "feedback": {
       "title": "Feedback box",
-      "description": "All staff can see the messages, their status and the reply. You can hide your name.",
+      "description": "Post for all staff or write to Human Resources only. You can hide your name.",
       "kinds": {
         "complaint": "Complaint",
         "suggestion": "Suggestion",
@@ -540,7 +540,7 @@
       "message": "Message",
       "anonymous": "Hide my name",
       "anonymousNote": "Nobody, not even IT, will know who sent it. The reply is posted here.",
-      "send": "Send",
+      "send": "Post",
       "sent": "Received. Your folio is {{folio}}.",
       "publicNote": "All staff will see this message. Do not include coworkers' names or private details.",
       "statuses": {
@@ -550,11 +550,18 @@
         "all": "All"
       },
       "reply": "Reply",
-      "support": "This happens to me too · {{count}}"
+      "support": "This happens to me too · {{count}}",
+      "audience": "Who can read it?",
+      "audienceStaff": "All staff",
+      "audienceHr": "Human Resources only",
+      "hrNote": "Only Human Resources will read this message. It is not shown on the board. Use it for harassment or personal matters.",
+      "anonymousHrNote": "Nobody, not even HR, will know who sent it, so you will not be able to see the reply. Leave your name if you want an answer.",
+      "sendHr": "Send to HR only",
+      "sentHr": "Sent to Human Resources only. Your folio is {{folio}}."
     },
     "inbox": {
       "title": "Feedback box: review",
-      "description": "Human Resources, Management and whoever holds the Feedback role can reply. Replies to public messages are visible to all staff.",
+      "description": "Messages marked \"HR only\" are read and answered only by Human Resources. Management and the Feedback role can also reply to public ones, and all staff see that reply.",
       "empty": "No messages with this status.",
       "anonymous": "Anonymous",
       "general": "General",
@@ -562,7 +569,8 @@
       "public": "Public",
       "private": "Private (earlier)",
       "replyLabel": "Reply",
-      "saveReply": "Save reply"
+      "saveReply": "Save reply",
+      "hrOnly": "HR only"
     },
     "home": {
       "upcoming": "Upcoming events",

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ITAlert, ITButton, ITFlex, ITInput, ITText } from "@axzydev/axzy_ui_system";
+import { ITAlert, ITButton, ITFlex, ITText, ITTextarea } from "@axzydev/axzy_ui_system";
 import { FaCommentDots } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { muelleV3Api, type MuelleFeedback, type MuelleFeedbackKind } from "@entities/muelle";
@@ -11,11 +11,12 @@ const KINDS: MuelleFeedbackKind[] = ["complaint", "suggestion", "compliment"];
 
 const FILTERS = ["all", "new", "in_review", "resolved"] as const;
 
-/** Buzón: todo el personal escribe y lee; en los anónimos nadie, ni Sistemas, sabe quién lo envió. */
+/** Buzón: todo el personal escribe y lee; lo enviado a RH solo lo lee RH; en los anónimos nadie, ni Sistemas, sabe quién lo envió. */
 export default function FeedbackPage() {
   const { t, i18n } = useTranslation(["muelle", "common"]);
   const [kind, setKind] = useState<MuelleFeedbackKind>("suggestion");
   const [message, setMessage] = useState("");
+  const [hrOnly, setHrOnly] = useState(false);
   const [anonymous, setAnonymous] = useState(false);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
   // null = aún no carga o falló: así nunca se dice «No hay mensajes» por un error.
@@ -52,10 +53,11 @@ export default function FeedbackPage() {
     setError(null);
     setSent(null);
     try {
-      const created = await muelleV3Api.sendFeedback({ kind, message: message.trim(), anonymous });
-      setSent(t("v3.feedback.sent", { folio: created.folio }));
+      const created = await muelleV3Api.sendFeedback({ kind, message: message.trim(), anonymous }, hrOnly);
+      setSent(t(hrOnly ? "v3.feedback.sentHr" : "v3.feedback.sent", { folio: created.folio }));
       setMessage("");
       setAnonymous(false);
+      setHrOnly(false);
       await load();
     } catch (err) {
       setError(errorMessage(err));
@@ -93,19 +95,33 @@ export default function FeedbackPage() {
               </button>
             ))}
           </ITFlex>
-          <ITAlert variant="warning" className="mb-3">
-            {t("v3.feedback.publicNote")}
+          <fieldset className="mb-3">
+            <legend className="mb-2 text-[14px] font-semibold text-slate-800">{t("v3.feedback.audience")}</legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {[false, true].map((value) => (
+                <label
+                  key={String(value)}
+                  className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 text-[14px] ${hrOnly === value ? "border-slate-800 bg-slate-50 font-semibold text-slate-900" : "border-slate-300 text-slate-700"}`}
+                >
+                  <input type="radio" name="feedbackAudience" checked={hrOnly === value} onChange={() => setHrOnly(value)} />
+                  {t(value ? "v3.feedback.audienceHr" : "v3.feedback.audienceStaff")}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <ITAlert variant={hrOnly ? "info" : "warning"} className="mb-3">
+            {t(hrOnly ? "v3.feedback.hrNote" : "v3.feedback.publicNote")}
           </ITAlert>
-          <ITInput name="feedbackMessage" label={t("v3.feedback.message")} value={message} onChange={(e) => setMessage(e.target.value)} />
+          <ITTextarea name="feedbackMessage" label={t("v3.feedback.message")} value={message} onChange={(value: string) => setMessage(value)} />
           <label className="mt-3 flex items-start gap-2 text-[13px] text-slate-700">
             <input type="checkbox" className="mt-1" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
             <span>
               {t("v3.feedback.anonymous")}
-              <span className="block text-[11px] text-slate-500">{t("v3.feedback.anonymousNote")}</span>
+              <span className="block text-[11px] text-slate-500">{t(hrOnly ? "v3.feedback.anonymousHrNote" : "v3.feedback.anonymousNote")}</span>
             </span>
           </label>
           <ITFlex justify="end" className="mt-3">
-            <ITButton variant="filled" color="primary" label={t("v3.feedback.send")} disabled={busy || !message.trim()} onClick={() => void send()} />
+            <ITButton variant="filled" color="primary" label={t(hrOnly ? "v3.feedback.sendHr" : "v3.feedback.send")} disabled={busy || !message.trim()} onClick={() => void send()} />
           </ITFlex>
         </PanelCard>
 
@@ -131,7 +147,7 @@ export default function FeedbackPage() {
                   <span className="font-semibold text-slate-800">
                     {t(`v3.feedback.kinds.${item.kind}`)} · {item.anonymous ? t("v3.inbox.anonymous") : (item.senderName ?? "—")} · {item.departmentName ?? t("v3.inbox.general")}
                   </span>
-                  <span className="text-slate-500">{!item.isPublic && `${t("v3.inbox.private")} · `}{t(`v3.feedback.statuses.${item.status}`)} · {formatDate(item.createdAt, i18n.language)}</span>
+                  <span className="text-slate-500">{!item.isPublic && `${t(item.hrOnly ? "v3.inbox.hrOnly" : "v3.inbox.private")} · `}{t(`v3.feedback.statuses.${item.status}`)} · {formatDate(item.createdAt, i18n.language)}</span>
                 </div>
                 <div className="mt-1 whitespace-pre-wrap break-words text-[16px] text-slate-700">{item.message}</div>
                 {item.reply && <div className="mt-2 rounded bg-slate-50 p-2 text-slate-700"><strong>{t("v3.feedback.reply")}{item.reviewedByName ? ` (${item.reviewedByName})` : ""}:</strong> {item.reply}</div>}
