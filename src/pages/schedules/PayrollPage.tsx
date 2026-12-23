@@ -1,3 +1,4 @@
+import { ITFlex } from "@axzydev/axzy_ui_system";
 import { AppPage } from "@shared/ui/app-page";
 import { FaMoneyCheckAlt } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
@@ -10,7 +11,7 @@ import { useGoBack } from "@shared/lib/useGoBack";
  * Nómina: el reporte semanal de asistencia (entradas, salidas, horas y tiempo
  * extra) por departamento, para el control de RH. La pantalla vive en Recursos
  * Humanos y se protege con `payroll.view`. Los filtros rápidos (semana,
- * departamento y búsqueda) van en el encabezado; las cifras y la tabla, debajo.
+ * departamento y búsqueda) van bajo el encabezado; las cifras y la tabla, después.
  */
 export default function PayrollPage() {
   const { t } = useTranslation(["weekly-attendance", "common"]);
@@ -26,7 +27,6 @@ export default function PayrollPage() {
       noPadding
       horizontalPadding={"px-0"}
       maxWidth="7xl"
-      actions={<WeeklyAttendanceFilters fx={fx} />}
       breadcrumbs={[
         { label: t("common:breadcrumbs.home"), onClick: () => navigate("/") },
         { label: t("common:nav.hr"), onClick: () => navigate("/employees") },
@@ -34,7 +34,11 @@ export default function PayrollPage() {
       ]}
       backAction={() => goBack("/employees")}
     >
-      <WeeklyAttendancePanel fx={fx} />
+      {/* Debajo del encabezado: al lado del título no caben y tapaban la ruta. */}
+      <ITFlex direction="column" gap={4}>
+        <WeeklyAttendanceFilters fx={fx} />
+        <WeeklyAttendancePanel fx={fx} />
+      </ITFlex>
     </AppPage>
   );
 }

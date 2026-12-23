@@ -445,10 +445,48 @@ aside.w-\[72px\] > div[class*="rounded-[26px]"] [role="button"] > div {
 /* Letra mínima de 14 px y botones de 44 px: en celular, en toda la app; en
    computadora, en RH, Muelle y tickets (`data-readable`, ver PrivateRoutes).
    Las demás pantallas conservan su densidad en computadora.
+   Incluye `text-sm` y `text-base`: el kit baja la letra raíz a 12.8 px, así que
+   en pantalla miden 11.2 y 12.8 px.
    Va en `base` con !important porque muchos textos usan `!text-[11px]`, y entre
    capas un !important de una capa anterior gana al de `utilities`. */
 @layer base {
+  /* Con letra de 14 px el detalle de cada cifra baja de renglón, no se corta. */
+  .it-bento-statstrip__row {
+    flex-wrap: wrap !important;
+    row-gap: 2px !important;
+  }
+
+  .it-bento-statstrip__caption {
+    white-space: normal !important;
+  }
+
   @media screen and (max-width: 767px) {
+    /* Encabezado de ITPage: los botones bajan de renglón en vez de tapar la ruta. */
+    .max-w-7xl.space-y-8 > .space-y-3 > .justify-between {
+      flex-wrap: wrap !important;
+    }
+
+    .max-w-7xl.space-y-8 > .space-y-3 > .justify-between > .flex-shrink-0 {
+      flex-wrap: wrap !important;
+      flex-shrink: 1 !important;
+      max-width: 100% !important;
+    }
+
+    .it-bento-statstrip__value {
+      font-size: 28px !important;
+    }
+
+    body,
+    [class*="text-sm"],
+    .text-base,
+    [class*="text-[0.875rem]"],
+    .it-bento-statstrip__label,
+    .it-bento-tile__label,
+    .it-bento-tile__label > button,
+    .it-bento-tile__caption,
+    .it-bento-pill,
+    [class*="text-[0.9rem]"],
+    .it-bento-statstrip__caption,
     .text-xs,
     [class*="text-[8px]"],
     [class*="text-[9px]"],
@@ -490,6 +528,17 @@ aside.w-\[72px\] > div[class*="rounded-[26px]"] [role="button"] > div {
   }
 
   @media screen and (min-width: 768px) {
+    body[data-readable],
+    body[data-readable] [class*="text-sm"],
+    body[data-readable] .text-base,
+    body[data-readable] [class*="text-[0.875rem]"],
+    body[data-readable] .it-bento-statstrip__label,
+    body[data-readable] .it-bento-tile__label,
+    body[data-readable] .it-bento-tile__label > button,
+    body[data-readable] .it-bento-tile__caption,
+    body[data-readable] .it-bento-pill,
+    body[data-readable] [class*="text-[0.9rem]"],
+    body[data-readable] .it-bento-statstrip__caption,
     body[data-readable] .text-xs,
     body[data-readable] [class*="text-[8px]"],
     body[data-readable] [class*="text-[9px]"],

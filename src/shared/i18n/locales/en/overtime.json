@@ -102,5 +102,6 @@
     "rejected": "{{count}} day(s) rejected",
     "error": "Could not save the decision"
   },
+  "readOnly": "This list shows approved hours. Administrators and managers review the ones still to approve.",
   "howTo": "Tick the hours that were actually worked and approve them; the rest is rejected."
 }

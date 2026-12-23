@@ -64,7 +64,7 @@ export default function PeriodPicker({
         value={period}
         onChange={(value) => onPeriodChange(value as ReportPeriod)}
       />
-      <ITFlex align="end" gap={2} className="min-w-[280px] flex-1">
+      <ITFlex align="end" gap={2} className="min-w-[min(330px,100%)] flex-[1.5]">
         <ITButton variant="outlined" color="gray" onClick={onPrevious} title={labels.previous}>
           <FaChevronLeft size={11} />
         </ITButton>

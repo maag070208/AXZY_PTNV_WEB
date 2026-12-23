@@ -102,5 +102,6 @@
     "rejected": "{{count}} día(s) rechazado(s)",
     "error": "No se pudo guardar la decisión"
   },
+  "readOnly": "Aquí ves las horas aprobadas. Las que faltan por aprobar las revisan los administradores y gerentes.",
   "howTo": "Marca las horas que sí se trabajaron y apruébalas; el resto se rechaza."
 }

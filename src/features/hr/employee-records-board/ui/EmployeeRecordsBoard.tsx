@@ -170,7 +170,7 @@ export default function EmployeeRecordsBoard({ fx, hideKpis = false }: Props) {
           <div className="max-h-[640px] overflow-auto" style={{ borderTop: hairline }}>
             {/* Divs con roles ARIA (no <table>): el tema inyecta reglas globales
                 a thead/tbody con !important y ensucian cualquier tabla plana. */}
-            <div role="table" aria-label={t("records.columns.employee")} className="min-w-[860px]">
+            <div role="table" aria-label={t("records.columns.employee")} className="min-w-[920px]">
               <div role="row" className={`${recordsGrid} sticky top-0 z-10 px-4 py-2.5`} style={{ background: "#f4f6f9", borderBottom: hairline }}>
                 <span role="columnheader">
                   <input

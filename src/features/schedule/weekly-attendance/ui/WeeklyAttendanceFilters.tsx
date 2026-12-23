@@ -5,8 +5,8 @@ import type { UseWeeklyAttendance } from "../model/useWeeklyAttendance";
 
 /**
  * Filtros rápidos de la pre-nómina (semana, departamento y búsqueda de la
- * persona), en la esquina superior derecha del encabezado para no tener que
- * bajar hasta la tarjeta del reporte.
+ * persona), justo bajo el encabezado para no tener que bajar hasta la tarjeta
+ * del reporte.
  */
 export default function WeeklyAttendanceFilters({ fx }: { fx: UseWeeklyAttendance }) {
   const { t } = useTranslation("weekly-attendance");
@@ -23,7 +23,7 @@ export default function WeeklyAttendanceFilters({ fx }: { fx: UseWeeklyAttendanc
   return (
     <ITCard contentClassName="!p-3" className="bento-rise">
       <ITFlex align="end" wrap="wrap" gap={2.5} className="justify-end">
-      <ITFlex align="end" gap={1} className="min-w-[280px] flex-[1.3]">
+      <ITFlex align="end" gap={1} className="min-w-[min(330px,100%)] flex-[1.6]">
         <ITButton
           variant="outlined"
           color="secondary"
@@ -56,7 +56,7 @@ export default function WeeklyAttendanceFilters({ fx }: { fx: UseWeeklyAttendanc
         </ITButton>
       </ITFlex>
 
-      <ITFlex className="min-w-[190px] flex-1">
+      <ITFlex className="min-w-[180px] flex-1">
         <ITSearchSelect
           name="weeklyAttendanceDepartment"
           label={t("filters.department")}
@@ -70,7 +70,7 @@ export default function WeeklyAttendanceFilters({ fx }: { fx: UseWeeklyAttendanc
         />
       </ITFlex>
 
-      <ITFlex className="min-w-[170px] flex-1">
+      <ITFlex className="min-w-[140px] flex-1">
         <ITInput
           name="weeklyAttendanceSearch"
           label={t("filters.search")}

@@ -215,7 +215,7 @@ export default function AccessReportTab({ fx }: { fx: UseAccessReport }) {
               name={r.employeeName}
               size="md"
             />
-            <ITFlex className="min-w-0">
+            <ITFlex direction="column" className="min-w-0">
               <ITText className="truncate text-[13px] font-bold text-slate-800">{r.employeeName}</ITText>
               <ITText className="truncate text-[11px] text-slate-500">{subtitle}</ITText>
             </ITFlex>
@@ -241,7 +241,7 @@ export default function AccessReportTab({ fx }: { fx: UseAccessReport }) {
             key: "focusEntry",
             label: focusIsToday ? t("focus.entryToday") : t("focus.entry"),
             type: "string" as const,
-            width: 100,
+            width: 85,
             sortable: false,
             render: (r: PeopleAttendanceRow) => renderPunch(r.days[focusIndex]?.entryAt, r.days[focusIndex]),
           },
@@ -249,7 +249,7 @@ export default function AccessReportTab({ fx }: { fx: UseAccessReport }) {
             key: "focusExit",
             label: focusIsToday ? t("focus.exitToday") : t("focus.exit"),
             type: "string" as const,
-            width: 100,
+            width: 85,
             sortable: false,
             render: (r: PeopleAttendanceRow) => renderPunch(r.days[focusIndex]?.exitAt, r.days[focusIndex]),
           },
@@ -261,7 +261,7 @@ export default function AccessReportTab({ fx }: { fx: UseAccessReport }) {
             key: "outings",
             label: multiDay ? tt("columns.outingsPeriod", { period: periodNoun }) : t("columns.outings"),
             type: "number" as const,
-            width: 110,
+            width: 95,
             sortable: false,
             render: (r: PeopleAttendanceRow) => (
               <ITText className="text-[12px] font-bold tabular-nums text-slate-700">{r.outingsCount ?? 0}</ITText>
@@ -271,7 +271,7 @@ export default function AccessReportTab({ fx }: { fx: UseAccessReport }) {
             key: "away",
             label: multiDay ? tt("columns.awayPeriod", { period: periodNoun }) : t("columns.away"),
             type: "string" as const,
-            width: 130,
+            width: 105,
             sortable: false,
             render: (r: PeopleAttendanceRow) => (
               <ITText className="text-[12px] tabular-nums text-slate-700">
@@ -426,7 +426,7 @@ export default function AccessReportTab({ fx }: { fx: UseAccessReport }) {
               onNext={fx.nextPeriod}
               labels={periodLabels}
             />
-            <ITFlex className="min-w-[200px] flex-1">
+            <ITFlex className="min-w-[180px] flex-1">
               <ITSearchSelect
                 name="accessReportDepartment"
                 label={t("filters.department")}
@@ -436,7 +436,7 @@ export default function AccessReportTab({ fx }: { fx: UseAccessReport }) {
                 className="w-full min-w-0"
               />
             </ITFlex>
-            <ITFlex className="min-w-[220px] flex-1">
+            <ITFlex className="min-w-[180px] flex-1">
               <ITInput
                 name="accessReportEmployee"
                 label={t("filters.employee")}

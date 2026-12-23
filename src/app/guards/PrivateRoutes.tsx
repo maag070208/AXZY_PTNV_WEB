@@ -1,5 +1,5 @@
 import { ITLayout, ITSidebarProps, ITToast, type ITNavigationItem } from "@axzydev/axzy_ui_system";
-import { Suspense, useEffect, useLayoutEffect, useRef, useState, useCallback, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, useCallback, type ReactNode } from "react";
 import {
   FaBoxes,
   FaDoorOpen,
@@ -26,6 +26,7 @@ import { ChristmasGarland, SnowCap } from "@shared/ui/christmas/ChristmasDecor";
 import { desktop } from "@shared/lib/desktop";
 import { useAblyNotifications, type LiveNotification } from "./useAblyNotifications";
 import ForcePasswordChange from "./ForcePasswordChange";
+import { useReadableSize } from "./useReadableSize";
 import { canViewSuppliers, muelleApi } from "@entities/muelle";
 import { PageLoader } from "@shared/ui/page-loader";
 import { LangostinAssistant } from "@widgets/assistant";
@@ -49,7 +50,7 @@ const NAV_ICONS: Record<string, ReactNode> = {
 const READABLE_PATHS = ["/hr", "/employees", "/departments", "/subareas", "/schedules", "/muelle", "/tickets"];
 
 const isReadablePath = (path: string): boolean =>
-  path === "/" || (!path.endsWith("/print") && READABLE_PATHS.some((base) => path === base || path.startsWith(`${base}/`)));
+  !path.endsWith("/print") && READABLE_PATHS.some((base) => path === base || path.startsWith(`${base}/`));
 
 /** Un clic de menú abre un rastro nuevo. */
 const NAV_ROOT = { state: { navRoot: true } } as const;
@@ -66,12 +67,7 @@ export default function PrivateRoutes() {
   const [toast, setToast] = useState<string | null>(null);
   const { dispatch: dispatchTrail } = useNavigationTrail();
 
-  // En `body`, no en el contenido: los diálogos se montan fuera de él.
-  const readable = isReadablePath(location.pathname);
-  useLayoutEffect(() => {
-    document.body.toggleAttribute("data-readable", readable);
-    return () => document.body.removeAttribute("data-readable");
-  }, [readable]);
+  useReadableSize(isReadablePath(location.pathname));
 
   // Al salir de la zona privada (logout) el rastro de navegación se borra.
   useEffect(() => () => dispatchTrail({ type: "CLEAR" }), [dispatchTrail]);

@@ -6,6 +6,7 @@ import { lazyPage } from "@shared/lib/lazyPage";
 import { PageLoader } from "@shared/ui/page-loader";
 import { LangostinAssistant } from "@widgets/assistant";
 import PrivateRoutes from "./guards/PrivateRoutes";
+import { useReadableSize } from "./guards/useReadableSize";
 import RequiresPermission from "./guards/RequirePermission";
 
 // Cada pantalla se descarga al abrirla: quien entra a Muelle no baja RH, Cocina ni Blancos.
@@ -164,6 +165,7 @@ const LinenTabletPage = lazyPage(() => import("@pages/hotel-linen/TabletPages").
  * invitado: solo ayuda informativa y música, sin formularios ni rutas privadas.
  */
 function HomeWithAssistant() {
+  useReadableSize(true);
   const hasSession = useSelector((s: RootState) => Boolean(s.auth.token && s.auth.user));
   return (
     <>

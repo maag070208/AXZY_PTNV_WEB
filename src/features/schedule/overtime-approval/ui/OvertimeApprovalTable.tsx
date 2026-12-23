@@ -351,7 +351,7 @@ export default function OvertimeApprovalTable({ fx }: { fx: UseOvertimeApproval 
             />
           </ITFlex>
           <ITText muted className="w-full !text-[11px]">
-            {t("timezone", { city: cityOf(tz) })} · {t("howTo")}
+            {t("timezone", { city: cityOf(tz) })} · {t(canApprove ? "howTo" : "readOnly")}
           </ITText>
         </ITFlex>
 
